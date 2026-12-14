@@ -1,7 +1,7 @@
 import 'server-only';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { aujourdhuiParis } from '@/lib/taches/dates';
-import type { Devis, DevisResume, LigneDevis, Prestation, StatutDevis, Unite } from './types';
+import type { ClientFige, Devis, DevisEnCours, DevisResume, LigneDevis, Prestation, StatutDevis, Unite } from './types';
 
 const CHAMPS_RESUME = 'id, dossier, numero, statut, objet, total, maj_le';
 interface LigneResume { id: string; dossier: string; numero: string | null; statut: StatutDevis; objet: string; total: number | string | null; maj_le: string }
@@ -24,19 +24,25 @@ export async function lirePrestations(): Promise<Prestation[]> {
 export async function lireDevis(id: string): Promise<Devis | null> {
   const supabase = await supabaseServeur();
   const { data, error } = await supabase.from('devis')
-    .select('id, dossier, numero, statut, objet, validite_jours, annexe_decharge, mentions, emis_le, total, cree_par, cree_le, maj_le')
+    .select('id, dossier, numero, statut, objet, validite_jours, annexe_decharge, mentions, emis_le, total, cree_par, cree_le, maj_le, avis1_par, avis1_le, avis2_par, avis2_le, envoye_le, envoye_a, decide_le, pdf_chemin, pdf_empreinte, client')
     .eq('id', id).maybeSingle();
   if (error) throw new Error(`Lecture d’un devis : ${error.message}`);
   if (!data) return null;
-  const [lignes, auteur] = await Promise.all([
+  const [lignes, membres] = await Promise.all([
     supabase.from('devis_lignes').select('ordre, code, libelle, detail, unite, stagiaires, jours, quantite, prix_saisi, prix').eq('devis', id).order('ordre'),
-    supabase.from('membres').select('id, prenom').eq('id', data.cree_par).maybeSingle(),
+    supabase.from('membres').select('id, prenom'),
   ]);
+  const prenoms = new Map((membres.data ?? []).map((m) => [m.id as string, m.prenom as string]));
+  const personne = (id: string | null) => (id ? { id, prenom: prenoms.get(id) ?? 'Un ancien membre' } : null);
+  const avis = (id: string | null, le: string | null) => (id && le ? { ...personne(id)!, le } : null);
   return {
     id: data.id, dossier: data.dossier, numero: data.numero, statut: data.statut as StatutDevis, objet: data.objet,
     validiteJours: data.validite_jours, annexeDecharge: data.annexe_decharge, mentions: data.mentions, emisLe: data.emis_le,
-    total: nombreOuNull(data.total), creePar: auteur.data ? { id: auteur.data.id, prenom: auteur.data.prenom } : null,
+    total: nombreOuNull(data.total), creePar: personne(data.cree_par),
     creeLe: data.cree_le, majLe: data.maj_le,
+    avis1: avis(data.avis1_par, data.avis1_le), avis2: avis(data.avis2_par, data.avis2_le),
+    envoyeLe: data.envoye_le, envoyeA: data.envoye_a, decideLe: data.decide_le,
+    pdfChemin: data.pdf_chemin, pdfEmpreinte: data.pdf_empreinte, clientFige: (data.client as ClientFige | null) ?? null,
     lignes: (lignes.data ?? []).map((l): LigneDevis => ({
       ordre: l.ordre, code: l.code, libelle: l.libelle, detail: l.detail ?? '', unite: l.unite as Unite,
       stagiaires: l.stagiaires, jours: l.jours, quantite: Number(l.quantite), prixSaisi: l.prix_saisi, prix: nombreOuNull(l.prix),
@@ -71,4 +77,21 @@ export async function lireFormationDuDossier(dossier: string): Promise<Formation
   const aujourdhui = aujourdhuiParis();
   const f = liste.find((e) => (e.jour_fin ?? e.jour) >= aujourdhui) ?? liste[liste.length - 1];
   return { jour: f.jour, jourFin: f.jour_fin, lieu: f.lieu, aConfirmer: f.a_confirmer, trajetKm: f.trajet_km === null ? null : Number(f.trajet_km), nuitees: f.nuitees ?? 0 };
+}
+
+/** Les devis qui attendent quelque chose (un second avis, l'envoi, une réponse), pour l'accueil. */
+export async function lireDevisEnCours(): Promise<DevisEnCours[]> {
+  const supabase = await supabaseServeur();
+  const [devis, membres] = await Promise.all([
+    supabase.from('devis').select('id, numero, statut, objet, avis1_par, envoye_le, dossiers!inner(responsable, clos_le, clients(nom))')
+      .in('statut', ['premier_avis', 'valide', 'envoye']).order('maj_le', { ascending: false }).limit(50),
+    supabase.from('membres').select('id, prenom'),
+  ]);
+  const prenoms = new Map((membres.data ?? []).map((m) => [m.id as string, m.prenom as string]));
+  type Ligne = { id: string; numero: string | null; statut: StatutDevis; objet: string; avis1_par: string | null; envoye_le: string | null;
+    dossiers: { responsable: string | null; clos_le: string | null; clients: { nom: string } | null } };
+  return ((devis.data ?? []) as unknown as Ligne[]).filter((l) => !l.dossiers.clos_le).map((l) => ({
+    id: l.id, numero: l.numero, statut: l.statut, objet: l.objet, client: l.dossiers.clients?.nom ?? 'Client',
+    responsable: l.dossiers.responsable, avis1Par: l.avis1_par, avis1Prenom: l.avis1_par ? prenoms.get(l.avis1_par) ?? null : null, envoyeLe: l.envoye_le,
+  }));
 }

@@ -57,7 +57,10 @@ describe('boutonPrincipal', () => {
   it('au responsable : le devis, puis l’étape suivante, puis clore', () => {
     expect(boutonPrincipal(dossier(), 'moi', false)).toEqual({ sorte: 'devis', libelle: 'Préparer le devis', devis: null });
     expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'brouillon' }])).toEqual({ sorte: 'devis', libelle: 'Reprendre le devis', devis: 'd1' });
-    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'envoye' }])).toEqual({ sorte: 'etape', libelle: 'Étape suivante : Formation', etape: 'formation' });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'valide' }])).toEqual({ sorte: 'devis', libelle: 'Envoyer le devis', devis: 'd1' });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'envoye' }])).toEqual({ sorte: 'devis', libelle: 'Suivre le devis', devis: 'd1' });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'refuse' }])).toEqual({ sorte: 'devis', libelle: 'Préparer un nouveau devis', devis: null });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'accepte' }])).toEqual({ sorte: 'etape', libelle: 'Étape suivante : Formation', etape: 'formation' });
     expect(boutonPrincipal(dossier({ etape: 'formation' }), 'moi', false, [{ id: 'd1', statut: 'brouillon' }])?.sorte).toBe('etape');
     expect(boutonPrincipal(dossier({ etape: 'paye' }), 'moi', false)?.sorte).toBe('clore');
     expect(boutonPrincipal(dossier({ sorte: 'projet', etape: null }), 'moi', false)?.sorte).toBe('tache');

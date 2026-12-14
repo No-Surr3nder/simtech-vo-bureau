@@ -63,6 +63,36 @@ export interface Devis {
   creeLe: string;
   majLe: string;
   lignes: LigneDevis[];
+  /** Premier avis (le responsable du dossier), puis second avis (un autre membre du bureau). */
+  avis1: (Personne & { le: string }) | null;
+  avis2: (Personne & { le: string }) | null;
+  envoyeLe: string | null;
+  envoyeA: string | null;
+  /** Accepté, refusé ou annulé le. */
+  decideLe: string | null;
+  /** Le PDF validé, rangé une fois pour toutes, et son empreinte SHA-256. */
+  pdfChemin: string | null;
+  pdfEmpreinte: string | null;
+  /** Le client tel qu'il était à la validation (figé sur la pièce). */
+  clientFige: ClientFige | null;
+}
+
+export interface ClientFige {
+  nom: string; service: string | null; adresse: string | null; code_postal: string | null; ville: string | null;
+  siret: string | null; personne_publique: boolean;
+}
+
+/** Un devis qui attend quelque chose : un second avis, l'envoi, une réponse. Pour l'accueil. */
+export interface DevisEnCours {
+  id: string;
+  numero: string | null;
+  statut: StatutDevis;
+  objet: string;
+  client: string;
+  responsable: string | null;
+  avis1Par: string | null;
+  avis1Prenom: string | null;
+  envoyeLe: string | null;
 }
 
 /** Ce qu'on montre d'un devis dans un dossier ou sur la fiche du client. */

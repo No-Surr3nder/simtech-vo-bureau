@@ -8,6 +8,10 @@ import { LigneReponse } from '@/components/agenda/LigneReponse';
 import { LigneTache } from '@/components/taches/LigneTache';
 import { LigneDossier } from '@/components/dossiers/LigneDossier';
 import { LignePointDossier } from '@/components/dossiers/LignePointDossier';
+import { LignePointDevis } from '@/components/devis/LignePointDevis';
+import { pointsDesDevis } from '@/lib/devis/format';
+import { lireDevisEnCours } from '@/lib/devis/lecture';
+import type { DevisEnCours } from '@/lib/devis/types';
 import { lireEvenementsAVenir, lirePresences } from '@/lib/agenda/lecture';
 import { elementsAVenir, pointsDeLAgenda, reponsesAttendues } from '@/lib/agenda/regroupement';
 import type { Evenement, Presence } from '@/lib/agenda/types';
@@ -25,7 +29,7 @@ import { groupesAccueil, pointsDesTaches } from '@/lib/taches/tri';
 import type { Tache } from '@/lib/taches/types';
 
 const CHANTIER = [
-  { titre: 'Devis et factures', detail: 'Deux avis, numéros continus, PDF archivé', etape: 'Étape 3' },
+  { titre: 'Les factures', detail: 'Depuis le devis accepté, numéros continus, Chorus Pro', etape: 'Étape 3' },
   { titre: 'Les mails de contact@', detail: 'Rangés dans leur dossier, réponse depuis l’appli', etape: 'Étape 3' },
 ];
 
@@ -36,15 +40,17 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements, nouveautes, dossiers] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers, devisEnCours] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
+    bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
   const groupes = groupesAccueil(taches, membre.id);
   const attendues = reponsesAttendues(evenements, presences, membre.id, aujourdhui);
-  const pointsDossiers = pointsDesDossiers(dossiers, membre.id, aujourdhui);
+  // Les devis qui attendent un avis, un envoi ou une relance passent avec les dossiers.
+  const pointsDossiers = [...pointsDesDossiers(dossiers, membre.id, aujourdhui), ...pointsDesDevis(devisEnCours, membre.id, aujourdhui)];
   const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
   const tesDossiers = dossiers.filter((d) => !d.closLe && d.responsable?.id === membre.id);
   const semaine = elementsAVenir(evenements, taches, presences, membre.id, aujourdhui)
@@ -61,9 +67,11 @@ export default async function Accueil() {
       </ul>
     </>
   );
-  const lignesDossiers = (pour: 'moi' | 'a_prendre') => pointsDossiers.filter((p) => p.pour === pour).map((p) => <LignePointDossier key={p.id} point={p} />);
+  const lignesDossiers = (pour: 'moi' | 'a_prendre' | 'autres') => pointsDossiers.filter((p) => p.pour === pour)
+    .map((p) => (p.id.startsWith('devis:') ? <LignePointDevis key={p.id} point={p} /> : <LignePointDossier key={p.id} point={p} />));
   const pourToiAvant = [...attendues.map((e) => <LigneReponse key={e.id} evenement={e} aujourdhui={aujourdhui} />), ...lignesDossiers('moi')];
   const aPrendreAvant = lignesDossiers('a_prendre');
+  const enAttenteAvant = lignesDossiers('autres');
   const reponses = pourToiAvant.length > 0 ? pourToiAvant : null;
 
   return (
@@ -90,7 +98,7 @@ export default async function Accueil() {
 
       {groupe('Pour toi', groupes.pourToi, reponses)}
       {groupe('À prendre', groupes.aPrendre, aPrendreAvant.length > 0 ? aPrendreAvant : null)}
-      {groupe('En attente des autres', groupes.enAttente)}
+      {groupe('En attente des autres', groupes.enAttente, enAttenteAvant.length > 0 ? enAttenteAvant : null)}
 
       {semaine.length > 0 && (
         <>
