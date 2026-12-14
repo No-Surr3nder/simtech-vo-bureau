@@ -6,6 +6,7 @@ import { conversations } from '@/lib/courrier/format';
 import { lireConversation, lireDossiersOuverts } from '@/lib/courrier/lecture';
 import { adresseAsso } from '@/lib/mail';
 import { exigerBureau } from '@/lib/membres/courant';
+import { libelleRole } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 
 export const metadata: Metadata = { title: 'Mail' };
@@ -24,7 +25,7 @@ export default async function PageMail({ params }: PageProps<'/courrier/[id]'>) 
       conversation={conversation!}
       fil={lu.fil}
       dossiers={dossiers}
-      moi={{ id: moi.id, admin: moi.estAdmin }}
+      moi={{ id: moi.id, admin: moi.estAdmin, prenom: moi.prenom, nom: moi.nom, fonction: libelleRole(moi.role) }}
       adresseAsso={adresseAsso() ?? null}
       aujourdhui={aujourdhuiParis()}
     />

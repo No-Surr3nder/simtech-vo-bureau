@@ -27,6 +27,8 @@ export interface Mail {
   traitePar: Personne | null;
   traiteLe: string | null;
   tache: string | null;
+  /** Le membre qui a répondu depuis l'appli. */
+  envoyePar: Personne | null;
 }
 
 /** Une conversation : les mails d'un même fil, vus d'un bloc. */

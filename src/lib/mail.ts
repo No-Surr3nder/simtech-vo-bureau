@@ -15,6 +15,18 @@ export interface Mail {
   pieces?: { nom: string; contenu: Buffer; type: string }[];
 }
 
+/** Le serveur d'envoi d'Infomaniak, avec le compte de la boîte de l'asso. */
+export function transportSmtp() {
+  const env = envServeur();
+  if (!env.smtpUtilisateur || !env.smtpMotDePasse) throw new Error('SMTP_USER ou SMTP_PASS manquant');
+  return nodemailer.createTransport({
+    host: env.smtpHote,
+    port: env.smtpPort,
+    secure: env.smtpPort === 465,
+    auth: { user: env.smtpUtilisateur, pass: env.smtpMotDePasse },
+  });
+}
+
 /** L'adresse de l'asso, d'où partent les mails (et où arrivent les réponses). */
 export function adresseAsso(): string | undefined {
   const env = envServeur();
@@ -34,14 +46,8 @@ export async function envoyerMail(mail: Mail): Promise<void> {
     await fs.appendFile(env.mailsLocaux, `${JSON.stringify({ ...reste, pieces: resume, le: new Date().toISOString() })}\n`);
     return;
   }
-  if (!env.smtpUtilisateur || !env.smtpMotDePasse) throw new Error('SMTP_USER ou SMTP_PASS manquant');
-  const transport = nodemailer.createTransport({
-    host: env.smtpHote,
-    port: env.smtpPort,
-    secure: env.smtpPort === 465,
-    auth: { user: env.smtpUtilisateur, pass: env.smtpMotDePasse },
-  });
-  const adresse = env.expediteur ?? env.smtpUtilisateur;
+  const transport = transportSmtp();
+  const adresse = env.expediteur ?? env.smtpUtilisateur!;
   await transport.sendMail({
     from: { name: mail.nomExpediteur ?? 'SimTech-VO Bureau', address: adresse },
     replyTo: adresse,

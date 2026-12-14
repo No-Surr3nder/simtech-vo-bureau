@@ -4,16 +4,18 @@ import { Icone } from '@/components/Icone';
 import { autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
 import type { Conversation, Mail } from '@/lib/courrier/types';
 import { heureCourte, separateurDeJour } from '@/lib/messages/format';
+import { brouillon, destinataire, mailARepondre, objetReponse } from '@/lib/courrier/reponse';
 import { BoutonMail } from './BoutonMail';
 import { MenuMail } from './MenuMail';
 import { RangerMail } from './RangerMail';
+import { RepondreMail } from './RepondreMail';
 
 interface Props {
   mail: Mail;
   conversation: Conversation;
   fil: Mail[];
   dossiers: { id: string; titre: string; client: string | null }[];
-  moi: { id: string; admin: boolean };
+  moi: { id: string; admin: boolean; prenom: string; nom: string; fonction: string };
   adresseAsso: string | null;
   aujourdhui: string;
 }
@@ -32,12 +34,16 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
   const anciens = fil.slice(0, -2);
   const recents = fil.slice(-2);
   const sansTexte = (m: Mail) => !m.texte.trim();
+  const cible = mailARepondre(fil);
+  const a = cible ? destinataire(cible) : null;
+  const autreQuiSOccupe = c.etat === 'en_cours' && c.prisPar && c.prisPar.id !== moi.id ? c.prisPar : null;
+  const signe = (m: Mail) => (m.envoyePar ? `${m.envoyePar.id === moi.id ? 'Toi' : m.envoyePar.prenom} · SimTech-VO` : 'SimTech-VO (contact@)');
 
   const carte = (m: Mail, replie = false) => {
     const contenu = (
       <>
         <div className="mail-entete">
-          <b className="min-w-0 font-semibold">{m.sortant ? 'SimTech-VO (contact@)' : expediteur(m)}</b>
+          <b className="min-w-0 font-semibold">{m.sortant ? signe(m) : expediteur(m)}</b>
           <time className="text-[13px] text-doux" dateTime={m.recuLe}>{quand(m.recuLe, aujourdhui)}</time>
         </div>
         <p className="truncate text-[13px] text-doux">
@@ -93,10 +99,19 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
           <TitreSection>{fil.length > 1 ? `La conversation · ${fil.length} mails` : 'Le mail'}</TitreSection>
           {anciens.map((m) => carte(m, true))}
           {recents.map((m) => carte(m))}
-          <p className="aide mt-4">
-            Pour répondre : depuis la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail). Ta réponse arrive ici dans les 5 minutes et règle le mail toute seule.
-            {mail.pieces.length > 0 && ' Les pièces jointes restent dans la boîte.'}
-          </p>
+          {autreQuiSOccupe
+            ? <p className="carte mt-3 p-4 text-doux">{autreQuiSOccupe.prenom} s’en occupe : c’est lui qui répond. Laisse-lui un mot dans le dossier si besoin.</p>
+            : cible && a && (
+              <RepondreMail
+                key={cible.id}
+                id={cible.id}
+                a={a}
+                aNom={cible.sortant ? a : expediteur(cible)}
+                objet={objetReponse(cible.objet)}
+                modele={brouillon({ prenom: moi.prenom, nom: moi.nom, fonction: moi.fonction }, adresseAsso)}
+              />
+            )}
+          {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail).</p>}
         </div>
 
         <aside>

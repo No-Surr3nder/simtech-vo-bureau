@@ -1,9 +1,17 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { adresseAsso } from '@/lib/mail';
+import { membreCourant } from '@/lib/membres/courant';
+import { estDuBureau } from '@/lib/roles';
 import { supabaseServeur } from '@/lib/supabase/serveur';
+import { envoyerReponse } from './envoi';
+import { conversations } from './format';
+import { lireConversation } from './lecture';
+import { destinataire, enTetesFil, htmlEnvoye, identifiantMessage, mailARepondre, objetReponse, texteEnvoye } from './reponse';
 
 export interface Resultat { erreur?: string }
 
@@ -70,4 +78,60 @@ export async function mailEnTacheAction(mail: string): Promise<Resultat> {
     return { erreur: messageErreur(error.code, error.message) };
   }
   redirect(`/taches/${data as string}`);
+}
+
+const texteReponse = z.string().trim().min(1, 'Écris ta réponse.').max(20_000, 'Ta réponse fait 20 000 caractères au plus.');
+
+/**
+ * Répondre depuis l'appli : la réponse part de contact@ (avec ton nom), se range dans les envoyés
+ * de la boîte, entre dans la conversation, et la conversation est réglée. On répond au dernier
+ * mail reçu ; quelqu'un d'autre s'en occupe ? On ne répond pas à sa place.
+ */
+export async function repondreMailAction(mail: string, texte: string): Promise<Resultat & { avertissement?: string }> {
+  const moi = await membreCourant();
+  if (!moi || !estDuBureau(moi.role)) return { erreur: messageErreur('42501') };
+  if (!id.safeParse(mail).success) return { erreur: messageErreur('P0002') };
+  const lu = texteReponse.safeParse(texte);
+  if (!lu.success) return { erreur: lu.error.issues[0]?.message };
+  const adresse = adresseAsso();
+  if (!adresse) return { erreur: 'La boîte de l’asso n’est pas réglée : la réponse ne peut pas partir.' };
+
+  const conversation = await lireConversation(mail);
+  if (!conversation) return { erreur: messageErreur('P0002') };
+  const [c] = conversations(conversation.fil);
+  if (c?.etat === 'en_cours' && c.prisPar && c.prisPar.id !== moi.id) return { erreur: `${c.prisPar.prenom} s’en occupe : laisse-lui la réponse.` };
+  const cible = mailARepondre(conversation.fil);
+  const a = cible ? destinataire(cible) : null;
+  if (!cible || !a) return { erreur: 'Je ne trouve pas à qui répondre.' };
+
+  const supabase = await supabaseServeur();
+  // « Je m'en occupe » d'abord : personne d'autre ne répond en même temps.
+  if (c && (c.etat === 'a_traiter' || c.etat === 'en_cours')) {
+    const { error } = await supabase.rpc('prendre_mail', { p_id: cible.id });
+    if (error) return { erreur: messageErreur(error.code, error.message) };
+  }
+
+  const messageId = identifiantMessage(adresse, randomUUID());
+  const objet = objetReponse(cible.objet);
+  let rangee: boolean;
+  try {
+    ({ rangee } = await envoyerReponse({
+      nomExpediteur: `${moi.prenom} ${moi.nom} · SimTech-VO`, adresseAsso: adresse, a, objet,
+      texte: texteEnvoye(lu.data, cible), html: htmlEnvoye(lu.data, cible), messageId, ...enTetesFil(cible),
+    }));
+  } catch (erreur) {
+    console.error('Réponse non envoyée', erreur);
+    refresh();
+    return { erreur: 'La réponse n’est pas partie (serveur de mail). Ton texte est gardé : réessaie dans un instant.' };
+  }
+  const { error } = await supabase.rpc('noter_reponse', {
+    p_id: cible.id, p_message_id: messageId, p_de: adresse, p_a: [a], p_objet: objet, p_texte: lu.data,
+  });
+  refresh();
+  if (error) {
+    // Elle est partie : le relevé des envoyés l'ajoutera à la conversation dans les 5 minutes.
+    console.error('Réponse partie, pas notée', error);
+    return { avertissement: 'Réponse partie. Elle apparaîtra ici dans quelques minutes.' };
+  }
+  return rangee ? {} : { avertissement: 'Réponse partie, mais pas rangée dans les envoyés de la boîte.' };
 }
