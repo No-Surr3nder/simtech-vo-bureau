@@ -256,4 +256,25 @@
   .icone-choix.sombre { background: var(--encre); color: var(--fond); }
   @keyframes fondu { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .feuille, .feuille-fond { animation: none; } }
+
+  /* Déplacement d'une formation. */
+  .sous-titre { margin-left: 8px; font-size: 13px; font-weight: 500; color: var(--doux); }
+  .deplacement .chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .deplacement .chiffres > div { padding: 14px 16px; }
+  .deplacement .chiffres > div + div { border-left: 1px solid var(--trait); }
+  .deplacement .chiffres b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; }
+  .deplacement .chiffres b small { font-size: 14px; font-weight: 500; color: var(--doux); }
+  .deplacement .chiffres span { display: block; font-size: 12.5px; color: var(--doux); }
+  @media (max-width: 480px) { .deplacement .chiffres b { font-size: 19px; } .deplacement .chiffres > div { padding: 12px; } }
+  .deplacement .conseil { padding: 11px 16px; border-top: 1px solid var(--trait); background: color-mix(in srgb, var(--menu) 50%, var(--carte)); font-size: 14px; color: var(--texte); }
+  .liens-itineraire { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--trait); }
+  .vote { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--vert); background: var(--vert-fond); border-radius: 5px; padding: 1px 6px; }
+  .montants dd { white-space: nowrap; }
+  .a-completer { white-space: nowrap; background: #fff3a3; color: #6b5300; border-radius: 4px; padding: 0 5px; font-weight: 600; }
+  .frais-reels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .frais-reels label { display: grid; gap: 4px; font-size: 13px; color: var(--doux); }
+  .propositions { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); overflow: hidden; border-radius: 12px; background: var(--carte); box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.35), 0 0 0 1px var(--trait); }
+  .propositions li { padding: 10px 14px; cursor: pointer; font-size: 15px; }
+  .propositions li + li { border-top: 1px solid var(--trait); }
+  .propositions li[aria-selected='true'], .propositions li:hover { background: var(--menu); }
 }

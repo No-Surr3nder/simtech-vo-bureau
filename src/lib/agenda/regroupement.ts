@@ -31,6 +31,7 @@ function sousEvenement(e: Evenement, presences: Presence[], moi: string, aujourd
   const h = horaire(e);
   if (h) morceaux.push(h);
   if (e.lieu) morceaux.push(/^https?:\/\//i.test(e.lieu) ? 'en visio' : e.lieu);
+  if (e.sorte === 'formation' && e.trajet) morceaux.push(`${Math.round(e.trajet.km)} km`);
   if (e.aConfirmer) morceaux.push('à confirmer');
   const reponses = presences.filter((p) => p.evenement === e.id);
   const mienne = reponses.find((p) => p.membre === moi);

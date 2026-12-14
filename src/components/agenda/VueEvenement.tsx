@@ -3,14 +3,16 @@ import { Avatar, TitreSection } from '@/components/Elements';
 import { annulerEvenementAction, repondrePresenceAction } from '@/lib/agenda/actions';
 import { estPasse, quand } from '@/lib/agenda/format';
 import { LIBELLES_SORTE, type Evenement, type Presence } from '@/lib/agenda/types';
+import type { ReglesDeplacement } from '@/lib/deplacement/types';
+import { BlocDeplacement } from '@/components/deplacement/BlocDeplacement';
 import type { MembreChoix } from '@/lib/taches/lecture';
 import type { Personne } from '@/lib/taches/types';
 import { Pastille } from './Pastille';
 
-interface Props { evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string }
+interface Props { evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string; regles: ReglesDeplacement | null }
 
 /** Un événement ouvert : quand, où, qui vient ; un seul geste principal : dire si tu viens. */
-export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui }: Props) {
+export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles }: Props) {
   const passe = estPasse(e, aujourdhui);
   const avecPresence = e.sorte !== 'absence';
   const mienne = presences.find((p) => p.membre === moi.id);
@@ -51,6 +53,7 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui 
 
       <div className="colonnes-detail">
         <div className="min-w-0">
+          {e.sorte === 'formation' && regles && !e.annule && <BlocDeplacement evenement={e} regles={regles} />}
           {e.note && (
             <>
               <TitreSection>Note</TitreSection>

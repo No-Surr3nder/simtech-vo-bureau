@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('sans connexion, toute page renvoie vers la connexion', async ({ page }) => {
-  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier']) {
+  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours']) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/connexion$/);
   }

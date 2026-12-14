@@ -9,7 +9,8 @@ const MOI = 'moi';
 let n = 0;
 const ev = (p: Partial<Evenement>): Evenement => ({
   id: `e${++n}`, sorte: 'reunion', titre: 'Réunion du bureau', jour: '2026-12-18', jourFin: null, heureDebut: '20:30:00', heureFin: '22:00:00',
-  lieu: null, note: null, aConfirmer: false, membre: null, creePar: null, annule: false, ...p,
+  lieu: null, note: null, aConfirmer: false, membre: null, creePar: null, annule: false,
+  point: null, trajet: null, peages: null, voitures: 1, nuitees: 0, ...p,
 });
 
 describe('format de l’agenda', () => {

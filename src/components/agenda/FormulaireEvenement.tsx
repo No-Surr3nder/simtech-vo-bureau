@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { enregistrerEvenementAction, type EtatFormulaire } from '@/lib/agenda/actions';
 import type { Evenement, SorteEvenement } from '@/lib/agenda/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
+import { ChampLieu } from '@/components/deplacement/ChampLieu';
 
 interface Props { membres: MembreChoix[]; moi: string; aujourdhui: string; evenement?: Evenement; sorteInitiale?: SorteEvenement }
 
@@ -50,6 +51,18 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
         </label>
       )}
 
+      {!absence && (sorte === 'formation' ? (
+            <div className="grid gap-1.5">
+              <span className="etiquette">Où <span className="font-normal text-doux">(pour calculer le déplacement)</span></span>
+              <ChampLieu valeurInitiale={evenement?.lieu ?? ''} pointInitial={evenement?.point ?? null} />
+            </div>
+          ) : (
+            <label className="grid gap-1.5">
+              <span className="etiquette">Où <span className="font-normal text-doux">(facultatif)</span></span>
+              <input name="lieu" maxLength={300} defaultValue={evenement?.lieu ?? ''} className="champ" placeholder="Salle, adresse, ou lien de la visio" autoComplete="off" />
+            </label>
+          ))}
+
       <fieldset className="grid gap-2">
         <legend className="etiquette">Quand</legend>
         <div className="deux-champs">
@@ -80,10 +93,6 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
 
       {!absence && (
         <>
-          <label className="grid gap-1.5">
-            <span className="etiquette">Où <span className="font-normal text-doux">(facultatif)</span></span>
-            <input name="lieu" maxLength={300} defaultValue={evenement?.lieu ?? ''} className="champ" placeholder="Salle, adresse, ou lien de la visio" autoComplete="off" />
-          </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="a_confirmer" defaultChecked={evenement?.aConfirmer} className="mt-0.5 size-4" />
             <span>Date à confirmer <span className="block text-doux">Elle s’affiche en pointillé tant que ce n’est pas sûr.</span></span>
