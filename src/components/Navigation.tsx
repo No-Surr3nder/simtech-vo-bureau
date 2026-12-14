@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BoutonCreer } from './FeuilleCreer';
@@ -19,7 +20,7 @@ export function BarreLaterale({ entrees, pied, pastilles = {}, nouveautes = 0 }:
     <aside className="barre-laterale">
       <div className="flex items-start justify-between">
         <Link href="/" className="marque">
-          <span className="marque-s">S</span>
+          <Image src="/icon.svg" alt="" width={28} height={28} className="marque-s" unoptimized priority />
           <span><b>SimTech-VO</b><small>Bureau</small></span>
         </Link>
         <Link href="/activite" className="cloche cloche-menu" aria-label={`Activité : ${libelleNonLues(nouveautes)}`} aria-current={chemin === '/activite' ? 'page' : undefined}>

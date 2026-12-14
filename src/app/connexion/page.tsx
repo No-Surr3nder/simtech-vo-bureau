@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { ConnexionAvecCle } from '@/components/cles/ConnexionAvecCle';
@@ -13,7 +14,7 @@ export default function PageConnexion({ searchParams }: PageProps<'/connexion'>)
   return (
     <main className="grid min-h-dvh place-items-center px-6 py-10">
       <div className="w-full max-w-sm">
-        <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-or text-2xl font-bold text-white">S</div>
+        <Image src="/icon.svg" alt="" width={64} height={64} className="mx-auto mb-5 size-16 rounded-[18px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]" unoptimized priority />
         <h1 className="text-center text-2xl font-bold tracking-tight">Bureau SimTech-VO</h1>
         <p className="mb-7 mt-2 text-center text-doux">Pour les membres et les formateurs de l’asso.</p>
         <Suspense fallback={null}>
