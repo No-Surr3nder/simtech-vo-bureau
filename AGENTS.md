@@ -1,0 +1,66 @@
+# Rôle et contexte
+
+Ce dépôt est l'**appli Bureau** de l'association SimTech-VO (`bureau.simtech-vo.fr`) : l'outil de gestion des membres du bureau, puis des formateurs. Spécification et maquettes : `projets/appli-bureau/` du dépôt `simtech-vo-asso`.
+
+- Next.js (App Router, Cache Components) + Supabase (base, comptes, fichiers), hébergé sur Vercel, fonctions à Paris.
+- Le site public est dans `simtech-vo-site`, le simulateur dans `SIMFLOW`, les documents de l'asso dans `simtech-vo-asso`.
+
+# Langue
+
+Tout en français : interface, code métier (noms de fonctions et de variables), commentaires, commits. L'appli tutoie. Phrases courtes, vocabulaire de terrain.
+
+# Principes de l'appli (ne pas les casser)
+
+1. Un dossier = une affaire ; un responsable par dossier ; deux avis pour un devis ou une facture.
+2. Un seul bouton principal par écran. « Annuler » plutôt que « Êtes-vous sûr ? ».
+3. L'accueil parle en phrases, à partir des « points à régler » (`src/lib/accueil/phrase.ts`) : la même liste nourrit l'accueil, les pastilles, les notifications et le résumé du lundi.
+4. Rien d'inventé : un champ manquant reste « [à compléter] » et la pièce reste en brouillon.
+
+# Sécurité et données (règles absolues)
+
+- **Les droits sont dans la base** : chaque table a la RLS, chaque changement sensible passe par une fonction SQL qui vérifie elle-même les droits. L'écran ne fait que refléter.
+- **Le client à pleins pouvoirs** (`supabaseAdmin`) ne sert qu'à la plomberie de la connexion. Jamais pour lire ou écrire des données métier.
+- **Journal d'audit** : toute table métier a le déclencheur `journaliser()`.
+- **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`.
+- **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
+
+# Organisation
+
+| Élément | Contenu |
+|---|---|
+| `src/app/(bureau)/` | Les écrans, derrière la connexion |
+| `src/app/connexion/` | Connexion par code reçu par mail |
+| `src/lib/` | Logique métier, testée sans réseau (services injectés) |
+| `src/components/` | Éléments d'interface communs |
+| `supabase/migrations/` | Le schéma, une migration par changement, jamais modifiée après application |
+| `supabase/verifications/` | Contrôles des droits, joués dans une transaction annulée |
+| `e2e/` | Parcours navigateur (téléphone et ordinateur) |
+
+# Vérifier avant de pousser
+
+- `npm run verifier` (lint, types, tests unitaires, construction), puis `npm run test:e2e`.
+- Après une migration : jouer `supabase/verifications/*.sql` sur la base.
+- Regarder le rendu sur téléphone et sur ordinateur, en clair et en sombre.
+
+# Git
+
+- Une branche par changement, une PR vers `main`. Julien fusionne, ou dit « fusionne ».
+- Messages de commit en français, à l'impératif présent. Aucun identifiant de modèle d'IA dans les commits, PR ou fichiers.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
