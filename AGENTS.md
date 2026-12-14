@@ -19,9 +19,9 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 # Sécurité et données (règles absolues)
 
 - **Les droits sont dans la base** : chaque table a la RLS, chaque changement sensible passe par une fonction SQL qui vérifie elle-même les droits. L'écran ne fait que refléter.
-- **Le client à pleins pouvoirs** (`supabaseAdmin`) ne sert qu'à la plomberie de la connexion. Jamais pour lire ou écrire des données métier.
-- **Journal d'audit** : toute table métier a le déclencheur `journaliser()`. Exception voulue : les messages (le journal est lu par tout le bureau et recopierait les discussions choisies ; le message, horodaté et non modifiable, est lui-même la trace).
-- **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`.
+- **Le client à pleins pouvoirs** (`supabaseAdmin`) ne sert qu'à la plomberie : la connexion, et l'envoi des notifications sur les téléphones (file d'envoi, clés d'envoi, rappels du soir, par des fonctions réservées au serveur). Jamais pour lire ou écrire des données métier au nom de quelqu'un.
+- **Journal d'audit** : toute table métier a le déclencheur `journaliser()`. Exceptions voulues : les messages (le journal est lu par tout le bureau et recopierait les discussions choisies ; le message, horodaté et non modifiable, est lui-même la trace) et les notifications (elles découlent de gestes déjà notés).
+- **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`. Exception voulue : la paire de clés d'envoi des notifications (VAPID), fabriquée par le serveur et rangée dans `secrets_serveur` (aucun accès pour les personnes connectées) : personne ne la voit ni ne la recopie.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

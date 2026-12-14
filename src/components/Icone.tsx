@@ -1,6 +1,8 @@
 import type { Icone as NomIcone } from '@/lib/roles';
 
-const TRACES: Record<NomIcone | 'chevron' | 'sortie', string> = {
+export type NomTrace = NomIcone | 'chevron' | 'sortie' | 'cloche' | 'chercher' | 'tache' | 'fleche' | 'telephone';
+
+const TRACES: Record<NomTrace, string> = {
   maison: 'M3 11l9-7 9 7M5 10v10h14V10',
   dossier: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   message: 'M4 5h16v11H8l-4 4z',
@@ -14,9 +16,14 @@ const TRACES: Record<NomIcone | 'chevron' | 'sortie', string> = {
   ajouter: 'M12 5v14M5 12h14',
   chevron: 'M9 6l6 6-6 6',
   sortie: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+  cloche: 'M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0',
+  chercher: 'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',
+  tache: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12.3l2.4 2.4 4.6-4.8',
+  fleche: 'M5 12h14M13 6l6 6-6 6',
+  telephone: 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18.5h2',
 };
 
-export function Icone({ nom, className = 'size-[18px]' }: { nom: keyof typeof TRACES; className?: string }) {
+export function Icone({ nom, className = 'size-[18px]' }: { nom: NomTrace; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       <path d={TRACES[nom]} />

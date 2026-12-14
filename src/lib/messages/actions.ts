@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { membreCourant } from '@/lib/membres/courant';
+import { pousserApres } from '@/lib/notifications/pousser';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 
 export interface EtatFormulaire { erreur?: string }
@@ -21,6 +22,7 @@ export async function envoyerMessageAction(fil: string, contenu: string): Promis
     console.error('Envoi de message', error);
     return { erreur: error.code === '42501' ? 'Tu ne fais pas partie de cette discussion.' : 'Le message n’est pas parti. Réessaie.' };
   }
+  pousserApres();
   return { id: data as string };
 }
 

@@ -7,7 +7,7 @@ Spécification et maquettes : `projets/appli-bureau/` dans le dépôt `simtech-v
 ## Où on en est
 
 - **Étape 1, le socle** : connexion par code reçu par mail ou par Face ID, menu (téléphone et ordinateur), membres et accès, journal d'audit.
-- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), l'agenda (réunions, formations, absences, « je viens », abonnement depuis le calendrier du téléphone, déplacement des formations), les messages entre nous (en direct), et l'accueil qui en parle en phrases. Ensuite : notifications et recherche.
+- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), l'agenda (réunions, formations, absences, « je viens », abonnement depuis le calendrier du téléphone, déplacement des formations), les messages entre nous (en direct), les notifications (dans l'appli et sur le téléphone, rappels la veille), la recherche (⌘K), et l'accueil qui en parle en phrases.
 
 Les autres espaces affichent ce qui arrive et à quelle étape.
 
@@ -20,6 +20,8 @@ Les autres espaces affichent ce qui arrive et à quelle étape.
 
 - **Déplacement d'une formation** : le lieu est cherché et le trajet calculé par la Géoplateforme de l'IGN (`data.geopf.fr`, service public, sans clé ; on n'y envoie que le lieu). Les forfaits votés et le taux au km sont dans la table `reglages`.
 - **Messages** : « Général » pour tout le bureau, des discussions choisies pour quelques membres (formateurs compris). Ils arrivent en direct (Supabase Realtime, qui applique les mêmes droits que la base). Pas de journal d'audit sur les messages, volontairement (voir `AGENTS.md`).
+- **Notifications** : elles naissent dans la base, au moment du geste (déclencheurs) : tâche confiée, mot laissé, réunion ajoutée ou déplacée, message reçu (regroupés par discussion tant qu'ils ne sont pas lus). Jamais pour l'auteur du geste. Elles s'affichent dans « Activité » et, si on l'a activé, sur le téléphone (Web Push, norme VAPID ; sur iPhone, Bureau installé sur l'écran d'accueil). Le serveur les envoie juste après le geste (`after()`) et chaque soir avec les rappels du lendemain (`/cron/quotidien`, appelé par Vercel avec `CRON_SECRET`). Heures calmes : rien ne sonne de 21 h à 7 h ni le dimanche. La paire de clés d'envoi est fabriquée par le serveur et rangée dans `secrets_serveur`, lisible par lui seul.
+- **Recherche** : ⌘K (Ctrl K, ou « / »), ou « Chercher ». Une fonction de la base (`rechercher`, droits de la personne) cherche dans les tâches, l'agenda, les messages, les discussions et les membres, sans accents ni majuscules.
 - **Calendrier** : `/calendrier/<jeton>.ics` est lu sans session par l'appli de calendrier du téléphone. Le jeton (personnel, révocable) est vérifié par la base, qui ne rend que l'agenda du bureau et les échéances de la personne.
 
 ## Démarrer en local
@@ -41,6 +43,6 @@ npm run test:e2e   # parcours navigateur, téléphone et ordinateur
 
 1. **Base** : appliquer `supabase/migrations/` dans l'ordre, puis jouer chaque fichier de `supabase/verifications/` (chacun doit répondre « ok »).
 2. **Supabase, Authentication** : désactiver les inscriptions libres ; durée de validité du code (« Email OTP Expiration ») à 600 secondes ; ajouter `https://bureau.simtech-vo.fr` aux adresses autorisées.
-3. **Vercel** : créer le projet, région des fonctions Paris (`cdg1`), variables de `.env.example`.
+3. **Vercel** : créer le projet, région des fonctions Paris (`cdg1`), variables de `.env.example` (dont `CRON_SECRET`, pour la tâche du soir).
 4. **Domaine** : `bureau.simtech-vo.fr` chez Infomaniak, vers Vercel.
 5. **Premiers administrateurs** : ajoutés directement en base (Julien, Edouard), puis tout le reste se fait dans l'appli.

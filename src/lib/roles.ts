@@ -54,6 +54,6 @@ export function ongletsPour(role: Role): Entree[] {
 
 /** Une entrée est active si l'adresse est la sienne ou une page en dessous. */
 export function estActive(href: string, chemin: string): boolean {
-  if (href === '/') return chemin === '/' || chemin === '/taches' || chemin.startsWith('/taches/');
+  if (href === '/') return chemin === '/' || chemin === '/activite' || chemin === '/taches' || chemin.startsWith('/taches/');
   return chemin === href || chemin.startsWith(`${href}/`);
 }

@@ -1,0 +1,44 @@
+import { estDuBureau, type Role } from '@/lib/roles';
+import { motsCherches, sansAccent } from './texte';
+
+export interface Raccourci { titre: string; lien: string; /** D'autres façons de le dire. */ mots?: string }
+
+const BUREAU: Raccourci[] = [
+  { titre: 'Accueil', lien: '/', mots: 'maison debut' },
+  { titre: 'Tâches', lien: '/taches', mots: 'a faire liste' },
+  { titre: 'Nouvelle tâche', lien: '/taches/nouvelle', mots: 'creer ajouter' },
+  { titre: 'Agenda', lien: '/agenda', mots: 'calendrier reunion formation' },
+  { titre: 'Nouvel événement', lien: '/agenda/nouveau', mots: 'creer reunion formation absence' },
+  { titre: 'Dans mon calendrier', lien: '/agenda/calendrier', mots: 'iphone google abonnement' },
+  { titre: 'Messages', lien: '/messages', mots: 'discussion general chat' },
+  { titre: 'Nouvelle discussion', lien: '/messages/nouveau', mots: 'creer message' },
+  { titre: 'Activité', lien: '/activite', mots: 'notifications nouveautes cloche' },
+  { titre: 'Membres et accès', lien: '/membres', mots: 'inviter ajouter bureau formateur' },
+  { titre: 'Frais de déplacement', lien: '/reglages/deplacement', mots: 'km forfait zone taux' },
+  { titre: 'Notifications', lien: '/reglages/notifications', mots: 'telephone alertes heures calmes' },
+  { titre: 'Réglages', lien: '/reglages', mots: 'face id compte deconnexion' },
+];
+
+const FORMATEUR: Raccourci[] = [
+  { titre: 'Accueil', lien: '/', mots: 'maison debut' },
+  { titre: 'Mes sessions', lien: '/sessions', mots: 'formation' },
+  { titre: 'Messages', lien: '/messages', mots: 'discussion chat' },
+  { titre: 'Frais', lien: '/frais', mots: 'remboursement' },
+  { titre: 'Activité', lien: '/activite', mots: 'notifications nouveautes cloche' },
+  { titre: 'Notifications', lien: '/reglages/notifications', mots: 'telephone alertes heures calmes' },
+  { titre: 'Réglages', lien: '/reglages', mots: 'face id compte deconnexion' },
+];
+
+export function raccourcisPour(role: Role): Raccourci[] {
+  return estDuBureau(role) ? BUREAU : FORMATEUR;
+}
+
+/** Les raccourcis qui contiennent tous les mots tapés ; sans recherche, les premiers. */
+export function filtrerRaccourcis(raccourcis: Raccourci[], q: string, sansRecherche = 6): Raccourci[] {
+  const mots = motsCherches(q);
+  if (mots.length === 0) return q.trim() ? raccourcis.filter((r) => sansAccent(r.titre).startsWith(sansAccent(q.trim()))).slice(0, 4) : raccourcis.slice(0, sansRecherche);
+  return raccourcis.filter((r) => {
+    const texte = sansAccent(`${r.titre} ${r.mots ?? ''}`);
+    return mots.every((m) => texte.includes(m));
+  }).slice(0, 4);
+}

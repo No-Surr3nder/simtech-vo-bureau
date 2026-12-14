@@ -4,6 +4,7 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { membreCourant } from '@/lib/membres/courant';
+import { pousserApres } from '@/lib/notifications/pousser';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { estDateIso } from './dates';
 import { ETATS_TACHE, type EtatTache } from './types';
@@ -59,6 +60,7 @@ export async function creerTacheAction(_: EtatFormulaire, form: FormData): Promi
     console.error('Création de tâche', error);
     return { erreur: messageErreur(error.code) };
   }
+  pousserApres();
   const retour = String(form.get('retour') ?? '/');
   redirect(RETOURS.has(retour) ? retour : '/');
 }
@@ -76,6 +78,7 @@ export async function modifierTacheAction(_: EtatFormulaire, form: FormData): Pr
     console.error('Modification de tâche', error);
     return { erreur: messageErreur(error.code) };
   }
+  pousserApres();
   redirect(`/taches/${tache.data}`);
 }
 
@@ -100,6 +103,7 @@ export async function changerEtatTacheAction(tache: string, etat: EtatTache): Pr
     console.error('Changement d’état', error);
     return { erreur: messageErreur(error.code) };
   }
+  pousserApres();
   return { avant: data as EtatTache };
 }
 
@@ -121,6 +125,7 @@ export async function ajouterMotAction(_: EtatFormulaire, form: FormData): Promi
     console.error('Mot sur une tâche', error);
     return { erreur: messageErreur(error.code) };
   }
+  pousserApres();
   refresh();
   return {};
 }

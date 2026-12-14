@@ -1,0 +1,34 @@
+export const CATEGORIES = ['taches', 'agenda', 'messages'] as const;
+export type Categorie = (typeof CATEGORIES)[number];
+
+export const LIBELLES_CATEGORIE: Record<Categorie, string> = { taches: 'Tâches', agenda: 'Agenda', messages: 'Messages' };
+
+/** Ce qui sonne sur tes appareils, par sorte de notification. */
+export const DETAILS_CATEGORIE: Record<Categorie, string> = {
+  taches: 'Une tâche pour toi, à prendre, finie, un mot laissé',
+  agenda: 'Réunion ou formation ajoutée, déplacée, annulée ; rappel la veille',
+  messages: 'Un message dans tes discussions',
+};
+
+export interface Notification {
+  id: string;
+  categorie: Categorie;
+  titre: string;
+  texte: string | null;
+  lien: string;
+  /** Plusieurs messages d'une même discussion tiennent dans une seule notification. */
+  nombre: number;
+  /** Dernière mise à jour. */
+  le: string;
+  lue: boolean;
+}
+
+export interface Preferences {
+  telephone: Record<Categorie, boolean>;
+  /** Rien ne sonne de 21 h à 7 h, ni le dimanche. */
+  heuresCalmes: boolean;
+}
+
+export const PREFERENCES_PAR_DEFAUT: Preferences = { telephone: { taches: true, agenda: true, messages: true }, heuresCalmes: true };
+
+export interface Appareil { endpoint: string; nom: string; le: string }
