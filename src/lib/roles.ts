@@ -56,5 +56,6 @@ export function ongletsPour(role: Role): Entree[] {
 export function estActive(href: string, chemin: string): boolean {
   if (href === '/') return chemin === '/' || chemin === '/activite' || chemin === '/taches' || chemin.startsWith('/taches/');
   if (href === '/dossiers' && (chemin === '/clients' || chemin.startsWith('/clients/') || chemin.startsWith('/devis/') || chemin.startsWith('/factures/') || chemin.startsWith('/avoirs/'))) return true;
+  if (href === '/messages' && (chemin === '/courrier' || chemin.startsWith('/courrier/'))) return true;
   return chemin === href || chemin.startsWith(`${href}/`);
 }

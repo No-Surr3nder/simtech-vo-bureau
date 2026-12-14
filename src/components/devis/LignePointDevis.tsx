@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { Icone } from '@/components/Icone';
 import type { PointARegler } from '@/lib/accueil/phrase';
 
-const SORTE: Record<string, string> = { devis: 'Devis', facture: 'Facture', avoir: 'Avoir' };
+const SORTE: Record<string, string> = { devis: 'Devis', facture: 'Facture', avoir: 'Avoir', mail: 'Mail', courrier: 'Courrier' };
 
-/** Un point de l'accueil venu d'une pièce (devis, facture, avoir) : « Donner ton avis sur le devis du SDIS A », « Relancer le SDIS A ». */
+/** Un point de l'accueil qui mène ailleurs (devis, facture, avoir, mail) : « Donner ton avis sur le devis du SDIS A », « Répondre au SDIS A ». */
 export function LignePointDevis({ point }: { point: PointARegler }) {
   return (
     <li>
