@@ -20,6 +20,7 @@ export function detailNotification(n: Pick<Notification, 'categorie' | 'texte' |
   if (n.categorie === 'messages' && n.nombre > 1) return `${n.nombre} nouveaux messages · ${n.texte ?? ''}`.trim();
   if (n.categorie === 'taches' && n.nombre > 1) return `${n.nombre} mots · ${n.texte ?? ''}`.trim();
   if (n.categorie === 'dossiers' && n.nombre > 1) return `${n.nombre} notes · ${n.texte ?? ''}`.trim();
+  if (n.categorie === 'courrier' && n.nombre > 1) return `${n.nombre} mails · ${n.texte ?? ''}`.trim();
   return n.texte;
 }
 
@@ -41,7 +42,7 @@ export interface ContenuPush { titre: string; corps: string; lien: string; etiqu
  * du même regroupement (une seule par discussion) au lieu d'en empiler.
  */
 export function contenuPush(n: { notification: string; titre: string; texte: string | null; lien: string; nombre: number; regroupement: string | null; categorie?: Categorie }): ContenuPush {
-  const categorie = n.categorie ?? (n.lien.startsWith('/messages') ? 'messages' : n.lien.startsWith('/agenda') ? 'agenda' : n.lien.startsWith('/dossiers') ? 'dossiers' : 'taches');
+  const categorie = n.categorie ?? (n.lien.startsWith('/messages') ? 'messages' : n.lien.startsWith('/agenda') ? 'agenda' : n.lien.startsWith('/dossiers') ? 'dossiers' : n.lien.startsWith('/courrier') ? 'courrier' : 'taches');
   return {
     titre: n.titre,
     corps: detailNotification({ categorie, texte: n.texte, nombre: n.nombre }) ?? '',

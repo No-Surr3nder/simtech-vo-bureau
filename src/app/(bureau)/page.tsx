@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Avatar, Ligne, Liste, TitreSection } from '@/components/Elements';
+import { Avatar, TitreSection } from '@/components/Elements';
 import { ProposerCle } from '@/components/cles/ProposerCle';
 import { Cloche } from '@/components/notifications/Cloche';
 import { BoutonChercher } from '@/components/recherche/Recherche';
@@ -12,6 +12,9 @@ import { LignePointDevis } from '@/components/devis/LignePointDevis';
 import { pointsDesAvoirs } from '@/lib/avoirs/format';
 import { lireAvoirsEnCours } from '@/lib/avoirs/lecture';
 import type { AvoirEnCours } from '@/lib/avoirs/types';
+import { pointsDuCourrier, conversations } from '@/lib/courrier/format';
+import { lireCourrierEnCours } from '@/lib/courrier/lecture';
+import type { Mail } from '@/lib/courrier/types';
 import { pointsDesDevis } from '@/lib/devis/format';
 import { lireDevisEnCours } from '@/lib/devis/lecture';
 import { pointsDesFactures } from '@/lib/factures/format';
@@ -34,10 +37,6 @@ import { lireTaches } from '@/lib/taches/lecture';
 import { groupesAccueil, pointsDesTaches } from '@/lib/taches/tri';
 import type { Tache } from '@/lib/taches/types';
 
-const CHANTIER = [
-  { titre: 'Les mails de contact@', detail: 'Rangés dans leur dossier, réponse depuis l’appli', etape: 'Étape 3' },
-];
-
 /** Au-delà, l'accueil renvoie à la page Tâches : il dit l'essentiel, pas tout. */
 const MAX_PAR_GROUPE = 5;
 
@@ -45,12 +44,13 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
     bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
     bureau ? lireFacturesEnCours() : Promise.resolve<FactureEnCours[]>([]),
     bureau ? lireAvoirsEnCours() : Promise.resolve<AvoirEnCours[]>([]),
+    bureau ? lireCourrierEnCours() : Promise.resolve<Mail[]>([]),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
@@ -60,6 +60,7 @@ export default async function Accueil() {
   const pointsDossiers = [
     ...pointsDesDossiers(dossiers, membre.id, aujourdhui), ...pointsDesDevis(devisEnCours, membre.id, aujourdhui),
     ...pointsDesFactures(facturesEnCours, membre.id, aujourdhui), ...pointsDesAvoirs(avoirsEnCours, membre.id),
+    ...pointsDuCourrier(conversations(mails), membre.id, suiveurs(dossiers), aujourdhui),
   ];
   const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
   const tesDossiers = dossiers.filter((d) => !d.closLe && suitLeDossier(d, membre.id));
@@ -142,16 +143,11 @@ export default async function Accueil() {
         <p className="mt-6 text-doux">Rien pour toi. <Link href="/taches" className="font-semibold text-encre">Voir les tâches du bureau ›</Link></p>
       )}
 
-      {bureau && (
-        <>
-          <TitreSection>Bientôt dans le Bureau</TitreSection>
-          <Liste>
-            {CHANTIER.map((c) => (
-              <Ligne key={c.titre} titre={c.titre} detail={c.detail} droite={<span className="etat etat-attente">{c.etape}</span>} />
-            ))}
-          </Liste>
-        </>
-      )}
     </div>
   );
+}
+
+/** Pour chaque dossier ouvert, les membres qui le suivent : un mail de leur dossier est pour eux. */
+function suiveurs(dossiers: Dossier[]): Map<string, string[]> {
+  return new Map(dossiers.filter((d) => !d.closLe).map((d) => [d.id, [d.responsable?.id, d.binome?.id].filter((x): x is string => !!x)]));
 }

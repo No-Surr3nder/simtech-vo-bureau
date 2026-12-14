@@ -1,6 +1,6 @@
 import type { Icone as NomIcone } from '@/lib/roles';
 
-export type NomTrace = NomIcone | 'chevron' | 'sortie' | 'cloche' | 'chercher' | 'tache' | 'fleche' | 'telephone' | 'client' | 'coche' | 'croix';
+export type NomTrace = NomIcone | 'chevron' | 'sortie' | 'cloche' | 'chercher' | 'tache' | 'fleche' | 'telephone' | 'client' | 'coche' | 'croix' | 'enveloppe' | 'trombone';
 
 const TRACES: Record<NomTrace, string> = {
   maison: 'M3 11l9-7 9 7M5 10v10h14V10',
@@ -24,6 +24,8 @@ const TRACES: Record<NomTrace, string> = {
   telephone: 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18.5h2',
   coche: 'M5 12.5l4.5 4.5L19 7.5',
   croix: 'M6 6l12 12M18 6L6 18',
+  enveloppe: 'M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5',
+  trombone: 'M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4',
 };
 
 export function Icone({ nom, className = 'size-[18px]' }: { nom: NomTrace; className?: string }) {

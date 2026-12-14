@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { OngletsMessages } from '@/components/courrier/OngletsMessages';
 import { ListeFils } from '@/components/messages/ListeFils';
+import { compterATraiter } from '@/lib/courrier/lecture';
 import { Panneaux } from '@/components/Panneaux';
 import { exigerMembre } from '@/lib/membres/courant';
 import { lireFils } from '@/lib/messages/lecture';
@@ -17,17 +19,18 @@ export default function LayoutMessages({ children }: { children: React.ReactNode
 
 async function Liste() {
   const moi = await exigerMembre();
-  const fils = await lireFils();
+  const bureau = estDuBureau(moi.role);
+  const [fils, aTraiter] = await Promise.all([lireFils(), bureau ? compterATraiter() : Promise.resolve(0)]);
   return (
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Messages</h1>
-        {estDuBureau(moi.role) && <Link href="/messages/nouveau" className="bouton bouton-principal bouton-petit">+ Nouvelle discussion</Link>}
+        {bureau && <Link href="/messages/nouveau" className="bouton bouton-principal bouton-petit">+ Nouvelle discussion</Link>}
       </div>
+      {bureau && <OngletsMessages actif="messages" aTraiter={aTraiter} />}
       {fils.length === 0
         ? <p className="carte mt-5 p-4 text-doux">Aucune discussion pour l’instant : on t’ajoutera quand il y aura à se parler.</p>
         : <ListeFils fils={fils} moi={moi.id} aujourdhui={aujourdhuiParis()} />}
-      {estDuBureau(moi.role) && <p className="aide mt-4">Les mails de l’asso (contact@) arriveront ici à l’étape 3.</p>}
     </>
   );
 }

@@ -1,0 +1,122 @@
+import Link from 'next/link';
+import { TitreSection } from '@/components/Elements';
+import { Icone } from '@/components/Icone';
+import { autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
+import type { Conversation, Mail } from '@/lib/courrier/types';
+import { heureCourte, separateurDeJour } from '@/lib/messages/format';
+import { BoutonMail } from './BoutonMail';
+import { MenuMail } from './MenuMail';
+import { RangerMail } from './RangerMail';
+
+interface Props {
+  mail: Mail;
+  conversation: Conversation;
+  fil: Mail[];
+  dossiers: { id: string; titre: string; client: string | null }[];
+  moi: { id: string; admin: boolean };
+  adresseAsso: string | null;
+  aujourdhui: string;
+}
+
+const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
+
+/** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui }: Props) {
+  const bouton = boutonMail(c, moi.id, mail.sortant);
+  const etat = c.etat === 'en_cours' && c.prisPar
+    ? `${c.prisPar.id === moi.id ? 'Tu t’en occupes' : `${c.prisPar.prenom} s’en occupe`}`
+    : c.etat === 'a_traiter' ? 'Personne ne s’en occupe encore'
+      : c.etat === 'ignore' ? 'Écarté (rien à faire)'
+        : mail.traitePar ? `Réglé par ${mail.traitePar.id === moi.id ? 'toi' : mail.traitePar.prenom}` : 'Réglé';
+  // Les anciens mails de la conversation se replient : on lit d'abord le dernier.
+  const anciens = fil.slice(0, -2);
+  const recents = fil.slice(-2);
+  const sansTexte = (m: Mail) => !m.texte.trim();
+
+  const carte = (m: Mail, replie = false) => {
+    const contenu = (
+      <>
+        <div className="mail-entete">
+          <b className="min-w-0 font-semibold">{m.sortant ? 'SimTech-VO (contact@)' : expediteur(m)}</b>
+          <time className="text-[13px] text-doux" dateTime={m.recuLe}>{quand(m.recuLe, aujourdhui)}</time>
+        </div>
+        <p className="truncate text-[13px] text-doux">
+          {!m.sortant && m.deNom ? `${m.deAdresse} · ` : ''}à {m.a.length ? m.a.join(', ') : 'contact@'}{m.publicite ? ' · publicité' : ''}
+        </p>
+      </>
+    );
+    return (
+      <article key={m.id} className={`carte mail ${m.sortant ? 'sortant' : ''}`} aria-label={`Mail de ${m.sortant ? 'SimTech-VO' : expediteur(m)}`}>
+        {replie
+          ? (
+            <details className="mail-replie">
+              <summary>{contenu}<p className="mt-1 line-clamp-1 text-sm text-texte">{m.texte.replace(/\s+/g, ' ') || 'Pas de texte'}</p></summary>
+              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte.</span> : m.texte}</div>
+            </details>
+          )
+          : (
+            <>
+              {contenu}
+              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte : le mail n’a peut-être que des pièces jointes.</span> : m.texte}</div>
+            </>
+          )}
+        {m.pieces.length > 0 && (
+          <ul className="pieces-mail" aria-label="Pièces jointes">
+            {m.pieces.map((p, i) => (
+              <li key={`${p.nom}-${i}`} className="piece-mail"><Icone nom="trombone" className="size-3.5 shrink-0" /><span>{p.nom}</span><small className="text-doux">{taillePiece(p.taille)}</small></li>
+            ))}
+          </ul>
+        )}
+      </article>
+    );
+  };
+
+  return (
+    <div className="contenu detail-tache">
+      <Link href="/courrier" className="retour lg:hidden">‹ Mails de l’asso</Link>
+      <div className="entete-detail">
+        <div className="min-w-0">
+          <p className="meta">
+            {c.client ? <Link href={`/clients/${c.client.id}`} className="hover:text-encre">{c.client.nom}</Link> : autrePartie(mail)}
+            {' · '}<b className="font-semibold text-encre">{etat}</b>
+          </p>
+          <h1 className="titre-page mt-0.5">{objetPropre(mail.objet)}</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          {bouton && <BoutonMail id={mail.id} bouton={bouton} />}
+          <MenuMail id={mail.id} conversation={c} moi={moi.id} admin={moi.admin} tache={fil.find((m) => m.tache)?.tache ?? null} />
+        </div>
+      </div>
+
+      <div className="colonnes-detail">
+        <div className="min-w-0">
+          <TitreSection>{fil.length > 1 ? `La conversation · ${fil.length} mails` : 'Le mail'}</TitreSection>
+          {anciens.map((m) => carte(m, true))}
+          {recents.map((m) => carte(m))}
+          <p className="aide mt-4">
+            Pour répondre : depuis la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail). Ta réponse arrive ici dans les 5 minutes et règle le mail toute seule.
+            {mail.pieces.length > 0 && ' Les pièces jointes restent dans la boîte.'}
+          </p>
+        </div>
+
+        <aside>
+          <TitreSection>En bref</TitreSection>
+          <dl className="liste details">
+            <div><dt>{mail.sortant ? 'À' : 'De'}</dt><dd className="truncate">{mail.sortant ? mail.a[0] : mail.deAdresse}</dd></div>
+            {c.client && <div><dt>Client</dt><dd><Link href={`/clients/${c.client.id}`} className="lien-detail">{c.client.nom} ›</Link></dd></div>}
+            {c.dossier && <div><dt>Dossier</dt><dd className="min-w-0 truncate"><Link href={`/dossiers/${c.dossier.id}`} className="lien-detail">{c.dossier.titre} ›</Link></dd></div>}
+            {mail.reference && <div><dt>Pièce citée</dt><dd>{mail.reference}</dd></div>}
+            <div><dt>Reçu</dt><dd>{quand(mail.recuLe, aujourdhui)}</dd></div>
+          </dl>
+          <TitreSection>Dossier</TitreSection>
+          <div className="carte">
+            {c.dossier
+              ? <p className="px-4 pt-4 text-sm">Rangé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : il apparaît dans son fil.</p>
+              : <p className="px-4 pt-4 text-sm text-doux">Pas encore rangé. Choisis le dossier de cette affaire.</p>}
+            <RangerMail id={mail.id} dossier={c.dossier?.id ?? null} dossiers={dossiers} />
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

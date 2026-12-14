@@ -20,6 +20,8 @@ export interface EvenementFil {
   titre: string;
   texte?: string;
   mot: boolean;
+  /** Où l'ouvrir (un mail du dossier, par exemple). */
+  lien?: string;
 }
 
 /**

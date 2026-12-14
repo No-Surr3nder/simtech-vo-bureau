@@ -43,6 +43,7 @@
   --color-doux: var(--doux);
   --color-encre: var(--encre);
   --color-texte: var(--texte);
+  --color-ambre: var(--ambre);
 }
 
 /* Règles de base dans leur couche : les composants (boutons, champs) passent devant. */
@@ -540,4 +541,28 @@
   .historique-devis .ligne { align-items: flex-start; }
   .point-historique { width: 9px; height: 9px; margin-top: 6px; flex: none; border-radius: 50%; background: var(--encre); box-shadow: 0 0 0 3px var(--menu); }
   .historique-devis li:last-child .point-historique { background: var(--or); box-shadow: 0 0 0 3px color-mix(in srgb, var(--or) 25%, transparent); }
+}
+
+@layer components {
+  /* Courrier : onglets de Messages, liste, un mail ouvert. */
+  .segment-liens a { display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--texte); }
+  .segment-liens a[aria-current='page'] { background: var(--carte); color: var(--encre); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .segment-liens a[aria-current='page'] .compte { color: var(--texte); }
+  .pastille-fil.a-traiter { background: color-mix(in srgb, var(--or) 14%, var(--carte)); color: var(--or); }
+  .mail { padding: 16px 18px; }
+  .mail + .mail { margin-top: 10px; }
+  .mail.sortant { background: color-mix(in srgb, var(--menu) 55%, var(--carte)); }
+  .mail-entete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .mail-texte { margin-top: 12px; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; color: var(--encre); }
+  .mail-replie > summary { list-style: none; cursor: pointer; }
+  .mail-replie > summary::-webkit-details-marker { display: none; }
+  .pieces-mail { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .piece-mail { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 10px; border-radius: 9px; background: var(--menu); font-size: 13.5px; }
+  .piece-mail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Sur téléphone, le menu « ⋯ » s'ouvre en bas, au-dessus des onglets : il ne sort jamais de l'écran. */
+  @media (max-width: 639px) {
+    .menu-plus-contenu { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); width: auto; max-height: 70dvh; overflow-y: auto; padding: 8px; }
+    .menu-plus-contenu > a, .menu-plus-contenu > button { padding: 13px 14px; font-size: 16px; }
+  }
 }
