@@ -1,3 +1,5 @@
+import type { DevisResume } from '@/lib/devis/types';
+import type { FactureResume } from '@/lib/factures/types';
 import { expediteur } from './format';
 import type { Mail } from './types';
 
@@ -75,4 +77,36 @@ export function htmlEnvoye(reponse: string, cite: Pick<Mail, 'recuLe' | 'deNom' 
     })()
     : '';
   return `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;max-width:600px">${corps}${bloc}</div>`;
+}
+
+/** Une pièce du dossier qu'on peut joindre à une réponse. */
+export interface PieceAJoindre {
+  /** « devis:<id> » ou « facture:<id> ». */
+  cle: string;
+  libelle: string;
+  /** Pas encore envoyée : la joindre, c'est l'envoyer (elle sera notée envoyée). */
+  premierEnvoi: boolean;
+}
+
+/**
+ * Les pièces numérotées du dossier qu'on peut joindre : devis validés (envoyés ou acceptés compris),
+ * factures validées (envoyées ou payées comprises). Jamais un brouillon ni une pièce annulée.
+ */
+export function piecesAJoindre(devis: Pick<DevisResume, 'id' | 'numero' | 'statut'>[], factures: Pick<FactureResume, 'id' | 'numero' | 'statut'>[]): PieceAJoindre[] {
+  return [
+    ...devis.filter((d) => d.numero && ['valide', 'envoye', 'accepte'].includes(d.statut))
+      .map((d) => ({ cle: `devis:${d.id}`, libelle: `Devis ${d.numero}`, premierEnvoi: d.statut === 'valide' })),
+    ...factures.filter((f) => f.numero && ['validee', 'envoyee', 'payee'].includes(f.statut))
+      .map((f) => ({ cle: `facture:${f.id}`, libelle: `Facture ${f.numero}`, premierEnvoi: f.statut === 'validee' })),
+  ];
+}
+
+/** « avec le devis D-2027-004 », « avec le devis D-… et la facture F-… » */
+export function avecPieces(libelles: string[]): string {
+  if (libelles.length === 0) return '';
+  const pieces = libelles.map((l) => {
+    const nom = l.charAt(0).toLowerCase() + l.slice(1);
+    return `${nom.startsWith('facture') ? 'la' : 'le'} ${nom}`;
+  });
+  return `avec ${pieces.length === 1 ? pieces[0] : `${pieces.slice(0, -1).join(', ')} et ${pieces.at(-1)}`}`;
 }

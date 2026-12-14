@@ -4,6 +4,9 @@ import { z } from 'zod';
 import { VueMail } from '@/components/courrier/VueMail';
 import { conversations } from '@/lib/courrier/format';
 import { lireConversation, lireDossiersOuverts } from '@/lib/courrier/lecture';
+import { piecesAJoindre } from '@/lib/courrier/reponse';
+import { lireDevisDuDossier } from '@/lib/devis/lecture';
+import { lireFacturesDuDossier } from '@/lib/factures/lecture';
 import { adresseAsso } from '@/lib/mail';
 import { exigerBureau } from '@/lib/membres/courant';
 import { libelleRole } from '@/lib/roles';
@@ -18,6 +21,8 @@ export default async function PageMail({ params }: PageProps<'/courrier/[id]'>) 
   const [lu, dossiers] = await Promise.all([lireConversation(id), lireDossiersOuverts()]);
   if (!lu) notFound();
   const [conversation] = conversations(lu.fil);
+  const dossier = conversation?.dossier?.id;
+  const [devis, factures] = dossier ? await Promise.all([lireDevisDuDossier(dossier), lireFacturesDuDossier(dossier)]) : [[], []];
   return (
     <VueMail
       key={id}
@@ -28,6 +33,7 @@ export default async function PageMail({ params }: PageProps<'/courrier/[id]'>) 
       moi={{ id: moi.id, admin: moi.estAdmin, prenom: moi.prenom, nom: moi.nom, fonction: libelleRole(moi.role) }}
       adresseAsso={adresseAsso() ?? null}
       aujourdhui={aujourdhuiParis()}
+      pieces={piecesAJoindre(devis, factures)}
     />
   );
 }

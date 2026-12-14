@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brouillon, citation, destinataire, enTetesFil, identifiantMessage, mailARepondre, objetReponse, reponseVide, texteEnvoye } from './reponse';
+import { avecPieces, brouillon, citation, destinataire, enTetesFil, identifiantMessage, mailARepondre, objetReponse, piecesAJoindre, reponseVide, texteEnvoye } from './reponse';
 import type { Mail } from './types';
 
 const mail = (p: Partial<Mail>): Mail => ({
@@ -49,5 +49,21 @@ describe('répondre à un mail', () => {
 
   it('fabrique un identifiant au domaine de l’asso', () => {
     expect(identifiantMessage('contact@exemple.fr', 'abc')).toBe('<abc@exemple.fr>');
+  });
+
+  it('propose les pièces numérotées du dossier ; une pièce pas encore envoyée l’est par la réponse', () => {
+    const pieces = piecesAJoindre(
+      [{ id: 'd1', numero: 'D-2027-004', statut: 'valide' }, { id: 'd2', numero: null, statut: 'brouillon' }, { id: 'd3', numero: 'D-2027-001', statut: 'annule' }, { id: 'd4', numero: 'D-2026-009', statut: 'accepte' }],
+      [{ id: 'f1', numero: 'F-2027-002', statut: 'envoyee' }, { id: 'f2', numero: null, statut: 'premier_avis' }],
+    );
+    expect(pieces).toEqual([
+      { cle: 'devis:d1', libelle: 'Devis D-2027-004', premierEnvoi: true },
+      { cle: 'devis:d4', libelle: 'Devis D-2026-009', premierEnvoi: false },
+      { cle: 'facture:f1', libelle: 'Facture F-2027-002', premierEnvoi: false },
+    ]);
+    expect(avecPieces([])).toBe('');
+    expect(avecPieces(['Devis D-2027-004'])).toBe('avec le devis D-2027-004');
+    expect(avecPieces(['Devis D-1', 'Facture F-2'])).toBe('avec le devis D-1 et la facture F-2');
+    expect(avecPieces(['Facture F-1', 'Devis D-2', 'Facture F-3'])).toBe('avec la facture F-1, le devis D-2 et la facture F-3');
   });
 });

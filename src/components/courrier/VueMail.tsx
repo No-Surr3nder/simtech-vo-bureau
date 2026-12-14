@@ -4,7 +4,7 @@ import { Icone } from '@/components/Icone';
 import { autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
 import type { Conversation, Mail } from '@/lib/courrier/types';
 import { heureCourte, separateurDeJour } from '@/lib/messages/format';
-import { brouillon, destinataire, mailARepondre, objetReponse } from '@/lib/courrier/reponse';
+import { brouillon, destinataire, mailARepondre, objetReponse, type PieceAJoindre } from '@/lib/courrier/reponse';
 import { BoutonMail } from './BoutonMail';
 import { MenuMail } from './MenuMail';
 import { RangerMail } from './RangerMail';
@@ -18,12 +18,14 @@ interface Props {
   moi: { id: string; admin: boolean; prenom: string; nom: string; fonction: string };
   adresseAsso: string | null;
   aujourdhui: string;
+  /** Les devis et factures numérotés du dossier, à joindre à une réponse. */
+  pieces?: PieceAJoindre[];
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [] }: Props) {
   const bouton = boutonMail(c, moi.id, mail.sortant);
   const etat = c.etat === 'en_cours' && c.prisPar
     ? `${c.prisPar.id === moi.id ? 'Tu t’en occupes' : `${c.prisPar.prenom} s’en occupe`}`
@@ -109,6 +111,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
                 aNom={cible.sortant ? a : expediteur(cible)}
                 objet={objetReponse(cible.objet)}
                 modele={brouillon({ prenom: moi.prenom, nom: moi.nom, fonction: moi.fonction }, adresseAsso)}
+                pieces={pieces}
               />
             )}
           {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail).</p>}

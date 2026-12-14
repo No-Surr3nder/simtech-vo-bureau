@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useAnnonce } from '@/components/Annonces';
+import { Icone } from '@/components/Icone';
 import { repondreMailAction } from '@/lib/courrier/actions';
-import { reponseVide } from '@/lib/courrier/reponse';
+import { avecPieces, reponseVide, type PieceAJoindre } from '@/lib/courrier/reponse';
 
 interface Props {
   /** Le mail auquel on répond (le dernier reçu de la conversation). */
@@ -12,6 +13,8 @@ interface Props {
   aNom: string;
   objet: string;
   modele: string;
+  /** Les pièces du dossier qu'on peut joindre (devis, factures numérotés). */
+  pieces?: PieceAJoindre[];
 }
 
 type Etat = 'ferme' | 'brouillon' | 'attente' | 'envoi';
@@ -33,11 +36,14 @@ const abonner = (suivre: () => void) => {
  * Répondre sans quitter l'appli. La réponse part de contact@ avec ton nom, 10 secondes après
  * « Envoyer » : le temps de dire « Annuler ». Le brouillon est gardé sur cet appareil.
  */
-export function RepondreMail({ id, a, aNom, objet, modele }: Props) {
+export function RepondreMail({ id, a, aNom, objet, modele, pieces = [] }: Props) {
   const annoncer = useAnnonce();
   const [etat, setEtat] = useState<Etat>('ferme');
   const [texte, setTexte] = useState(modele);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Une pièce validée pas encore envoyée est jointe d'office : répondre, c'est souvent l'envoyer.
+  const [jointes, setJointes] = useState<string[]>(() => pieces.filter((p) => p.premierEnvoi).map((p) => p.cle));
+  const basculer = (cle: string) => setJointes((j) => (j.includes(cle) ? j.filter((x) => x !== cle) : [...j, cle]));
   const zone = useRef<HTMLTextAreaElement>(null);
   const champ = useId();
 
@@ -66,12 +72,14 @@ export function RepondreMail({ id, a, aNom, objet, modele }: Props) {
     setErreur(null);
     setEtat('attente');
     const texteEnvoye = texte;
+    const cles = jointes.filter((c) => pieces.some((p) => p.cle === c));
+    const avec = avecPieces(pieces.filter((p) => cles.includes(p.cle)).map((p) => p.libelle));
     annoncer({
-      texte: `Ta réponse à ${aNom} part dans 10 secondes.`,
+      texte: `Ta réponse à ${aNom}${avec ? ` ${avec}` : ''} part dans 10 secondes.`,
       annuler: () => setEtat('brouillon'),
       fin: async () => {
         setEtat('envoi');
-        const r = await repondreMailAction(id, texteEnvoye);
+        const r = await repondreMailAction(id, texteEnvoye, cles);
         if (r.erreur) {
           setEtat('brouillon');
           setErreur(r.erreur);
@@ -81,7 +89,7 @@ export function RepondreMail({ id, a, aNom, objet, modele }: Props) {
         garder(id, null);
         setTexte(modele);
         setEtat('ferme');
-        annoncer({ texte: r.avertissement ?? 'Réponse envoyée. La conversation est réglée.' });
+        annoncer({ texte: r.avertissement ?? r.message ?? 'Réponse envoyée. La conversation est réglée.', erreur: !!r.avertissement && !r.message });
       },
     });
   };
@@ -112,6 +120,17 @@ export function RepondreMail({ id, a, aNom, objet, modele }: Props) {
         onChange={(e) => { setTexte(e.target.value); garder(id, e.target.value); if (erreur) setErreur(null); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); envoyer(); } }}
       />
+      {pieces.length > 0 && (
+        <div className="repondre-pieces" role="group" aria-label="Pièces du dossier à joindre">
+          <span className="text-doux">Joindre</span>
+          {pieces.map((p) => (
+            <button key={p.cle} type="button" className="piece-a-joindre" aria-pressed={jointes.includes(p.cle)} disabled={bloque} onClick={() => basculer(p.cle)}>
+              <Icone nom={jointes.includes(p.cle) ? 'coche' : 'trombone'} className="size-3.5 shrink-0" />
+              {p.libelle}{p.premierEnvoi && <small>pas encore envoyé{p.libelle.startsWith('Facture') ? 'e' : ''}</small>}
+            </button>
+          ))}
+        </div>
+      )}
       {erreur && <p className="erreur mx-4 mb-3" role="alert">{erreur}</p>}
       <div className="repondre-pied">
         <button type="submit" className="bouton bouton-principal" disabled={bloque}>

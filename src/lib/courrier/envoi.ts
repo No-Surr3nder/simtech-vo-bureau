@@ -16,6 +16,8 @@ export interface Reponse {
   messageId: string;
   inReplyTo: string;
   references: string[];
+  /** Les pièces du dossier jointes (PDF archivés). */
+  pieces?: { nom: string; contenu: Buffer; type: string }[];
 }
 
 /** Le mail tel qu'il part : les mêmes octets sont envoyés et rangés dans les envoyés. */
@@ -31,6 +33,7 @@ export async function fabriquerReponse(r: Reponse, le = new Date()): Promise<Buf
     inReplyTo: r.inReplyTo,
     references: r.references,
     date: le,
+    attachments: r.pieces?.map((p) => ({ filename: p.nom, content: p.contenu, contentType: p.type })),
   }).compile().build();
 }
 
@@ -44,7 +47,7 @@ export async function envoyerReponse(r: Reponse): Promise<{ rangee: boolean }> {
   const le = new Date();
   const brut = await fabriquerReponse(r, le);
   if (env.mailsLocaux) {
-    await fs.appendFile(env.mailsLocaux, `${JSON.stringify({ a: r.a, sujet: r.objet, texte: r.texte, messageId: r.messageId, inReplyTo: r.inReplyTo, le: le.toISOString() })}\n`);
+    await fs.appendFile(env.mailsLocaux, `${JSON.stringify({ a: r.a, sujet: r.objet, texte: r.texte, messageId: r.messageId, inReplyTo: r.inReplyTo, pieces: r.pieces?.map((p) => ({ nom: p.nom, octets: p.contenu.length })), le: le.toISOString() })}\n`);
     return { rangee: false };
   }
   await transportSmtp().sendMail({ envelope: { from: r.adresseAsso, to: [r.a] }, raw: brut });

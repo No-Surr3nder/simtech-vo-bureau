@@ -19,7 +19,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e3","role":"authenticated"}', true);
 do $$ begin
   begin
-    perform public.noter_reponse('00000000-0000-4000-8000-000000000000', '<x@exemple.fr>', 'contact@exemple.fr', array['a@exemple.fr'], 'Re: x', 'x');
+    perform public.noter_reponse('00000000-0000-4000-8000-000000000000', '<x@exemple.fr>', 'contact@exemple.fr', array['a@exemple.fr'], 'Re: x', 'x', '[]'::jsonb);
     raise exception 'ECHEC : un formateur répond';
   exception when insufficient_privilege then null; end;
 end $$;
@@ -30,12 +30,13 @@ declare
   v_rep uuid;
 begin
   begin
-    perform public.noter_reponse(v_mail, 'pas un identifiant', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.');
+    perform public.noter_reponse(v_mail, 'pas un identifiant', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.', '[]'::jsonb);
     raise exception 'ECHEC : identifiant invalide accepté';
   exception when sqlstate '22023' then null; end;
-  v_rep := public.noter_reponse(v_mail, '<rep-1@exemple.fr>', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.');
+  v_rep := public.noter_reponse(v_mail, '<rep-1@exemple.fr>', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.',
+    jsonb_build_array(jsonb_build_object('nom', 'Devis-D-2027-004.pdf', 'type', 'application/pdf', 'taille', 1234)));
   if v_rep is null then raise exception 'ECHEC : réponse non notée'; end if;
-  perform public.noter_reponse(v_mail, '<rep-1@exemple.fr>', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.');
+  perform public.noter_reponse(v_mail, '<rep-1@exemple.fr>', 'contact@exemple.fr', array['paul.rep@exemple.fr'], 'Re: Question', 'Oui.', '[]'::jsonb);
   if (select count(*) from public.mails where message_id = '<rep-1@exemple.fr>') <> 1 then raise exception 'ECHEC : réponse notée deux fois'; end if;
   if (select envoye_par from public.mails where id = v_rep) <> '00000000-0000-4000-8000-00000000e001'
      or not (select sortant from public.mails where id = v_rep)
@@ -43,6 +44,7 @@ begin
     raise exception 'ECHEC : réponse mal notée';
   end if;
   if (select etat from public.mails where id = v_mail) <> 'traite' then raise exception 'ECHEC : conversation pas réglée'; end if;
+  if (select pieces -> 0 ->> 'nom' from public.mails where id = v_rep) <> 'Devis-D-2027-004.pdf' then raise exception 'ECHEC : pièce jointe pas notée'; end if;
   if exists (select 1 from public.journal where objet = 'mails' and apres ? 'texte') then raise exception 'ECHEC : texte dans le journal'; end if;
 end $$;
 

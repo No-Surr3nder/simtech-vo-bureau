@@ -569,6 +569,11 @@
   .repondre-entete span { display: inline-block; min-width: 46px; }
   .repondre-texte { display: block; width: 100%; min-height: 220px; padding: 14px 16px; border: 0; resize: vertical; background: transparent; font: inherit; font-size: 16px; line-height: 1.55; color: var(--encre); outline: none; }
   .repondre-texte:disabled { color: var(--doux); }
+  .repondre-pieces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--trait); font-size: 14px; }
+  .piece-a-joindre { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--trait); background: var(--carte); font-size: 13.5px; font-weight: 500; color: var(--texte); cursor: pointer; }
+  .piece-a-joindre small { font-size: 12px; font-weight: 500; color: var(--ambre); }
+  .piece-a-joindre[aria-pressed='true'] { border-color: color-mix(in srgb, var(--or) 60%, var(--trait)); background: color-mix(in srgb, var(--or) 10%, var(--carte)); color: var(--encre); font-weight: 600; }
+  .piece-a-joindre:disabled { opacity: 0.6; cursor: default; }
   .repondre-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 16px; border-top: 1px solid var(--trait); background: color-mix(in srgb, var(--menu) 40%, var(--carte)); }
 
   /* Sur téléphone, le menu « ⋯ » s'ouvre en bas, au-dessus des onglets : il ne sort jamais de l'écran. */
