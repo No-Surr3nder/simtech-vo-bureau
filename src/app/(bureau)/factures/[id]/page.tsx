@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { EditeurFacture } from '@/components/factures/EditeurFacture';
 import { VueFactureValidee } from '@/components/factures/VueFactureValidee';
 import { lireIdentite } from '@/lib/asso/lecture';
+import { lireAvoirDeLaFacture } from '@/lib/avoirs/lecture';
 import { lireClient, lireContacts, lireDossier } from '@/lib/dossiers/lecture';
 import { messageFacture } from '@/lib/factures/format';
 import { lireFacture } from '@/lib/factures/lecture';
@@ -32,13 +33,14 @@ export default async function PageFacture({ params }: PageProps<'/factures/[id]'
   const infosDossier = { id: dossier.id, titre: dossier.titre, responsable: dossier.responsable?.prenom ?? null };
 
   if (!estFactureModifiable(facture.statut)) {
-    const contacts = (await lireContacts(client.id)).filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }));
+    const [tous, avoir] = await Promise.all([lireContacts(client.id), lireAvoirDeLaFacture(facture.id)]);
+    const contacts = tous.filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }));
     return (
       <VueFactureValidee
         facture={facture} dossier={infosDossier} clientNom={facture.clientFige?.nom ?? client.nom}
         personnePublique={facture.clientFige?.personne_publique ?? client.personnePublique} peutAgir={responsable} contacts={contacts}
         messageParDefaut={messageFacture({ numero: facture.numero ?? '', objet: facture.objet, echeance: facture.echeance, signataire: `${moi.prenom} ${moi.nom}` })}
-        moi={moi.id} aujourdhui={aujourdhuiParis()}
+        moi={moi.id} aujourdhui={aujourdhuiParis()} avoir={avoir}
       />
     );
   }

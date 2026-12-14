@@ -106,7 +106,10 @@ export function boutonPrincipal(
     const envoyee = factures.find((f) => f.statut === 'envoyee');
     if (envoyee) return { sorte: 'facture', libelle: 'Noter le paiement', facture: envoyee.id, devis: null };
     const accepte = devis.find((x) => x.statut === 'accepte');
-    if (accepte && !factures.some((f) => f.statut !== 'annulee')) return { sorte: 'facture', libelle: 'Préparer la facture', facture: null, devis: accepte.id };
+    if (accepte && !factures.some((f) => f.statut !== 'annulee')) {
+      // Une facture annulée par un avoir se refait depuis le même devis.
+      return { sorte: 'facture', libelle: factures.length ? 'Refaire la facture' : 'Préparer la facture', facture: null, devis: accepte.id };
+    }
   }
   const suivante = d.etape ? etapeSuivante(d.etape) : null;
   if (suivante) return { sorte: 'etape', libelle: `Étape suivante : ${LIBELLES_ETAPE[suivante]}`, etape: suivante };

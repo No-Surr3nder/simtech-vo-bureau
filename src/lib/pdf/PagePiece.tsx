@@ -61,8 +61,8 @@ export interface ClientPdf {
   siret: string | null; personnePublique: boolean;
 }
 export interface PropsPiece {
-  /** Un devis (validité, signatures) ou une facture (échéance, virement). */
-  sorte?: 'devis' | 'facture';
+  /** Un devis (validité, signatures), une facture (échéance, virement) ou un avoir (la facture qu'il annule). */
+  sorte?: 'devis' | 'facture' | 'avoir';
   numero: string | null;
   objet: string;
   /** Date d'émission (ou d'aujourd'hui pour un brouillon), AAAA-MM-JJ. */
@@ -82,19 +82,25 @@ export interface PropsPiece {
   devisOrigine?: string | null;
   engagement?: string | null;
   codeService?: string | null;
+  /** Avoir : la facture annulée (numéro, date d'émission) et le motif. Montants en négatif. */
+  factureOrigine?: { numero: string | null; date: string | null } | null;
+  motif?: string | null;
 }
 
 const siretLisible = (s: string) => s.replace(/\s/g, '').replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, '$1 $2 $3 $4');
 
 const ibanLisible = (iban: string) => iban.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim();
 
-/** Un devis ou une facture, page 1. Ce qui manque sort en jaune « [à compléter] » : rien n'est inventé. */
+/** Un devis, une facture ou un avoir, page 1. Ce qui manque sort en jaune « [à compléter] » : rien n'est inventé. */
 export function PagePiece(p: PropsPiece) {
+  const avoir = p.sorte === 'avoir';
   const facture = p.sorte === 'facture';
+  const sansSignature = facture || avoir;
   const id = p.identite;
   const c = p.client;
   const valableJusquau = ajouterJours(p.date, p.validiteJours);
-  const titre = facture ? 'Facture' : 'Devis';
+  const titre = avoir ? 'Avoir' : facture ? 'Facture' : 'Devis';
+  const origine = p.factureOrigine;
   const ville = (cp?: string | null, v?: string | null) => [cp, v].filter((x) => x?.trim()).join(' ');
   const delai = id?.conditions_paiement.delai_jours ?? 30;
 
@@ -110,7 +116,9 @@ export function PagePiece(p: PropsPiece) {
         <View style={s.cartouche}>
           <View style={s.cartLigne}><Text style={s.cartCle}>Numéro</Text><Text style={p.numero ? s.cartValeur : s.cartBrouillon}>{p.numero ?? 'BROUILLON'}</Text></View>
           <View style={s.cartLigne}><Text style={s.cartCle}>Date</Text><Text style={s.cartValeur}>{dateCourte(p.date)}</Text></View>
-          {facture
+          {avoir
+            ? <View style={s.cartDerniere}><Text style={s.cartCle}>Facture</Text><Text style={s.cartValeur}>{origine?.numero ?? '—'}</Text></View>
+            : facture
             ? <View style={s.cartDerniere}><Text style={s.cartCle}>Échéance</Text><Text style={p.echeance ? s.cartValeur : s.cartBrouillon}>{p.echeance ? dateCourte(p.echeance) : 'À LA VALIDATION'}</Text></View>
             : <View style={s.cartDerniere}><Text style={s.cartCle}>Valable au</Text><Text style={s.cartValeur}>{dateCourte(valableJusquau)}</Text></View>}
         </View>
@@ -137,9 +145,11 @@ export function PagePiece(p: PropsPiece) {
         </View>
 
         <View style={s.formation}>
-          <Text style={[s.etiquette, { marginBottom: 0, paddingTop: 1.5 }]}>{facture ? 'Prestation' : 'Formation'}</Text>
+          <Text style={[s.etiquette, { marginBottom: 0, paddingTop: 1.5 }]}>{avoir ? 'Motif' : facture ? 'Prestation' : 'Formation'}</Text>
           <Text style={[s.ligneTexte, { flex: 1, color: C.texte, fontWeight: 600 }]}>
-            {facture ? (p.formation ? `Réalisée : ${p.formation}` : <Text style={s.trou}>[dates de la prestation]</Text>) : p.formation ?? 'Dates et lieu à convenir ensemble.'}
+            {avoir
+              ? typo(p.motif ?? '')
+              : facture ? (p.formation ? `Réalisée : ${p.formation}` : <Text style={s.trou}>[dates de la prestation]</Text>) : p.formation ?? 'Dates et lieu à convenir ensemble.'}
           </Text>
         </View>
 
@@ -165,15 +175,22 @@ export function PagePiece(p: PropsPiece) {
 
         <View style={s.totaux} wrap={false}>
           <View style={s.net}>
-            <Text style={s.netTexte}>Net à payer</Text>
+            <Text style={s.netTexte}>{avoir ? 'Montant de l’avoir' : 'Net à payer'}</Text>
             <Text style={s.netMontant}>{p.total === null ? <Text style={s.trou}>{AC}</Text> : euros(p.total)}</Text>
           </View>
           <Text style={s.tva}>{id?.tva.mention?.trim() ? typo(id.tva.mention) : <Text style={s.trou}>[mention TVA à valider]</Text>}</Text>
         </View>
 
         <View style={s.conditions} wrap={false}>
-          <Text style={s.etiquette}>{facture ? 'Règlement' : 'Conditions'}</Text>
-          {facture ? (
+          <Text style={s.etiquette}>{avoir ? 'Effet' : facture ? 'Règlement' : 'Conditions'}</Text>
+          {avoir ? (
+            <>
+              <Text style={s.condition}>
+                Cet avoir annule en entier la facture {origine?.numero ?? ''}{origine?.date ? ` du ${dateLongue(origine.date)}` : ''}, qui n’est plus à payer.
+              </Text>
+              <Text style={s.condition}>Si elle a déjà été réglée, ce montant vous est remboursé.</Text>
+            </>
+          ) : facture ? (
             <>
               <Text style={s.condition}>
                 À régler {p.echeance ? `au plus tard le ${dateLongue(p.echeance)}` : `à ${delai} jours`}, par virement{c.personnePublique ? ' (facture déposée sur Chorus Pro)' : ''}.
@@ -195,11 +212,11 @@ export function PagePiece(p: PropsPiece) {
               </Text>
             </>
           )}
-          {p.mentions?.trim() ? <Text style={[s.condition, { marginTop: 3 }]}>{p.mentions}</Text> : null}
+          {!avoir && p.mentions?.trim() ? <Text style={[s.condition, { marginTop: 3 }]}>{p.mentions}</Text> : null}
           {!facture && p.annexeDecharge && <Text style={[s.condition, { marginTop: 3, fontWeight: 600, color: C.texte }]}>Annexe : décharge de responsabilité pour les exercices (page 2), à signer avec le devis.</Text>}
         </View>
 
-        {!facture && <View style={s.signatures} wrap={false}>
+        {!sansSignature && <View style={s.signatures} wrap={false}>
           <View style={s.signature}>
             <Text style={s.etiquette}>Bon pour accord du client</Text>
             <Text style={s.aide}>Date, nom, qualité, signature et cachet,{'\n'}précédés de la mention « Bon pour accord »</Text>

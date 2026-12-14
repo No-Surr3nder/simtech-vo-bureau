@@ -75,6 +75,9 @@ describe('boutonPrincipal', () => {
       .toEqual({ sorte: 'facture', libelle: 'Reprendre la facture', facture: 'f1', devis: null });
     expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'envoyee' }], '2027-01-22')?.libelle).toBe('Noter le paiement');
     expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'payee' }], '2027-01-22')?.sorte).toBe('etape');
+    // Annulée par un avoir : on la refait depuis le même devis.
+    expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'annulee' }], '2027-01-22'))
+      .toEqual({ sorte: 'facture', libelle: 'Refaire la facture', facture: null, devis: 'v1' });
   });
   it('rien pour les autres, sauf un administrateur', () => {
     expect(boutonPrincipal(dossier(), 'loic', false)).toBeNull();
