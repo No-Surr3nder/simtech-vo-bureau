@@ -277,4 +277,37 @@
   .propositions li { padding: 10px 14px; cursor: pointer; font-size: 15px; }
   .propositions li + li { border-top: 1px solid var(--trait); }
   .propositions li[aria-selected='true'], .propositions li:hover { background: var(--menu); }
+
+  /* Messages. */
+  .pastille-menu { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--encre); color: var(--fond); font-size: 11.5px; font-weight: 600; line-height: 20px; text-align: center; }
+  .pastille-onglet { position: absolute; top: -5px; right: -10px; min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--or); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--fond); }
+  .ligne-fil > a { padding: 12px 14px; }
+  .ligne-fil.selectionnee { background: color-mix(in srgb, var(--or) 7%, var(--carte)); box-shadow: inset 3px 0 0 var(--or); }
+  .ligne-fil b { font-weight: 600; }
+  .ligne-fil.non-lu b { font-weight: 700; }
+  .ligne-fil .apercu { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; color: var(--texte); }
+  .ligne-fil.non-lu .apercu { color: var(--encre); font-weight: 500; }
+  .pastille-fil { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--neutre-fond); color: var(--neutre); font-size: 13px; font-weight: 700; }
+  .pastille-fil.general { background: var(--or); color: #fff; }
+  .compteur { min-width: 19px; padding: 0 6px; border-radius: 10px; background: var(--or); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 19px; text-align: center; }
+  /* Une discussion tient dans l'écran : en-tête, bulles qui défilent, champ d'écriture en bas. */
+  .fil { display: flex; flex-direction: column; height: calc(100dvh - 96px - env(safe-area-inset-bottom)); }
+  @media (min-width: 1024px) { .fil { height: 100dvh; } }
+  .entete-fil { padding: 20px 18px 12px; border-bottom: 1px solid var(--trait); background: var(--fond); }
+  @media (min-width: 1024px) { .entete-fil { padding: 28px 32px 14px; } }
+  .bulles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px 16px; display: flex; flex-direction: column; }
+  @media (min-width: 1024px) { .bulles { padding: 16px 32px; } }
+  .bulles > div { display: flex; flex-direction: column; }
+  .jour-fil { align-self: center; margin: 16px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--doux); }
+  .auteur-bulle { margin: 10px 4px 3px; font-size: 12.5px; color: var(--doux); }
+  .auteur-bulle.droite { align-self: flex-end; }
+  .bulle { max-width: min(78%, 560px); margin-top: 3px; padding: 9px 13px; border-radius: 16px 16px 16px 5px; background: var(--carte); box-shadow: 0 0 0 1px var(--trait); font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; align-self: flex-start; }
+  .bulle-moi { align-self: flex-end; border-radius: 16px 16px 5px 16px; background: var(--encre); color: var(--fond); box-shadow: none; }
+  .bulle.en-attente { opacity: 0.6; }
+  .vide-fil { margin: auto; color: var(--doux); }
+  .ecrire { display: flex; align-items: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--trait); background: color-mix(in srgb, var(--fond) 94%, transparent); backdrop-filter: blur(12px); }
+  @media (min-width: 1024px) { .ecrire { padding: 12px 32px 18px; } }
+  .ecrire textarea { resize: none; max-height: 160px; field-sizing: content; padding: 11px 14px; border-radius: 22px; }
+  .envoyer { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--encre); color: var(--fond); cursor: pointer; margin-bottom: 3px; }
+  .envoyer:disabled { opacity: 0.35; cursor: default; }
 }
