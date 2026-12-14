@@ -42,19 +42,23 @@
   --color-or: var(--or);
   --color-doux: var(--doux);
   --color-encre: var(--encre);
+  --color-texte: var(--texte);
 }
 
-html { -webkit-text-size-adjust: 100%; }
-body {
-  background: var(--fond);
-  color: var(--encre);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+/* Règles de base dans leur couche : les composants (boutons, champs) passent devant. */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--fond);
+    color: var(--encre);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: 6px; }
 }
-a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: 6px; }
 
 @layer components {
   .cadre { min-height: 100dvh; }
@@ -129,4 +133,75 @@ a { color: inherit; text-decoration: none; }
   .squelette { border-radius: 10px; background: linear-gradient(90deg, var(--menu) 25%, var(--carte) 50%, var(--menu) 75%); background-size: 200% 100%; animation: brille 1.2s ease-in-out infinite; }
   @keyframes brille { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .squelette { animation: none; } .bouton { transition: none; } }
+
+  /* Bouton « + » du milieu, sur téléphone. */
+  .onglet-central { display: grid; place-items: center; }
+  .onglet-central .rond { width: 46px; height: 46px; margin-top: -6px; border-radius: 50%; display: grid; place-items: center; background: var(--encre); color: var(--fond); box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.45); }
+  .onglet-central:active .rond { transform: scale(0.95); }
+
+  /* Tâches : lignes, case ronde, groupes. */
+  .ligne-tache { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .ligne-tache > a:hover .titre-tache { text-decoration: underline; text-decoration-color: var(--champ); text-underline-offset: 3px; }
+  .ligne-tache.selectionnee { background: color-mix(in srgb, var(--or) 7%, var(--carte)); box-shadow: inset 3px 0 0 var(--or); }
+  .ligne-tache.finie .titre-tache { color: var(--doux); text-decoration: line-through; text-decoration-color: var(--champ); }
+  .case { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; color: transparent; box-shadow: inset 0 0 0 1.5px var(--champ); cursor: pointer; transition: background 0.15s, box-shadow 0.15s; }
+  @media (hover: hover) { .case:hover { box-shadow: inset 0 0 0 1.5px var(--doux); color: var(--doux); } }
+  .case[aria-checked='true'] { background: #34c759; box-shadow: none; color: #fff; }
+  .case-vide { box-shadow: none; border: 1.5px dashed var(--champ); cursor: default; }
+  .qui { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texte); white-space: nowrap; }
+  .qui .avatar { font-size: 10px; }
+  .retard { color: var(--rouge); font-weight: 600; }
+  .titre-groupe { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 2px 8px; font-size: 14px; font-weight: 650; }
+  .titre-groupe small { font-size: 13px; font-weight: 500; color: var(--doux); }
+  .lien-discret { font-size: 13px; font-weight: 500; color: var(--doux); cursor: pointer; }
+  .lien-discret:hover { color: var(--encre); }
+  .segment { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--menu); box-shadow: inset 0 0 0 1px var(--trait); }
+  .segment button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--texte); cursor: pointer; }
+  .segment button[aria-pressed='true'] { background: var(--carte); color: var(--encre); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+
+  /* Liste à gauche, tâche à droite (ordinateur) ; l'un ou l'autre (téléphone). */
+  .panneau-liste { padding: 20px 18px; }
+  .panneau-detail { min-width: 0; }
+  .sur-ordinateur { display: none; }
+  @media (min-width: 1024px) {
+    .panneaux { display: grid; grid-template-columns: minmax(360px, 420px) 1fr; min-height: 100dvh; }
+    .panneau-liste { padding: 32px 24px; border-right: 1px solid var(--trait); background: color-mix(in srgb, var(--carte) 45%, var(--fond)); }
+    .sur-ordinateur { display: block; }
+  }
+  .vide-detail { display: grid; place-content: center; gap: 4px; min-height: 60dvh; text-align: center; padding: 24px; }
+  .retour { display: inline-block; margin-bottom: 10px; font-size: 15px; font-weight: 500; color: var(--texte); }
+  .entete-detail { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+  @media (min-width: 1024px) { .detail-tache { max-width: 1040px; } }
+  .colonnes-detail { display: grid; gap: 0 28px; }
+  @media (min-width: 1180px) { .colonnes-detail { grid-template-columns: 1fr 300px; } }
+  .evenement { display: flex; gap: 12px; padding: 12px 16px; font-size: 14.5px; }
+  .point-fil { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--menu); box-shadow: inset 0 0 0 7px var(--carte), inset 0 0 0 20px var(--champ); }
+  .details > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 16px; font-size: 14.5px; }
+  .details > div + div { border-top: 1px solid var(--trait); }
+  .details dt { color: var(--doux); }
+  .details dd { text-align: right; font-weight: 500; }
+
+  /* Formulaire d'une tâche. */
+  .contenu-formulaire { max-width: 640px; }
+  .formulaire-tache { display: grid; gap: 22px; margin-top: 18px; }
+  .formulaire-tache fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .etiquette { display: block; font-size: 13.5px; font-weight: 600; color: var(--texte); margin-bottom: 6px; }
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; }
+  .puce { position: relative; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 20px; background: var(--carte); box-shadow: inset 0 0 0 1px var(--champ); font-size: 14.5px; cursor: pointer; }
+  .puce input { position: absolute; opacity: 0; pointer-events: none; }
+  .puce:has(input:checked) { background: var(--encre); color: var(--fond); box-shadow: none; font-weight: 600; }
+  .puce:has(input:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+  .aide { margin-top: 8px; font-size: 13.5px; color: var(--doux); line-height: 1.45; }
+  .actions-formulaire { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 1023px) { .actions-formulaire .bouton-principal { flex: 1; padding: 14px; font-size: 16px; border-radius: 13px; } }
+
+  /* Annonces (« Tâche finie. Annuler »), au-dessus des onglets. */
+  .annonces { position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 50; display: grid; justify-items: center; pointer-events: none; }
+  @media (min-width: 1024px) { .annonces { left: 240px; bottom: 28px; } }
+  .annonce { pointer-events: auto; display: flex; align-items: center; gap: 14px; width: min(100%, 460px); padding: 12px 12px 12px 16px; border-radius: 14px; background: #1d1d1f; color: #fff; font-size: 14.5px; box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.55); animation: monte 0.2s ease-out; }
+  .annonce-erreur { background: var(--rouge); }
+  .annonce-action { font-weight: 600; color: #ffb27a; cursor: pointer; }
+  .annonce-fermer { width: 28px; height: 28px; border-radius: 50%; font-size: 18px; line-height: 1; color: rgb(255 255 255 / 0.7); cursor: pointer; }
+  @keyframes monte { from { transform: translateY(8px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .annonce { animation: none; } .case { transition: none; } }
 }
