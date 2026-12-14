@@ -4,6 +4,7 @@ import { useTransition } from 'react';
 import Link from 'next/link';
 import { useAnnonce } from '@/components/Annonces';
 import { creerDevisAction } from '@/lib/devis/actions';
+import { creerFactureAction } from '@/lib/factures/actions';
 import { changerEtapeAction, cloreDossierAction, prendreDossierAction, rouvrirDossierAction } from '@/lib/dossiers/actions';
 import type { BoutonDossier as Bouton } from '@/lib/dossiers/format';
 import { LIBELLES_ETAPE } from '@/lib/dossiers/types';
@@ -15,11 +16,17 @@ export function BoutonDossier({ id, bouton, petit = false }: { id: string; bouto
   if (bouton.sorte === 'tache') {
     return <Link href={`/taches/nouvelle?dossier=${id}`} className="bouton bouton-principal">{bouton.libelle}</Link>;
   }
+  if (bouton.sorte === 'facture' && bouton.facture) {
+    return <Link href={`/factures/${bouton.facture}`} className={`bouton bouton-principal ${petit ? 'bouton-petit' : ''}`}>{bouton.libelle}</Link>;
+  }
   if (bouton.sorte === 'devis' && bouton.devis) {
     return <Link href={`/devis/${bouton.devis}`} className={`bouton bouton-principal ${petit ? 'bouton-petit' : ''}`}>{bouton.libelle}</Link>;
   }
   const agir = () => demarrer(async () => {
-    if (bouton.sorte === 'devis') {
+    if (bouton.sorte === 'facture') {
+      const { erreur } = bouton.devis ? await creerFactureAction(bouton.devis) : { erreur: 'Aucun devis accepté pour cette facture.' };
+      if (erreur) annoncer({ texte: erreur, erreur: true });
+    } else if (bouton.sorte === 'devis') {
       // Ouvre le brouillon neuf (redirection) ; on ne revient ici qu'en cas d'erreur.
       const { erreur } = await creerDevisAction(id);
       if (erreur) annoncer({ texte: erreur, erreur: true });

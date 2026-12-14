@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { fabriquerPdfDevis } = await import('./document');
+const { fabriquerPdfDevis, fabriquerPdfFacture } = await import('./document');
 const pages = (pdf: Buffer) => (pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length;
 
 const base = {
@@ -21,5 +21,11 @@ describe('PDF d’un devis', () => {
     expect(pages(seul)).toBe(1);
     const avec = await fabriquerPdfDevis({ ...base, annexeDecharge: true });
     expect(pages(avec)).toBe(2);
+  }, 30_000);
+
+  it('fabrique la facture sur une page, sans décharge', async () => {
+    const pdf = await fabriquerPdfFacture({ ...base, annexeDecharge: false, echeance: '2027-01-13', devisOrigine: 'D-2026-001', engagement: 'EJ-1', codeService: null });
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pages(pdf)).toBe(1);
   }, 30_000);
 });

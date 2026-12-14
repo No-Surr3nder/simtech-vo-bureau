@@ -60,7 +60,9 @@ export interface ClientPdf {
   nom: string; service: string | null; adresse: string | null; codePostal: string | null; ville: string | null;
   siret: string | null; personnePublique: boolean;
 }
-export interface PropsDevis {
+export interface PropsPiece {
+  /** Un devis (validité, signatures) ou une facture (échéance, virement). */
+  sorte?: 'devis' | 'facture';
   numero: string | null;
   objet: string;
   /** Date d'émission (ou d'aujourd'hui pour un brouillon), AAAA-MM-JJ. */
@@ -75,15 +77,24 @@ export interface PropsDevis {
   /** « Du 21 au 23 janvier 2027 · Centre de secours, Exempleville », ou null si pas encore fixé. */
   formation: string | null;
   brouillon: boolean;
+  /** Facture : échéance (AAAA-MM-JJ), devis d'origine, et pour Chorus Pro l'engagement et le code service. */
+  echeance?: string | null;
+  devisOrigine?: string | null;
+  engagement?: string | null;
+  codeService?: string | null;
 }
 
 const siretLisible = (s: string) => s.replace(/\s/g, '').replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, '$1 $2 $3 $4');
 
-/** Le devis, page 1. Ce qui manque sort en jaune « [à compléter] » : rien n'est inventé. */
-export function PageDevis(p: PropsDevis) {
+const ibanLisible = (iban: string) => iban.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim();
+
+/** Un devis ou une facture, page 1. Ce qui manque sort en jaune « [à compléter] » : rien n'est inventé. */
+export function PagePiece(p: PropsPiece) {
+  const facture = p.sorte === 'facture';
   const id = p.identite;
   const c = p.client;
   const valableJusquau = ajouterJours(p.date, p.validiteJours);
+  const titre = facture ? 'Facture' : 'Devis';
   const ville = (cp?: string | null, v?: string | null) => [cp, v].filter((x) => x?.trim()).join(' ');
   const delai = id?.conditions_paiement.delai_jours ?? 30;
 
@@ -93,13 +104,15 @@ export function PageDevis(p: PropsDevis) {
       <View style={s.tete}>
         <View style={{ flex: 1 }}>
           <Text style={s.sur}>SimTech-VO · {id?.forme || 'Association loi 1901'}</Text>
-          <Text style={s.titre}>Devis</Text>
+          <Text style={s.titre}>{titre}</Text>
           <Text style={s.objet}>{p.objet}</Text>
         </View>
         <View style={s.cartouche}>
           <View style={s.cartLigne}><Text style={s.cartCle}>Numéro</Text><Text style={p.numero ? s.cartValeur : s.cartBrouillon}>{p.numero ?? 'BROUILLON'}</Text></View>
           <View style={s.cartLigne}><Text style={s.cartCle}>Date</Text><Text style={s.cartValeur}>{dateCourte(p.date)}</Text></View>
-          <View style={s.cartDerniere}><Text style={s.cartCle}>Valable au</Text><Text style={s.cartValeur}>{dateCourte(valableJusquau)}</Text></View>
+          {facture
+            ? <View style={s.cartDerniere}><Text style={s.cartCle}>Échéance</Text><Text style={p.echeance ? s.cartValeur : s.cartBrouillon}>{p.echeance ? dateCourte(p.echeance) : 'À LA VALIDATION'}</Text></View>
+            : <View style={s.cartDerniere}><Text style={s.cartCle}>Valable au</Text><Text style={s.cartValeur}>{dateCourte(valableJusquau)}</Text></View>}
         </View>
       </View>
 
@@ -118,12 +131,16 @@ export function PageDevis(p: PropsDevis) {
             {c.service ? <Text style={s.ligneTexte}>{c.service}</Text> : null}
             <Text style={s.ligneTexte}><Trou texte={c.adresse} />{'\n'}<Trou texte={ville(c.codePostal, c.ville)} /></Text>
             {(c.siret || c.personnePublique) && <Text style={s.mono}>SIRET <Trou texte={c.siret ? siretLisible(c.siret) : null} /></Text>}
+            {facture && p.codeService ? <Text style={s.mono}>Code service {p.codeService}</Text> : null}
+            {facture && p.engagement ? <Text style={s.mono}>N° d’engagement {p.engagement}</Text> : null}
           </View>
         </View>
 
         <View style={s.formation}>
-          <Text style={[s.etiquette, { marginBottom: 0, paddingTop: 1.5 }]}>Formation</Text>
-          <Text style={[s.ligneTexte, { flex: 1, color: C.texte, fontWeight: 600 }]}>{p.formation ?? 'Dates et lieu à convenir ensemble.'}</Text>
+          <Text style={[s.etiquette, { marginBottom: 0, paddingTop: 1.5 }]}>{facture ? 'Prestation' : 'Formation'}</Text>
+          <Text style={[s.ligneTexte, { flex: 1, color: C.texte, fontWeight: 600 }]}>
+            {facture ? (p.formation ? `Réalisée : ${p.formation}` : <Text style={s.trou}>[dates de la prestation]</Text>) : p.formation ?? 'Dates et lieu à convenir ensemble.'}
+          </Text>
         </View>
 
         <View style={s.table}>
@@ -155,17 +172,34 @@ export function PageDevis(p: PropsDevis) {
         </View>
 
         <View style={s.conditions} wrap={false}>
-          <Text style={s.etiquette}>Conditions</Text>
-          <Text style={s.condition}>Devis valable {p.validiteJours} jours, jusqu’au {dateLongue(valableJusquau)}.</Text>
-          <Text style={s.condition}>
-            Paiement à {delai} jours à réception de la facture{c.personnePublique ? ', déposée sur Chorus Pro' : ''}.
-            {id?.conditions_paiement.penalites?.trim() ? ` ${typo(id.conditions_paiement.penalites)}` : ''}
-          </Text>
+          <Text style={s.etiquette}>{facture ? 'Règlement' : 'Conditions'}</Text>
+          {facture ? (
+            <>
+              <Text style={s.condition}>
+                À régler {p.echeance ? `au plus tard le ${dateLongue(p.echeance)}` : `à ${delai} jours`}, par virement{c.personnePublique ? ' (facture déposée sur Chorus Pro)' : ''}.
+              </Text>
+              <Text style={[s.condition, { fontFamily: 'JetBrains Mono', fontWeight: 500, fontSize: 8, color: C.texte }]}>
+                {id?.banque.titulaire?.trim() ? `${id.banque.titulaire} · ` : ''}IBAN <Trou texte={id?.banque.iban ? ibanLisible(id.banque.iban) : null} /> · BIC <Trou texte={id?.banque.bic} />
+              </Text>
+              <Text style={s.condition}>
+                Pas d’escompte pour paiement anticipé.{id?.conditions_paiement.penalites?.trim() ? ` ${typo(id.conditions_paiement.penalites)}` : ''}
+              </Text>
+              {p.devisOrigine ? <Text style={s.condition}>D’après le devis {p.devisOrigine}, accepté.</Text> : null}
+            </>
+          ) : (
+            <>
+              <Text style={s.condition}>Devis valable {p.validiteJours} jours, jusqu’au {dateLongue(valableJusquau)}.</Text>
+              <Text style={s.condition}>
+                Paiement à {delai} jours à réception de la facture{c.personnePublique ? ', déposée sur Chorus Pro' : ''}.
+                {id?.conditions_paiement.penalites?.trim() ? ` ${typo(id.conditions_paiement.penalites)}` : ''}
+              </Text>
+            </>
+          )}
           {p.mentions?.trim() ? <Text style={[s.condition, { marginTop: 3 }]}>{p.mentions}</Text> : null}
-          {p.annexeDecharge && <Text style={[s.condition, { marginTop: 3, fontWeight: 600, color: C.texte }]}>Annexe : décharge de responsabilité pour les exercices (page 2), à signer avec le devis.</Text>}
+          {!facture && p.annexeDecharge && <Text style={[s.condition, { marginTop: 3, fontWeight: 600, color: C.texte }]}>Annexe : décharge de responsabilité pour les exercices (page 2), à signer avec le devis.</Text>}
         </View>
 
-        <View style={s.signatures} wrap={false}>
+        {!facture && <View style={s.signatures} wrap={false}>
           <View style={s.signature}>
             <Text style={s.etiquette}>Bon pour accord du client</Text>
             <Text style={s.aide}>Date, nom, qualité, signature et cachet,{'\n'}précédés de la mention « Bon pour accord »</Text>
@@ -174,12 +208,12 @@ export function PageDevis(p: PropsDevis) {
             <Text style={s.etiquette}>Pour SimTech-VO</Text>
             <Text style={s.aide}>{id?.representant.nom?.trim() ? `${id.representant.nom}, ${id.representant.qualite || 'représentant'}` : 'Nom, qualité et signature'}</Text>
           </View>
-        </View>
+        </View>}
       </View>
 
       <View style={s.pied} fixed>
         <Text style={{ flex: 1 }}>{[id?.nom_legal || 'SimTech-VO', id?.forme, id?.rna && `RNA ${id.rna}`, id?.siret && `SIRET ${siretLisible(id.siret)}`].filter(Boolean).join(' · ')}</Text>
-        <Text render={({ pageNumber, totalPages }) => `${p.numero ? `Devis ${p.numero}` : 'Devis en brouillon'} · page ${pageNumber} sur ${totalPages}`} />
+        <Text render={({ pageNumber, totalPages }) => `${p.numero ? `${titre} ${p.numero}` : `${titre} en brouillon`} · page ${pageNumber} sur ${totalPages}`} />
       </View>
     </Page>
   );

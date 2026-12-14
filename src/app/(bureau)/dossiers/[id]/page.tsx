@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { VueDossier } from '@/components/dossiers/VueDossier';
 import { lireDevisDuDossier } from '@/lib/devis/lecture';
+import { lireFacturesDuDossier } from '@/lib/factures/lecture';
 import { filDeDossier } from '@/lib/dossiers/format';
 import { lireDossier, lireFilDossier } from '@/lib/dossiers/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
@@ -15,13 +16,16 @@ export default async function PageDossier({ params }: PageProps<'/dossiers/[id]'
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const moi = await exigerBureau();
-  const [dossier, fil, taches, membres, devis] = await Promise.all([lireDossier(id), lireFilDossier(id), lireTachesDuDossier(id), lireMembresActifs(), lireDevisDuDossier(id)]);
+  const [dossier, fil, taches, membres, devis, factures] = await Promise.all([
+    lireDossier(id), lireFilDossier(id), lireTachesDuDossier(id), lireMembresActifs(), lireDevisDuDossier(id), lireFacturesDuDossier(id),
+  ]);
   if (!dossier) notFound();
   const prenoms = new Map(membres.map((m) => [m.id, m.prenom]));
   return (
     <VueDossier
       dossier={dossier}
       devis={devis}
+      factures={factures}
       evenements={filDeDossier(fil.journal, fil.notes, prenoms, moi.id, fil.devis)}
       taches={taches}
       membres={membres}

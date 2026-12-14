@@ -4,6 +4,8 @@ import { FilEvenements } from '@/components/FilEvenements';
 import { LigneTache } from '@/components/taches/LigneTache';
 import { ListeDevis } from '@/components/devis/ListeDevis';
 import type { DevisResume } from '@/lib/devis/types';
+import { ListeFactures } from '@/components/factures/ListeFactures';
+import type { FactureResume } from '@/lib/factures/types';
 import { boutonPrincipal, quandFormation } from '@/lib/dossiers/format';
 import type { Dossier } from '@/lib/dossiers/types';
 import { jourEtMois } from '@/lib/taches/dates';
@@ -18,6 +20,7 @@ import { MenuDossier } from './MenuDossier';
 interface Props {
   dossier: Dossier;
   devis: DevisResume[];
+  factures: FactureResume[];
   evenements: EvenementFil[];
   taches: Tache[];
   membres: MembreChoix[];
@@ -26,8 +29,8 @@ interface Props {
 }
 
 /** Un dossier : où on en est, la prochaine chose à faire, le fil, et l'essentiel à droite. */
-export function VueDossier({ dossier: d, devis, evenements, taches, membres, moi, aujourdhui }: Props) {
-  const bouton = boutonPrincipal(d, moi.id, moi.admin, devis);
+export function VueDossier({ dossier: d, devis, factures, evenements, taches, membres, moi, aujourdhui }: Props) {
+  const bouton = boutonPrincipal(d, moi.id, moi.admin, devis, factures, aujourdhui);
   const peutAgir = d.responsable?.id === moi.id || moi.admin;
   const responsable = !d.responsable ? 'à prendre' : d.responsable.id === moi.id ? 'toi' : d.responsable.prenom;
   const f = d.formation && !d.formation.annule ? d.formation : null;
@@ -46,7 +49,7 @@ export function VueDossier({ dossier: d, devis, evenements, taches, membres, moi
         </div>
         <div className="flex items-center gap-2">
           {bouton && <BoutonDossier id={d.id} bouton={bouton} />}
-          <MenuDossier dossier={d} peutAgir={peutAgir} membres={membres} moi={moi.id} etapeDansMenu={bouton?.sorte === 'devis'} />
+          <MenuDossier dossier={d} peutAgir={peutAgir} membres={membres} moi={moi.id} etapeDansMenu={bouton?.sorte === 'devis' || bouton?.sorte === 'facture'} />
         </div>
       </div>
 
@@ -91,6 +94,12 @@ export function VueDossier({ dossier: d, devis, evenements, taches, membres, moi
               {devis.length > 0
                 ? <ListeDevis devis={devis} aujourdhui={aujourdhui} />
                 : <p className="carte p-4 text-doux">Pas encore de devis.{peutAgir && !d.closLe ? ' « Préparer le devis » le commence.' : ''}</p>}
+              {factures.length > 0 && (
+                <>
+                  <TitreSection>Factures</TitreSection>
+                  <ListeFactures factures={factures} aujourdhui={aujourdhui} />
+                </>
+              )}
             </>
           )}
 

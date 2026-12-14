@@ -20,7 +20,7 @@ export function ApercuPdf({ pdf, version, note }: { pdf: string; version: string
         <span>Aperçu du PDF{note ? ` · ${note}` : ''}</span>
         <a href={pdf} target="_blank" rel="noopener" className="font-semibold text-encre">Ouvrir ↗</a>
       </div>
-      {grandEcran && <iframe key={version} src={`${pdf}#toolbar=0&navpanes=0&view=FitH`} title="Aperçu du devis en PDF" className="apercu-pdf" />}
+      {grandEcran && <iframe key={version} src={`${pdf}#toolbar=0&navpanes=0&view=FitH`} title="Aperçu du PDF" className="apercu-pdf" />}
     </aside>
   );
 }

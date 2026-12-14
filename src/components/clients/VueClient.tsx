@@ -3,6 +3,8 @@ import { TitreSection } from '@/components/Elements';
 import { ListeDevis } from '@/components/devis/ListeDevis';
 import { LigneDossier } from '@/components/dossiers/LigneDossier';
 import type { DevisResume } from '@/lib/devis/types';
+import { ListeFactures } from '@/components/factures/ListeFactures';
+import type { FactureResume } from '@/lib/factures/types';
 import type { Client, Contact, Dossier } from '@/lib/dossiers/types';
 import { Contacts } from './Contacts';
 
@@ -13,10 +15,11 @@ interface Props {
   client: Client; contacts: Contact[]; dossiers: Dossier[];
   /** Tous ses devis, tous dossiers confondus : l'archive consultable. */
   devis: (DevisResume & { dossierTitre: string })[];
+  factures: (FactureResume & { dossierTitre: string })[];
   moi: string; aujourdhui: string;
 }
 
-export function VueClient({ client: c, contacts, dossiers, devis, moi, aujourdhui }: Props) {
+export function VueClient({ client: c, contacts, dossiers, devis, factures, moi, aujourdhui }: Props) {
   const adresse = [c.adresse, [c.codePostal, c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return (
     <div className="contenu contenu-etroit">
@@ -50,6 +53,11 @@ export function VueClient({ client: c, contacts, dossiers, devis, moi, aujourdhu
       {devis.length > 0
         ? <ListeDevis devis={devis} aujourdhui={aujourdhui} />
         : <p className="carte p-4 text-doux">Aucun devis pour ce client. Ils se préparent depuis un dossier.</p>}
+
+      <TitreSection>Ses factures</TitreSection>
+      {factures.length > 0
+        ? <ListeFactures factures={factures} aujourdhui={aujourdhui} />
+        : <p className="carte p-4 text-doux">Aucune facture pour ce client. Elles se préparent depuis le devis accepté.</p>}
     </div>
   );
 }

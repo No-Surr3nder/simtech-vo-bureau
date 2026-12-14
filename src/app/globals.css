@@ -518,6 +518,7 @@
   .actions-devis { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 10; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding: 10px 0; background: color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter: blur(12px); }
   @media (min-width: 1024px) { .actions-devis { bottom: 0; } }
 
+  .etat-retard { background: var(--rouge-fond); color: var(--rouge); }
   .ligne-devis .montant-devis { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* Réglages : la décharge, le catalogue. */
