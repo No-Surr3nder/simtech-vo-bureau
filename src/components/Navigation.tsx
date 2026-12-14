@@ -32,7 +32,11 @@ export function BarreOnglets({ onglets }: { onglets: Entree[] }) {
   const chemin = usePathname();
   return (
     <nav aria-label="Menu principal" className="barre-onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, 1fr)` }}>
-      {onglets.map((e) => (
+      {onglets.map((e) => e.central ? (
+        <Link key={e.href} href={e.href} className="onglet onglet-central" aria-label={e.libelle}>
+          <span className="rond"><Icone nom={e.icone} className="size-6" /></span>
+        </Link>
+      ) : (
         <Link key={e.href} href={e.href} className="onglet" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>
           <Icone nom={e.icone} className="size-[22px]" />
           {e.libelle}

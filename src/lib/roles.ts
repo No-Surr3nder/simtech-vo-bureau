@@ -18,8 +18,8 @@ export function estDuBureau(role: Role): boolean {
   return role !== 'formateur';
 }
 
-export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus';
-export interface Entree { href: string; libelle: string; icone: Icone }
+export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter';
+export interface Entree { href: string; libelle: string; icone: Icone; /** Le bouton rond du milieu, sur téléphone. */ central?: boolean }
 
 /** Le menu principal : six entrées pour le bureau, quatre pour un formateur. */
 export function entreesPour(role: Role): Entree[] {
@@ -41,15 +41,19 @@ export function entreesPour(role: Role): Entree[] {
   ];
 }
 
-/** Sur téléphone : quatre onglets et « Plus » pour le reste. */
+/**
+ * Sur téléphone : quatre onglets autour du bouton « + » (créer). Le reste (argent, documents,
+ * membres, réglages) est derrière ton initiale, en haut de l'accueil.
+ */
 export function ongletsPour(role: Role): Entree[] {
   const entrees = entreesPour(role);
   if (!estDuBureau(role)) return entrees;
-  return [...entrees.slice(0, 4), { href: '/plus', libelle: 'Plus', icone: 'plus' }];
+  const [accueil, dossiers, messages, agenda] = entrees;
+  return [accueil, dossiers, { href: '/taches/nouvelle', libelle: 'Nouvelle tâche', icone: 'ajouter', central: true }, messages, agenda];
 }
 
 /** Une entrée est active si l'adresse est la sienne ou une page en dessous. */
 export function estActive(href: string, chemin: string): boolean {
-  if (href === '/') return chemin === '/';
+  if (href === '/') return chemin === '/' || chemin === '/taches' || (chemin.startsWith('/taches/') && chemin !== '/taches/nouvelle');
   return chemin === href || chemin.startsWith(`${href}/`);
 }
