@@ -63,6 +63,7 @@ export interface FactureEnCours {
   objet: string;
   client: string;
   responsable: string | null;
+  binome?: string | null;
   avis1Par: string | null;
   avis1Prenom: string | null;
   echeance: string | null;

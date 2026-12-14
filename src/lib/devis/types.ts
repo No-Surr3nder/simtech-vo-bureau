@@ -95,6 +95,8 @@ export interface DevisEnCours {
   objet: string;
   client: string;
   responsable: string | null;
+  /** Le second membre du dossier : il voit aussi « Envoyer », « Relancer ». */
+  binome?: string | null;
   avis1Par: string | null;
   avis1Prenom: string | null;
   envoyeLe: string | null;

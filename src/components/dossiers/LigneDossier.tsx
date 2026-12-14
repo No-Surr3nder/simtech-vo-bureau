@@ -16,7 +16,13 @@ export function LigneDossier({ dossier: d, moi, aujourdhui, selectionnee = false
             <span className="block truncate text-[14px] text-texte">{objetDossier(d, aujourdhui)}</span>
           </span>
           {d.responsable
-            ? <span className="qui"><Avatar prenom={d.responsable.prenom} taille="size-5" />{d.responsable.id === moi ? 'Toi' : d.responsable.prenom}</span>
+            ? (
+              <span className="qui">
+                <Avatar prenom={d.responsable.prenom} taille="size-5" />
+                {d.binome && <span className="-ml-2.5 rounded-full ring-2 ring-[var(--carte)]"><Avatar prenom={d.binome.prenom} taille="size-5" /></span>}
+                {d.responsable.id === moi ? 'Toi' : d.responsable.prenom}{d.binome ? ` et ${d.binome.id === moi ? 'toi' : d.binome.prenom}` : ''}
+              </span>
+            )
             : <span className="a-prendre">À prendre</span>}
         </span>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">

@@ -18,7 +18,8 @@ interface Props {
   contexte: Parameters<typeof verifierFacture>[2];
   peutModifier: boolean;
   moi: string;
-  responsableId: string | null;
+  /** Les membres qui suivent le dossier (responsable et second) : le premier avis est l'un des leurs. */
+  suiveurs: string[];
   autres: string;
 }
 
@@ -35,7 +36,7 @@ const entier = (texte: string, max: number) => {
 };
 
 /** Une facture en brouillon : reprise du devis accepté, on ajuste ce qui a vraiment eu lieu. */
-export function EditeurFacture({ facture: f, dossier, clientNom, contexte, peutModifier, moi, responsableId, autres }: Props) {
+export function EditeurFacture({ facture: f, dossier, clientNom, contexte, peutModifier, moi, suiveurs, autres }: Props) {
   const annoncer = useAnnonce();
   const grandEcran = useGrandEcran();
   const [objet, setObjet] = useState(f.objet);
@@ -65,7 +66,7 @@ export function EditeurFacture({ facture: f, dossier, clientNom, contexte, peutM
   const total = totalDevis(calculees.map((c) => ({ quantite: c.q, prix: c.prix })));
   const points = verifierFacture(calculees.map((c) => ({ prix: c.prix })), Boolean(du), contexte);
   const tousVerts = points.every((p) => p.ok);
-  const jeSuisResponsable = responsableId === moi;
+  const jeSuisResponsable = suiveurs.includes(moi);
   const avis1 = f.statut === 'premier_avis' ? f.avis1 : null;
   const avisDeMoi = avis1?.id === moi;
 

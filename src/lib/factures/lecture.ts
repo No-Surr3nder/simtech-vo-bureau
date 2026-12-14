@@ -60,15 +60,15 @@ export async function lireFacturesDuClient(client: string): Promise<(FactureResu
 export async function lireFacturesEnCours(): Promise<FactureEnCours[]> {
   const supabase = await supabaseServeur();
   const [factures, membres] = await Promise.all([
-    supabase.from('factures').select('id, numero, statut, objet, avis1_par, echeance, dossiers!inner(responsable, clos_le, clients(nom))')
+    supabase.from('factures').select('id, numero, statut, objet, avis1_par, echeance, dossiers!inner(responsable, binome, clos_le, clients(nom))')
       .in('statut', ['premier_avis', 'validee', 'envoyee']).order('maj_le', { ascending: false }).limit(50),
     supabase.from('membres').select('id, prenom'),
   ]);
   const prenoms = new Map((membres.data ?? []).map((m) => [m.id as string, m.prenom as string]));
   type Ligne = { id: string; numero: string | null; statut: StatutFacture; objet: string; avis1_par: string | null; echeance: string | null;
-    dossiers: { responsable: string | null; clos_le: string | null; clients: { nom: string } | null } };
+    dossiers: { responsable: string | null; binome: string | null; clos_le: string | null; clients: { nom: string } | null } };
   return ((factures.data ?? []) as unknown as Ligne[]).filter((l) => !l.dossiers.clos_le).map((l) => ({
     id: l.id, numero: l.numero, statut: l.statut, objet: l.objet, client: l.dossiers.clients?.nom ?? 'Client',
-    responsable: l.dossiers.responsable, avis1Par: l.avis1_par, avis1Prenom: l.avis1_par ? prenoms.get(l.avis1_par) ?? null : null, echeance: l.echeance,
+    responsable: l.dossiers.responsable, binome: l.dossiers.binome, avis1Par: l.avis1_par, avis1Prenom: l.avis1_par ? prenoms.get(l.avis1_par) ?? null : null, echeance: l.echeance,
   }));
 }

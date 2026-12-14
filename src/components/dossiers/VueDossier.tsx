@@ -6,7 +6,9 @@ import { ListeDevis } from '@/components/devis/ListeDevis';
 import type { DevisResume } from '@/lib/devis/types';
 import { ListeFactures } from '@/components/factures/ListeFactures';
 import type { FactureResume } from '@/lib/factures/types';
-import { boutonPrincipal, quandFormation } from '@/lib/dossiers/format';
+import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
+import { supprimerDossierAction } from '@/lib/dossiers/actions';
+import { boutonPrincipal, quandFormation, suitLeDossier } from '@/lib/dossiers/format';
 import type { Dossier } from '@/lib/dossiers/types';
 import { jourEtMois } from '@/lib/taches/dates';
 import type { EvenementFil } from '@/lib/taches/fil';
@@ -14,6 +16,7 @@ import type { MembreChoix } from '@/lib/taches/lecture';
 import type { Personne, Tache } from '@/lib/taches/types';
 import { BarreEtapes } from './BarreEtapes';
 import { BoutonDossier } from './BoutonDossier';
+import { ChoixBinome } from './ChoixBinome';
 import { FormulaireNoteDossier } from './FormulaireNoteDossier';
 import { MenuDossier } from './MenuDossier';
 
@@ -31,8 +34,10 @@ interface Props {
 /** Un dossier : où on en est, la prochaine chose à faire, le fil, et l'essentiel à droite. */
 export function VueDossier({ dossier: d, devis, factures, evenements, taches, membres, moi, aujourdhui }: Props) {
   const bouton = boutonPrincipal(d, moi.id, moi.admin, devis, factures, aujourdhui);
-  const peutAgir = d.responsable?.id === moi.id || moi.admin;
-  const responsable = !d.responsable ? 'à prendre' : d.responsable.id === moi.id ? 'toi' : d.responsable.prenom;
+  const peutAgir = suitLeDossier(d, moi.id) || moi.admin;
+  const nomDe = (p: Personne) => (p.id === moi.id ? 'toi' : p.prenom);
+  const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const suivi = !d.responsable ? null : d.binome ? `${nomDe(d.responsable)} et ${nomDe(d.binome)}` : nomDe(d.responsable);
   const f = d.formation && !d.formation.annule ? d.formation : null;
 
   return (
@@ -42,7 +47,7 @@ export function VueDossier({ dossier: d, devis, factures, evenements, taches, me
         <div className="min-w-0">
           <p className="meta">
             {d.client ? <Link href={`/clients/${d.client.id}`} className="hover:text-encre">{d.client.nom}</Link> : 'Projet du bureau'}
-            {' · responsable : '}<b className="font-semibold text-encre">{responsable}</b>
+            {suivi ? <>{' · suivi par '}<b className="font-semibold text-encre">{suivi}</b></> : <>{' · '}<b className="font-semibold text-encre">à prendre</b></>}
           </p>
           <h1 className="titre-page mt-0.5">{d.titre}</h1>
           {f && <p className="meta mt-1">{quandFormation(f)}</p>}
@@ -84,9 +89,11 @@ export function VueDossier({ dossier: d, devis, factures, evenements, taches, me
                 <dd>{d.client.voEnPlace === true ? 'S’applique (VO en place)' : d.client.voEnPlace === false ? 'Sur devis (pas de VO)' : <span className="a-completer">VO en place ? à vérifier</span>}</dd>
               </div>
             )}
-            <div><dt>Responsable</dt><dd>{responsable === 'à prendre' ? 'À prendre' : responsable === 'toi' ? 'Toi' : responsable}</dd></div>
+            <div><dt>Responsable</dt><dd>{d.responsable ? majuscule(nomDe(d.responsable)) : 'À prendre'}</dd></div>
+            {d.binome && <div><dt>En second</dt><dd>{majuscule(nomDe(d.binome))}</dd></div>}
             <div><dt>Ouvert le</dt><dd>{jourEtMois(d.creeLe.slice(0, 10), aujourdhui)}{d.creePar ? ` par ${d.creePar.id === moi.id ? 'toi' : d.creePar.prenom}` : ''}</dd></div>
           </dl>
+          {peutAgir && !d.closLe && d.responsable && <div className="carte mt-3"><ChoixBinome dossier={d} membres={membres} moi={moi.id} /></div>}
 
           {d.sorte === 'affaire' && (
             <>
@@ -116,6 +123,13 @@ export function VueDossier({ dossier: d, devis, factures, evenements, taches, me
           {taches.length > 0
             ? <ul className="liste">{taches.map((t) => <LigneTache key={t.id} tache={t} moi={moi.id} aujourdhui={aujourdhui} bureau />)}</ul>
             : <p className="carte p-4 text-doux">Aucune tâche pour ce dossier.</p>}
+
+          {moi.admin && (
+            <div className="mt-8">
+              <SupprimerPourDeBon quoi="ce dossier" supprimer={supprimerDossierAction.bind(null, d.id)}
+                explication="Pour un essai ou une erreur : le dossier, ses devis et factures en brouillon, ses tâches et sa formation à l’agenda sont effacés. Avec une pièce numérotée, c’est refusé." />
+            </div>
+          )}
         </aside>
       </div>
     </div>

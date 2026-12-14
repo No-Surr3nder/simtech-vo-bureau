@@ -46,6 +46,7 @@ export interface AvoirEnCours {
   motif: string;
   client: string;
   responsable: string | null;
+  binome?: string | null;
   avis1Par: string;
   avis1Prenom: string | null;
 }

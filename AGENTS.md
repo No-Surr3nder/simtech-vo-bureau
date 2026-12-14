@@ -11,7 +11,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 
 # Principes de l'appli (ne pas les casser)
 
-1. Un dossier = une affaire ; un responsable par dossier ; deux avis pour un devis ou une facture.
+1. Un dossier = une affaire ; un responsable par dossier, et s'il le faut un second membre aux mêmes droits (absence, maladie) ; deux avis pour un devis ou une facture.
 2. Un seul bouton principal par écran. « Annuler » plutôt que « Êtes-vous sûr ? ».
 3. L'accueil parle en phrases, à partir des « points à régler » (`src/lib/accueil/phrase.ts`) : la même liste nourrit l'accueil, les pastilles, les notifications et le résumé du lundi.
 4. Rien d'inventé : un champ manquant reste « [à compléter] » et la pièce reste en brouillon.
@@ -23,6 +23,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Journal d'audit** : toute table métier a le déclencheur `journaliser()`. Exceptions voulues : les messages (le journal est lu par tout le bureau et recopierait les discussions choisies ; le message, horodaté et non modifiable, est lui-même la trace) et les notifications (elles découlent de gestes déjà notés).
 - **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`. Exception voulue : la paire de clés d'envoi des notifications (VAPID), fabriquée par le serveur et rangée dans `secrets_serveur` (aucun accès pour les personnes connectées) : personne ne la voit ni ne la recopie.
 - **Pièces (devis, factures, avoirs)** : le numéro vient de la base seule (`numeros`, dans la transaction de validation : jamais de trou) ; une pièce validée ne se modifie plus, on la corrige par une nouvelle pièce (une facture : par un avoir qui l'annule en entier, puis une nouvelle facture). Son PDF est rangé une fois pour toutes dans le tiroir privé `pieces` avec son empreinte SHA-256, vérifiée à chaque ouverture.
+- **Suppression** : un administrateur seul, pour un essai ou une erreur (client, dossier). Jamais avec une pièce numérotée : elle se garde 10 ans. Le journal garde la trace.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

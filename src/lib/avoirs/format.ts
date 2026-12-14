@@ -11,7 +11,7 @@ export function pointsDesAvoirs(avoirs: AvoirEnCours[], moi: string): PointARegl
       points.push(a.avis1Par === moi
         ? { id: `avoir:${a.id}`, titre: `Ton avoir ${a.client} attend un 2ᵉ avis`, detail: `Annule ${facture} · ${a.motif}`, pour: 'autres', lien }
         : { id: `avoir:${a.id}`, titre: `Donner ton avis sur l’avoir ${a.client}`, detail: `${a.avis1Prenom ?? 'Un membre'} veut annuler ${facture} · ${a.motif}`, pour: 'a_prendre', lien });
-    } else if (a.statut === 'valide' && a.responsable === moi) {
+    } else if (a.statut === 'valide' && (a.responsable === moi || a.binome === moi)) {
       points.push({ id: `avoir:${a.id}`, titre: `Envoyer l’avoir ${a.numero} à ${a.client}`, detail: `Il annule ${facture}`, pour: 'moi', lien });
     }
   }

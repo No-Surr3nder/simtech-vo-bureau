@@ -8,7 +8,7 @@ const LOIC = { id: 'loic', prenom: 'Loïc' };
 const SDIS = { id: 'c1', nom: 'SDIS (exemple A)', service: 'Groupement formation', ville: null, personnePublique: true, voEnPlace: true };
 let n = 0;
 const dossier = (p: Partial<Dossier> = {}): Dossier => ({
-  id: `d${++n}`, sorte: 'affaire', titre: 'Formation formateur VO', client: SDIS, responsable: MOI, etape: 'demande',
+  id: `d${++n}`, sorte: 'affaire', titre: 'Formation formateur VO', client: SDIS, responsable: MOI, binome: null, etape: 'demande',
   etapeLe: '2026-12-14T08:00:00Z', note: null, closLe: null, issue: null, creePar: MOI, creeLe: '2026-12-10T08:00:00Z',
   majLe: `2026-12-1${n % 4}T08:00:00Z`, formation: null, taches: { total: 0, finies: 0 }, ...p,
 });
@@ -79,6 +79,20 @@ describe('boutonPrincipal', () => {
     expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'annulee' }], '2027-01-22'))
       .toEqual({ sorte: 'facture', libelle: 'Refaire la facture', facture: null, devis: 'v1' });
   });
+  it('le second membre agit comme le responsable, et voit le dossier dans « les miens »', () => {
+    const d = dossier({ responsable: LOIC, binome: MOI, etape: 'demande' });
+    expect(boutonPrincipal(d, 'moi', false)?.sorte).toBe(boutonPrincipal(dossier({ etape: 'demande' }), 'moi', false)?.sorte);
+    expect(boutonPrincipal(d, 'autre', false)).toBeNull();
+    expect(dossiersDeLaVue([d], 'moi', 'miens')).toEqual([d]);
+    expect(pointsDesDossiers([d], 'moi', AUJOURDHUI)[0]).toMatchObject({ pour: 'moi', titre: 'Répondre à SDIS (exemple A)' });
+  });
+  it('raconte l’arrivée et le départ du second membre', () => {
+    const prenoms = new Map([['moi', 'Julien'], ['loic', 'Loïc']]);
+    const ligne = (id: number, avant: Record<string, unknown>, apres: Record<string, unknown>) =>
+      ({ id, le: `2026-12-1${id}T08:00:00Z`, auteur: 'moi', action: 'update' as const, avant: { responsable: 'moi', ...avant }, apres: { responsable: 'moi', ...apres } });
+    const fil = filDeDossier([ligne(1, { binome: null }, { binome: 'loic' }), ligne(2, { binome: 'loic' }, { binome: null })], [], prenoms, 'moi');
+    expect(fil.map((e) => e.titre)).toEqual(['Tu as mis Loïc en second sur le dossier', 'Tu as retiré Loïc du dossier']);
+  });
   it('rien pour les autres, sauf un administrateur', () => {
     expect(boutonPrincipal(dossier(), 'loic', false)).toBeNull();
     expect(boutonPrincipal(dossier(), 'loic', true)?.sorte).toBe('devis');
@@ -113,9 +127,9 @@ describe('filDeDossier', () => {
     const base = { titre: 'Formation', note: null, client: 'c1', clos_le: null, issue: null };
     const fil = filDeDossier([
       { id: 1, le: '2026-12-10T08:00:00Z', auteur: 'loic', action: 'insert', avant: null, apres: { ...base, responsable: null, etape: 'demande' } },
-      { id: 2, le: '2026-12-11T08:00:00Z', auteur: 'moi', action: 'update', avant: { ...base, responsable: null, etape: 'demande' }, apres: { ...base, responsable: 'moi', etape: 'demande' } },
-      { id: 3, le: '2026-12-12T08:00:00Z', auteur: 'moi', action: 'update', avant: { ...base, responsable: 'moi', etape: 'demande' }, apres: { ...base, responsable: 'moi', etape: 'devis' } },
-      { id: 4, le: '2026-12-13T08:00:00Z', auteur: 'moi', action: 'update', avant: { ...base, responsable: 'moi', etape: 'devis' }, apres: { ...base, responsable: 'loic', etape: 'devis', clos_le: 'x', issue: 'sans_suite' } },
+      { id: 2, le: '2026-12-11T08:00:00Z', auteur: 'moi', action: 'update' as const, avant: { ...base, responsable: null, etape: 'demande' }, apres: { ...base, responsable: 'moi', etape: 'demande' } },
+      { id: 3, le: '2026-12-12T08:00:00Z', auteur: 'moi', action: 'update' as const, avant: { ...base, responsable: 'moi', etape: 'demande' }, apres: { ...base, responsable: 'moi', etape: 'devis' } },
+      { id: 4, le: '2026-12-13T08:00:00Z', auteur: 'moi', action: 'update' as const, avant: { ...base, responsable: 'moi', etape: 'devis' }, apres: { ...base, responsable: 'loic', etape: 'devis', clos_le: 'x', issue: 'sans_suite' } },
     ], [{ id: 'n1', le: '2026-12-12T09:00:00Z', auteur: 'loic', texte: 'Je peux l’animer.' }], prenoms, 'moi');
     expect(fil.map((e) => [e.titre, e.texte ?? null])).toEqual([
       ['Loïc a ouvert le dossier', 'À prendre.'],

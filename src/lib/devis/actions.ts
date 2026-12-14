@@ -16,7 +16,7 @@ import { UNITES } from './types';
 export interface Resultat { erreur?: string; total?: number | null }
 
 const MESSAGES: Record<string, string> = {
-  '42501': 'Seul le responsable du dossier (ou un administrateur) prépare le devis.',
+  '42501': 'Seuls les membres qui suivent le dossier (ou un administrateur) préparent le devis.',
   BT002: 'Ce devis est validé : il ne se modifie plus.',
   P0002: 'Ce devis n’existe plus.',
   '22023': 'Un devis se fait sur une affaire ouverte, avec trente lignes au plus.',
@@ -95,7 +95,7 @@ export async function donnerAvisAction(devis: string): Promise<ResultatAvis> {
   if (error) {
     console.error('Avis sur un devis', error);
     // La base dit ce qui manque : « Il manque : la mention TVA, … ».
-    return { erreur: error.code === 'BT003' ? `${error.message}.` : error.code === '42501' ? 'Le premier avis est celui du responsable du dossier.' : messageErreur(error.code) };
+    return { erreur: error.code === 'BT003' ? `${error.message}.` : error.code === '42501' ? 'Le premier avis est celui d’un membre qui suit le dossier.' : messageErreur(error.code) };
   }
   const numero = (data as string | null) ?? null;
   if (numero) {
@@ -144,7 +144,7 @@ export async function envoyerDevisAction(devis: string, donnees: DonneesEnvoi): 
   if (!moi) return { erreur: 'Ta session a expiré. Reconnecte-toi.' };
   const supabase = await supabaseServeur();
   const droit = await supabase.rpc('exiger_envoi_devis', { p_id: devis });
-  if (droit.error) return { erreur: droit.error.code === '42501' ? 'C’est le responsable du dossier (ou un administrateur) qui envoie le devis.' : messageErreur(droit.error.code) };
+  if (droit.error) return { erreur: droit.error.code === '42501' ? 'C’est un membre qui suit le dossier (ou un administrateur) qui envoie le devis.' : messageErreur(droit.error.code) };
 
   const valide = await lireDevis(devis);
   if (!valide?.numero) return { erreur: messageErreur('BT006') };
@@ -184,7 +184,7 @@ export async function marquerEnvoyeAction(devis: string): Promise<Resultat> {
   const { error } = await supabase.rpc('marquer_devis_envoye', { p_id: devis, p_a: null });
   if (error) {
     console.error('Devis marqué envoyé', error);
-    return { erreur: error.code === '42501' ? 'C’est le responsable du dossier (ou un administrateur) qui envoie le devis.' : messageErreur(error.code) };
+    return { erreur: error.code === '42501' ? 'C’est un membre qui suit le dossier (ou un administrateur) qui envoie le devis.' : messageErreur(error.code) };
   }
   refresh();
   return {};
@@ -197,7 +197,7 @@ export async function deciderDevisAction(devis: string, issue: 'accepte' | 'refu
   const { error } = await supabase.rpc('decider_devis', { p_id: devis, p_issue: issue });
   if (error) {
     console.error('Réponse à un devis', error);
-    return { erreur: error.code === '42501' ? 'C’est le responsable du dossier (ou un administrateur) qui note la réponse.' : messageErreur(error.code) };
+    return { erreur: error.code === '42501' ? 'C’est un membre qui suit le dossier (ou un administrateur) qui note la réponse.' : messageErreur(error.code) };
   }
   if (issue === 'accepte') pousserApres();
   refresh();

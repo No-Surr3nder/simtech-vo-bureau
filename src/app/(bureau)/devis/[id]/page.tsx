@@ -10,6 +10,7 @@ import { lireReglesDeplacement } from '@/lib/deplacement/lecture';
 import { texteFormationDevis } from '@/lib/devis/deplacement';
 import { lireDevis, lireFormationDuDossier, lirePrestations } from '@/lib/devis/lecture';
 import { estModifiable } from '@/lib/devis/types';
+import { quiSuit, suitLeDossier } from '@/lib/dossiers/format';
 import { lireClient, lireContacts, lireDossier } from '@/lib/dossiers/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { datesFormation } from '@/lib/pdf/format';
@@ -34,7 +35,7 @@ export default async function PageDevis({ params }: PageProps<'/devis/[id]'>) {
   ]);
   if (!client) notFound();
   const texteFormation = texteFormationDevis(formation ? datesFormation(formation.jour, formation.jourFin) : null, devis.lieu ?? formation?.lieu ?? null);
-  const responsable = dossier.responsable?.id === moi.id || moi.estAdmin;
+  const responsable = suitLeDossier(dossier, moi.id) || moi.estAdmin;
 
   // Validé : figé. On l'envoie depuis l'adresse de l'asso, puis on note la réponse du client.
   if (!estModifiable(devis.statut)) {
@@ -42,7 +43,7 @@ export default async function PageDevis({ params }: PageProps<'/devis/[id]'>) {
     return (
       <VueDevisValide
         devis={devis}
-        dossier={{ id: dossier.id, titre: dossier.titre, responsable: dossier.responsable?.prenom ?? null }}
+        dossier={{ id: dossier.id, titre: dossier.titre, responsable: quiSuit(dossier) }}
         clientNom={devis.clientFige?.nom ?? client.nom}
         formation={texteFormation}
         peutAgir={responsable}
@@ -62,7 +63,7 @@ export default async function PageDevis({ params }: PageProps<'/devis/[id]'>) {
   return (
     <EditeurDevis
       devis={devis}
-      dossier={{ id: dossier.id, titre: dossier.titre, responsable: dossier.responsable?.prenom ?? null }}
+      dossier={{ id: dossier.id, titre: dossier.titre, responsable: quiSuit(dossier) }}
       formation={texteFormation}
       prestations={prestations.filter((p) => p.actif)}
       suggestions={suggestions}
@@ -73,8 +74,8 @@ export default async function PageDevis({ params }: PageProps<'/devis/[id]'>) {
       clientNom={client.nom}
       peutModifier={responsable && !dossier.closLe}
       moi={moi.id}
-      responsableId={dossier.responsable?.id ?? null}
-      autres={ou(membres.filter((m) => !m.formateur && m.id !== (devis.avis1?.id ?? dossier.responsable?.id)).map((m) => m.prenom))}
+      suiveurs={[dossier.responsable?.id, dossier.binome?.id].filter((x): x is string => !!x)}
+      autres={ou(membres.filter((m) => !m.formateur && m.id !== (devis.avis1?.id ?? (suitLeDossier(dossier, moi.id) ? moi.id : dossier.responsable?.id))).map((m) => m.prenom))}
       ideesLieu={ideesLieu(client, formation)}
       deplacement={regles ? { depart: regles.depart.libelle, zones: regles.zones } : null}
     />

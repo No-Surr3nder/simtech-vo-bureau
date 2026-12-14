@@ -12,11 +12,12 @@ export interface EtatFormulaire { erreur?: string }
 export interface Resultat { erreur?: string; avant?: Etape }
 
 const MESSAGES: Record<string, string> = {
-  '42501': 'Seul le responsable du dossier (ou un administrateur) peut faire ça.',
+  '42501': 'Seuls les membres qui suivent le dossier (ou un administrateur) peuvent faire ça.',
   BT001: 'Quelqu’un l’a pris juste avant toi.',
   P0002: 'Ce dossier n’existe plus.',
   '22023': 'Un dossier se confie à un membre du bureau qui a accès.',
   '23514': 'Vérifie les champs : un nom manque, ou un SIRET n’a pas 14 chiffres.',
+  BT007: 'Il y a une pièce numérotée (devis, facture) : elle se garde 10 ans. Clos le dossier plutôt.',
 };
 const messageErreur = (code?: string) => (code && MESSAGES[code]) || 'Ça n’a pas marché. Réessaie dans un instant.';
 
@@ -173,6 +174,10 @@ export async function enregistrerClientAction(_: EtatFormulaire, form: FormData)
   if (existant && !id.safeParse(existant).success) return { erreur: 'Ce client n’existe plus.' };
   const lu = lireClient(form);
   if (!lu.success) return { erreur: lu.error.issues[0]?.message };
+  // À la création : le contact principal, s'il est donné (facultatif).
+  const avecContact = !existant && optionnel(form, 'contact_nom') !== '';
+  const contact = avecContact ? lireContact(form, 'contact_') : null;
+  if (contact && !contact.success) return { erreur: contact.error.issues[0]?.message };
   const supabase = await supabaseServeur();
   const { data, error } = await supabase.rpc('enregistrer_client', {
     p_id: existant || null, p_nom: lu.data.nom, p_service: lu.data.service, p_adresse: lu.data.adresse, p_code_postal: lu.data.code_postal,
@@ -183,28 +188,39 @@ export async function enregistrerClientAction(_: EtatFormulaire, form: FormData)
     console.error('Enregistrement d’un client', error);
     return { erreur: messageErreur(error.code) };
   }
+  if (contact?.success) {
+    const c = contact.data;
+    const ajout = await supabase.rpc('enregistrer_contact', {
+      p_id: null, p_client: data as string, p_prenom: c.prenom, p_nom: c.nom, p_fonction: c.fonction, p_email: c.email, p_telephone: c.telephone, p_grade: c.grade,
+    });
+    if (ajout.error) console.error('Contact principal d’un nouveau client', ajout.error);
+  }
   redirect(`/clients/${data as string}`);
 }
 
 const schemaContact = z.object({
-  prenom: texte(60), nom: z.string().trim().min(1, 'Donne au moins le nom.').max(80), fonction: texte(120),
+  prenom: texte(60), nom: z.string().trim().min(1, 'Donne au moins le nom.').max(80), grade: texte(60), fonction: texte(120),
   email: z.string().trim().toLowerCase().refine((e) => e === '' || z.email().safeParse(e).success, 'Cette adresse ne semble pas valide.'),
   telephone: z.string().trim().refine((t) => t === '' || /^[0-9 +().-]{6,30}$/.test(t), 'Ce numéro ne semble pas valide.'),
 });
+
+function lireContact(form: FormData, prefixe = '') {
+  return schemaContact.safeParse({
+    prenom: optionnel(form, `${prefixe}prenom`), nom: optionnel(form, `${prefixe}nom`), grade: optionnel(form, `${prefixe}grade`),
+    fonction: optionnel(form, `${prefixe}fonction`), email: optionnel(form, `${prefixe}email`), telephone: optionnel(form, `${prefixe}telephone`),
+  });
+}
 
 export async function enregistrerContactAction(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
   const client = id.safeParse(form.get('client'));
   if (!client.success) return { erreur: 'Ce client n’existe plus.' };
   const existant = optionnel(form, 'id');
-  const lu = schemaContact.safeParse({
-    prenom: optionnel(form, 'prenom'), nom: optionnel(form, 'nom'), fonction: optionnel(form, 'fonction'),
-    email: optionnel(form, 'email'), telephone: optionnel(form, 'telephone'),
-  });
+  const lu = lireContact(form);
   if (!lu.success) return { erreur: lu.error.issues[0]?.message };
   const supabase = await supabaseServeur();
   const { error } = await supabase.rpc('enregistrer_contact', {
     p_id: id.safeParse(existant).success ? existant : null, p_client: client.data, p_prenom: lu.data.prenom, p_nom: lu.data.nom,
-    p_fonction: lu.data.fonction, p_email: lu.data.email, p_telephone: lu.data.telephone,
+    p_fonction: lu.data.fonction, p_email: lu.data.email, p_telephone: lu.data.telephone, p_grade: lu.data.grade,
   });
   if (error) {
     console.error('Enregistrement d’un contact', error);
@@ -220,4 +236,39 @@ export async function retirerContactAction(contact: string): Promise<void> {
   const { error } = await supabase.rpc('retirer_contact', { p_id: contact });
   if (error) console.error('Retrait d’un contact', error);
   refresh();
+}
+
+/** Le second membre du dossier (ou personne) : mêmes droits que le responsable, mêmes alertes. */
+export async function choisirBinomeAction(dossier: string, form: FormData): Promise<void> {
+  const membre = String(form.get('binome') ?? '');
+  if (!id.safeParse(dossier).success) return;
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('choisir_binome', { p_id: dossier, p_membre: id.safeParse(membre).success ? membre : null });
+  if (error) console.error('Second membre d’un dossier', error);
+  else pousserApres();
+  refresh();
+}
+
+/** Supprimer un dossier d'essai (administrateur ; jamais avec une pièce numérotée). */
+export async function supprimerDossierAction(dossier: string): Promise<Resultat> {
+  if (!id.safeParse(dossier).success) return { erreur: messageErreur('P0002') };
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('supprimer_dossier', { p_id: dossier });
+  if (error) {
+    console.error('Suppression d’un dossier', error);
+    return { erreur: error.code === '42501' ? 'Seul un administrateur supprime un dossier.' : messageErreur(error.code) };
+  }
+  redirect('/dossiers');
+}
+
+/** Supprimer un client d'essai, ses contacts et ses dossiers (administrateur ; jamais avec une pièce numérotée). */
+export async function supprimerClientAction(client: string): Promise<Resultat> {
+  if (!id.safeParse(client).success) return { erreur: 'Ce client n’existe plus.' };
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('supprimer_client', { p_id: client });
+  if (error) {
+    console.error('Suppression d’un client', error);
+    return { erreur: error.code === '42501' ? 'Seul un administrateur supprime un client.' : error.code === 'P0002' ? 'Ce client n’existe plus.' : messageErreur(error.code) };
+  }
+  redirect('/clients');
 }
