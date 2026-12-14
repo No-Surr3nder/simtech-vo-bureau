@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { majTrajet } from '@/lib/deplacement/trajet';
 import { membreCourant } from '@/lib/membres/courant';
+import { pousserApres } from '@/lib/notifications/pousser';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { estDateIso } from '@/lib/taches/dates';
 import { SORTES } from './types';
@@ -72,6 +73,7 @@ export async function enregistrerEvenementAction(_: EtatFormulaire, form: FormDa
     console.error('Enregistrement d’un événement', error);
     return { erreur: messageErreur(error.code) };
   }
+  pousserApres();
   if (v.sorte === 'formation') {
     // Le point de la proposition choisie, s'il correspond encore au lieu tapé.
     const lon = Number(form.get('lieu_lon'));
@@ -87,6 +89,7 @@ export async function annulerEvenementAction(evenement: string, annule: boolean)
   const supabase = await supabaseServeur();
   const { error } = await supabase.rpc('annuler_evenement', { p_id: evenement, p_annule: annule });
   if (error) console.error('Annulation d’un événement', error);
+  else pousserApres();
   refresh();
 }
 

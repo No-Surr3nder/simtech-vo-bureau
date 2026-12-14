@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Avatar, Ligne, Liste, TitreSection } from '@/components/Elements';
 import { ProposerCle } from '@/components/cles/ProposerCle';
+import { Cloche } from '@/components/notifications/Cloche';
+import { BoutonChercher } from '@/components/recherche/Recherche';
 import { LigneAgenda } from '@/components/agenda/LigneAgenda';
 import { LigneReponse } from '@/components/agenda/LigneReponse';
 import { LigneTache } from '@/components/taches/LigneTache';
@@ -10,6 +12,7 @@ import type { Evenement, Presence } from '@/lib/agenda/types';
 import { phraseAccueil } from '@/lib/accueil/phrase';
 import { dateDuJour } from '@/lib/format';
 import { exigerMembre } from '@/lib/membres/courant';
+import { nombreNonLues } from '@/lib/notifications/lecture';
 import { estDuBureau } from '@/lib/roles';
 import { ajouterJours, aujourdhuiParis } from '@/lib/taches/dates';
 import { lireTaches } from '@/lib/taches/lecture';
@@ -17,7 +20,6 @@ import { groupesAccueil, pointsDesTaches } from '@/lib/taches/tri';
 import type { Tache } from '@/lib/taches/types';
 
 const CHANTIER = [
-  { titre: 'Notifications et recherche', detail: 'Être prévenu, tout retrouver', etape: 'Étape 2' },
   { titre: 'Dossiers, devis, factures, mails de l’asso', detail: 'Une affaire, un responsable', etape: 'Étape 3' },
 ];
 
@@ -28,7 +30,9 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements] = await Promise.all([lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([])]);
+  const [taches, evenements, nouveautes] = await Promise.all([
+    lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
+  ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
   const groupes = groupesAccueil(taches, membre.id);
@@ -54,9 +58,12 @@ export default async function Accueil() {
     <div className="contenu contenu-etroit">
       <div className="flex items-center justify-between">
         <p className="meta">{dateDuJour()}</p>
-        <Link href={bureau ? '/plus' : '/reglages'} className="lg:hidden" aria-label={bureau ? 'Plus : argent, documents, membres, réglages' : 'Réglages'}>
-          <Avatar prenom={membre.prenom} taille="size-9" />
-        </Link>
+        <div className="flex items-center gap-1 lg:hidden">
+          <Cloche nombre={nouveautes} />
+          <Link href={bureau ? '/plus' : '/reglages'} aria-label={bureau ? 'Plus : argent, documents, membres, réglages' : 'Réglages'}>
+            <Avatar prenom={membre.prenom} taille="size-9" />
+          </Link>
+        </div>
       </div>
       <div className="flex items-end justify-between gap-4">
         <h1 className="grand mt-1.5">
@@ -64,6 +71,8 @@ export default async function Accueil() {
         </h1>
         {bureau && <Link href="/taches/nouvelle" className="bouton bouton-secondaire bouton-petit hidden shrink-0 lg:inline-flex">+ Nouvelle tâche</Link>}
       </div>
+
+      <BoutonChercher className="mt-4 lg:hidden" libelle="Chercher dans le Bureau" />
 
       <ProposerCle />
 

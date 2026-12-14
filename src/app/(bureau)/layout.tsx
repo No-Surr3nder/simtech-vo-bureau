@@ -4,8 +4,12 @@ import { BarreLaterale, BarreOnglets } from '@/components/Navigation';
 import { Annonces } from '@/components/Annonces';
 import { Avatar } from '@/components/Elements';
 import { EcouteMessages } from '@/components/messages/EcouteMessages';
+import { PastilleAppli } from '@/components/notifications/PastilleAppli';
+import { Recherche } from '@/components/recherche/Recherche';
 import { exigerMembre } from '@/lib/membres/courant';
 import { totalNonLus } from '@/lib/messages/lecture';
+import { nombreNonLues } from '@/lib/notifications/lecture';
+import { raccourcisPour } from '@/lib/recherche/raccourcis';
 import { entreesPour, libelleRole, ongletsPour } from '@/lib/roles';
 
 export default function LayoutBureau({ children }: { children: React.ReactNode }) {
@@ -23,14 +27,17 @@ export default function LayoutBureau({ children }: { children: React.ReactNode }
 
 async function Menus() {
   const membre = await exigerMembre();
-  const nonLus = await totalNonLus();
+  const [nonLus, nouveautes] = await Promise.all([totalNonLus(), nombreNonLues()]);
   const pastilles = nonLus > 0 ? { '/messages': nonLus } : {};
   return (
     <>
       <EcouteMessages moi={membre.id} />
+      <PastilleAppli nombre={nouveautes} />
+      <Recherche raccourcis={raccourcisPour(membre.role)} />
       <BarreLaterale
         entrees={entreesPour(membre.role)}
         pastilles={pastilles}
+        nouveautes={nouveautes}
         pied={
           <Link href="/reglages" className="pied-menu">
             <Avatar prenom={membre.prenom} />

@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BoutonCreer } from './FeuilleCreer';
+import { BoutonChercher } from './recherche/Recherche';
+import { libelleNonLues } from '@/lib/notifications/format';
 import { Icone } from './Icone';
 import { estActive, type Entree } from '@/lib/roles';
 
@@ -11,14 +13,21 @@ import { estActive, type Entree } from '@/lib/roles';
 type Pastilles = Partial<Record<string, number>>;
 const libellePastille = (n: number) => (n > 99 ? '99+' : String(n));
 
-export function BarreLaterale({ entrees, pied, pastilles = {} }: { entrees: Entree[]; pied: React.ReactNode; pastilles?: Pastilles }) {
+export function BarreLaterale({ entrees, pied, pastilles = {}, nouveautes = 0 }: { entrees: Entree[]; pied: React.ReactNode; pastilles?: Pastilles; nouveautes?: number }) {
   const chemin = usePathname();
   return (
     <aside className="barre-laterale">
-      <Link href="/" className="marque">
-        <span className="marque-s">S</span>
-        <span><b>SimTech-VO</b><small>Bureau</small></span>
-      </Link>
+      <div className="flex items-start justify-between">
+        <Link href="/" className="marque">
+          <span className="marque-s">S</span>
+          <span><b>SimTech-VO</b><small>Bureau</small></span>
+        </Link>
+        <Link href="/activite" className="cloche cloche-menu" aria-label={`Activité : ${libelleNonLues(nouveautes)}`} aria-current={chemin === '/activite' ? 'page' : undefined}>
+          <Icone nom="cloche" className="size-[19px]" />
+          {nouveautes > 0 && <span className="cloche-nombre" aria-hidden="true">{libellePastille(nouveautes)}</span>}
+        </Link>
+      </div>
+      <BoutonChercher className="mb-3" />
       <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
         {entrees.map((e) => (
           <Link key={e.href} href={e.href} className="lien-menu" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>

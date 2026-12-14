@@ -16,6 +16,7 @@ export default async function Reglages() {
       <Liste>
         <Ligne titre={`${membre.prenom} ${membre.nom}`} detail={`${libelleRole(membre.role)}${membre.estAdmin ? ' · administrateur' : ''}`} />
         <Ligne titre="Adresse de connexion" detail={membre.email} />
+        <Ligne titre="Notifications" detail="Sur ce téléphone, heures calmes" href="/reglages/notifications" />
       </Liste>
       {estDuBureau(membre.role) && (
         <>
