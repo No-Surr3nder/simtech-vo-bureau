@@ -20,7 +20,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 
 - **Les droits sont dans la base** : chaque table a la RLS, chaque changement sensible passe par une fonction SQL qui vérifie elle-même les droits. L'écran ne fait que refléter.
 - **Le client à pleins pouvoirs** (`supabaseAdmin`) ne sert qu'à la plomberie de la connexion. Jamais pour lire ou écrire des données métier.
-- **Journal d'audit** : toute table métier a le déclencheur `journaliser()`.
+- **Journal d'audit** : toute table métier a le déclencheur `journaliser()`. Exception voulue : les messages (le journal est lu par tout le bureau et recopierait les discussions choisies ; le message, horodaté et non modifiable, est lui-même la trace).
 - **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 

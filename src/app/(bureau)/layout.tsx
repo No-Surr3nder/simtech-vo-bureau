@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { BarreLaterale, BarreOnglets } from '@/components/Navigation';
 import { Annonces } from '@/components/Annonces';
 import { Avatar } from '@/components/Elements';
+import { EcouteMessages } from '@/components/messages/EcouteMessages';
 import { exigerMembre } from '@/lib/membres/courant';
+import { totalNonLus } from '@/lib/messages/lecture';
 import { entreesPour, libelleRole, ongletsPour } from '@/lib/roles';
 
 export default function LayoutBureau({ children }: { children: React.ReactNode }) {
@@ -21,10 +23,14 @@ export default function LayoutBureau({ children }: { children: React.ReactNode }
 
 async function Menus() {
   const membre = await exigerMembre();
+  const nonLus = await totalNonLus();
+  const pastilles = nonLus > 0 ? { '/messages': nonLus } : {};
   return (
     <>
+      <EcouteMessages moi={membre.id} />
       <BarreLaterale
         entrees={entreesPour(membre.role)}
+        pastilles={pastilles}
         pied={
           <Link href="/reglages" className="pied-menu">
             <Avatar prenom={membre.prenom} />
@@ -35,7 +41,7 @@ async function Menus() {
           </Link>
         }
       />
-      <BarreOnglets onglets={ongletsPour(membre.role)} />
+      <BarreOnglets onglets={ongletsPour(membre.role)} pastilles={pastilles} />
     </>
   );
 }

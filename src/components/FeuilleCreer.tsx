@@ -7,6 +7,7 @@ import { Icone } from './Icone';
 const CHOIX = [
   { href: '/taches/nouvelle', titre: 'Une tâche', detail: 'Pour toi, pour un membre, ou à prendre', icone: 'ajouter' as const },
   { href: '/agenda/nouveau', titre: 'Un événement', detail: 'Réunion, formation, absence', icone: 'agenda' as const },
+  { href: '/messages/nouveau', titre: 'Un message', detail: 'À quelques membres ; pour tous, « Général »', icone: 'message' as const },
 ];
 
 /** Le bouton « + » du milieu, sur téléphone : il ouvre le choix de ce qu'on crée. */
@@ -40,10 +41,6 @@ export function BoutonCreer({ libelle }: { libelle: string }) {
                   </Link>
                 </li>
               ))}
-              <li className="ligne opacity-55">
-                <span className="icone-choix"><Icone nom="message" /></span>
-                <span><b className="block font-semibold">Un message</b><span className="text-sm text-doux">Bientôt : les messages entre nous</span></span>
-              </li>
             </ul>
             <button type="button" className="bouton bouton-secondaire bouton-large mt-3" onClick={() => setOuvert(false)}>Fermer</button>
           </div>

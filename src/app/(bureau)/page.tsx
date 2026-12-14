@@ -17,7 +17,6 @@ import { groupesAccueil, pointsDesTaches } from '@/lib/taches/tri';
 import type { Tache } from '@/lib/taches/types';
 
 const CHANTIER = [
-  { titre: 'Messages entre nous', detail: 'Les discussions du bureau, en direct', etape: 'Étape 2' },
   { titre: 'Notifications et recherche', detail: 'Être prévenu, tout retrouver', etape: 'Étape 2' },
   { titre: 'Dossiers, devis, factures, mails de l’asso', detail: 'Une affaire, un responsable', etape: 'Étape 3' },
 ];

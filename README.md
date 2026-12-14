@@ -7,7 +7,7 @@ Spécification et maquettes : `projets/appli-bureau/` dans le dépôt `simtech-v
 ## Où on en est
 
 - **Étape 1, le socle** : connexion par code reçu par mail ou par Face ID, menu (téléphone et ordinateur), membres et accès, journal d'audit.
-- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), l'agenda (réunions, formations, absences, « je viens », abonnement depuis le calendrier du téléphone), et l'accueil qui en parle en phrases. Ensuite : messages entre nous, notifications et recherche.
+- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), l'agenda (réunions, formations, absences, « je viens », abonnement depuis le calendrier du téléphone, déplacement des formations), les messages entre nous (en direct), et l'accueil qui en parle en phrases. Ensuite : notifications et recherche.
 
 Les autres espaces affichent ce qui arrive et à quelle étape.
 
@@ -19,6 +19,7 @@ Les autres espaces affichent ce qui arrive et à quelle étape.
 - **Journal** : chaque changement (membres, tâches, agenda) est noté : qui, quand, avant, après. Le fil d'une tâche se lit dans ce journal.
 
 - **Déplacement d'une formation** : le lieu est cherché et le trajet calculé par la Géoplateforme de l'IGN (`data.geopf.fr`, service public, sans clé ; on n'y envoie que le lieu). Les forfaits votés et le taux au km sont dans la table `reglages`.
+- **Messages** : « Général » pour tout le bureau, des discussions choisies pour quelques membres (formateurs compris). Ils arrivent en direct (Supabase Realtime, qui applique les mêmes droits que la base). Pas de journal d'audit sur les messages, volontairement (voir `AGENTS.md`).
 - **Calendrier** : `/calendrier/<jeton>.ics` est lu sans session par l'appli de calendrier du téléphone. Le jeton (personnel, révocable) est vérifié par la base, qui ne rend que l'agenda du bureau et les échéances de la personne.
 
 ## Démarrer en local

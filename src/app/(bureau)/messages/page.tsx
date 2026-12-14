@@ -1,7 +1,12 @@
-import { Bientot } from '@/components/Elements';
-import { exigerMembre } from '@/lib/membres/courant';
+import type { Metadata } from 'next';
 
-export default async function Messages() {
-  await exigerMembre();
-  return <Bientot titre="Messages" etape={2} ce={['Les discussions entre nous', 'Plus tard, les mails de contact@ au même endroit']} />;
+export const metadata: Metadata = { title: 'Messages' };
+
+export default function Messages() {
+  return (
+    <div className="vide-detail">
+      <p className="font-semibold">Choisis une discussion.</p>
+      <p className="text-doux">« Général » pour tout le bureau, ou une discussion avec quelques personnes.</p>
+    </div>
+  );
 }
