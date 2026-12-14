@@ -6,6 +6,8 @@ import type { DevisResume } from '@/lib/devis/types';
 import { ListeFactures } from '@/components/factures/ListeFactures';
 import type { FactureResume } from '@/lib/factures/types';
 import type { Client, Contact, Dossier } from '@/lib/dossiers/types';
+import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
+import { supprimerClientAction } from '@/lib/dossiers/actions';
 import { Contacts } from './Contacts';
 
 const AC = <span className="a-completer">[à compléter]</span>;
@@ -17,9 +19,11 @@ interface Props {
   devis: (DevisResume & { dossierTitre: string })[];
   factures: (FactureResume & { dossierTitre: string })[];
   moi: string; aujourdhui: string;
+  /** Un administrateur peut supprimer un client d'essai. */
+  admin?: boolean;
 }
 
-export function VueClient({ client: c, contacts, dossiers, devis, factures, moi, aujourdhui }: Props) {
+export function VueClient({ client: c, contacts, dossiers, devis, factures, moi, aujourdhui, admin = false }: Props) {
   const adresse = [c.adresse, [c.codePostal, c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return (
     <div className="contenu contenu-etroit">
@@ -58,6 +62,13 @@ export function VueClient({ client: c, contacts, dossiers, devis, factures, moi,
       {factures.length > 0
         ? <ListeFactures factures={factures} aujourdhui={aujourdhui} />
         : <p className="carte p-4 text-doux">Aucune facture pour ce client. Elles se préparent depuis le devis accepté.</p>}
+
+      {admin && (
+        <div className="mt-10">
+          <SupprimerPourDeBon quoi="ce client" supprimer={supprimerClientAction.bind(null, c.id)}
+            explication={`Pour un essai ou une erreur : le client, ses personnes et ses ${dossiers.length > 1 ? `${dossiers.length} dossiers` : 'dossiers'} (devis et factures en brouillon, tâches, formations) sont effacés. Avec une pièce numérotée, c’est refusé.`} />
+        </div>
+      )}
     </div>
   );
 }

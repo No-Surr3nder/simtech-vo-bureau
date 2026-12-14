@@ -23,7 +23,7 @@ import { elementsAVenir, pointsDeLAgenda, reponsesAttendues } from '@/lib/agenda
 import type { Evenement, Presence } from '@/lib/agenda/types';
 import { phraseAccueil } from '@/lib/accueil/phrase';
 import { dateDuJour } from '@/lib/format';
-import { pointsDesDossiers } from '@/lib/dossiers/format';
+import { pointsDesDossiers, suitLeDossier } from '@/lib/dossiers/format';
 import { lireDossiers } from '@/lib/dossiers/lecture';
 import type { Dossier } from '@/lib/dossiers/types';
 import { exigerMembre } from '@/lib/membres/courant';
@@ -62,7 +62,7 @@ export default async function Accueil() {
     ...pointsDesFactures(facturesEnCours, membre.id, aujourdhui), ...pointsDesAvoirs(avoirsEnCours, membre.id),
   ];
   const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
-  const tesDossiers = dossiers.filter((d) => !d.closLe && d.responsable?.id === membre.id);
+  const tesDossiers = dossiers.filter((d) => !d.closLe && suitLeDossier(d, membre.id));
   const semaine = elementsAVenir(evenements, taches, presences, membre.id, aujourdhui)
     .filter((e) => e.jour < ajouterJours(aujourdhui, 7) && e.sorte !== 'echeance' && !e.annule).slice(0, 5);
 

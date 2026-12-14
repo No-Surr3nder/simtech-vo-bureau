@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { VueAvoir } from '@/components/avoirs/VueAvoir';
 import { messageAvoir } from '@/lib/avoirs/format';
 import { lireAvoir } from '@/lib/avoirs/lecture';
+import { quiSuit, suitLeDossier } from '@/lib/dossiers/format';
 import { lireClient, lireContacts, lireDossier } from '@/lib/dossiers/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { lireMembresActifs } from '@/lib/taches/lecture';
@@ -25,9 +26,9 @@ export default async function PageAvoir({ params }: PageProps<'/avoirs/[id]'>) {
   if (!client) notFound();
   return (
     <VueAvoir
-      avoir={avoir} dossier={{ id: dossier.id, responsable: dossier.responsable?.prenom ?? null }}
+      avoir={avoir} dossier={{ id: dossier.id, responsable: quiSuit(dossier) }}
       clientNom={avoir.clientFige?.nom ?? client.nom} personnePublique={avoir.clientFige?.personne_publique ?? client.personnePublique}
-      peutEnvoyer={dossier.responsable?.id === moi.id || moi.estAdmin}
+      peutEnvoyer={suitLeDossier(dossier, moi.id) || moi.estAdmin}
       autres={ou(membres.filter((m) => !m.formateur && m.id !== avoir.avis1.id).map((m) => m.prenom))}
       contacts={contacts.filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }))}
       messageParDefaut={messageAvoir({ numero: avoir.numero ?? '', facture: avoir.factureNumero ?? '', motif: avoir.motif, signataire: `${moi.prenom} ${moi.nom}` })}

@@ -155,6 +155,8 @@
   .titre-groupe small { font-size: 13px; font-weight: 500; color: var(--doux); }
   .lien-discret { font-size: 13px; font-weight: 500; color: var(--doux); cursor: pointer; }
   .lien-discret:hover { color: var(--encre); }
+  .lien-danger, .lien-danger:hover { color: var(--rouge); }
+  .bouton-danger { background: var(--rouge); color: #fff; }
   .segment { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--menu); box-shadow: inset 0 0 0 1px var(--trait); }
   .segment button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--texte); cursor: pointer; }
   .segment button[aria-pressed='true'] { background: var(--carte); color: var(--encre); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }

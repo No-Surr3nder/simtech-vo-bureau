@@ -13,7 +13,7 @@ import { pdfDeLAvoir } from './pdf';
 export interface Resultat { erreur?: string; numero?: string | null }
 
 const MESSAGES: Record<string, string> = {
-  '42501': 'C’est le responsable du dossier (ou un administrateur) qui s’en occupe.',
+  '42501': 'C’est un membre qui suit le dossier (ou un administrateur) qui s’en occupe.',
   BT001: 'Cette facture a déjà son avoir.',
   BT002: 'Cet avoir est déjà validé.',
   BT004: 'Le deuxième avis vient d’un autre membre du bureau.',

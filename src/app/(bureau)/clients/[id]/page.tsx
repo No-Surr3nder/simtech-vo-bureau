@@ -16,5 +16,5 @@ export default async function PageClient({ params }: PageProps<'/clients/[id]'>)
   const moi = await exigerBureau();
   const [client, contacts, dossiers, devis, factures] = await Promise.all([lireClient(id), lireContacts(id), lireDossiersDuClient(id), lireDevisDuClient(id), lireFacturesDuClient(id)]);
   if (!client) notFound();
-  return <VueClient client={client} contacts={contacts} dossiers={dossiers} devis={devis} factures={factures} moi={moi.id} aujourdhui={aujourdhuiParis()} />;
+  return <VueClient client={client} contacts={contacts} dossiers={dossiers} devis={devis} factures={factures} moi={moi.id} aujourdhui={aujourdhuiParis()} admin={moi.estAdmin} />;
 }

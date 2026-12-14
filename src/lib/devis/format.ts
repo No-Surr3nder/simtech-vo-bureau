@@ -22,9 +22,9 @@ export function pointsDesDevis(devis: DevisEnCours[], moi: string, aujourdhui: s
       } else {
         points.push({ id: `devis:${d.id}`, titre: `Donner ton avis sur le devis ${d.client}`, detail: `${d.avis1Prenom ?? 'Un membre'} attend un 2ᵉ avis · ${d.objet}`, pour: 'a_prendre', lien });
       }
-    } else if (d.statut === 'valide' && d.responsable === moi) {
+    } else if (d.statut === 'valide' && (d.responsable === moi || d.binome === moi)) {
       points.push({ id: `devis:${d.id}`, titre: `Envoyer le devis ${d.numero} à ${d.client}`, detail: d.objet, pour: 'moi', lien });
-    } else if (d.statut === 'envoye' && d.responsable === moi && d.envoyeLe) {
+    } else if (d.statut === 'envoye' && (d.responsable === moi || d.binome === moi) && d.envoyeLe) {
       const jours = ecartJours(JOUR_PARIS.format(new Date(d.envoyeLe)), aujourdhui);
       if (jours >= RELANCE_JOURS) {
         points.push({ id: `devis:${d.id}`, titre: `Relancer ${d.client}`, detail: `Devis ${d.numero} envoyé il y a ${jours} jours, sans réponse`, pour: 'moi', lien });

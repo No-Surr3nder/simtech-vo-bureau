@@ -38,9 +38,9 @@ export function pointsDesFactures(factures: FactureEnCours[], moi: string, aujou
       points.push(f.avis1Par === moi
         ? { id: `facture:${f.id}`, titre: `Ta facture ${f.client} attend un 2ᵉ avis`, detail: f.objet, pour: 'autres', lien }
         : { id: `facture:${f.id}`, titre: `Donner ton avis sur la facture ${f.client}`, detail: `${f.avis1Prenom ?? 'Un membre'} attend un 2ᵉ avis · ${f.objet}`, pour: 'a_prendre', lien });
-    } else if (f.statut === 'validee' && f.responsable === moi) {
+    } else if (f.statut === 'validee' && (f.responsable === moi || f.binome === moi)) {
       points.push({ id: `facture:${f.id}`, titre: `Envoyer la facture ${f.numero} à ${f.client}`, detail: f.objet, pour: 'moi', lien });
-    } else if (f.statut === 'envoyee' && f.responsable === moi && f.echeance && f.echeance < aujourdhui) {
+    } else if (f.statut === 'envoyee' && (f.responsable === moi || f.binome === moi) && f.echeance && f.echeance < aujourdhui) {
       const jours = ecartJours(f.echeance, aujourdhui);
       points.push({ id: `facture:${f.id}`, titre: `Relancer ${f.client} : paiement en retard`, detail: `Facture ${f.numero} échue depuis ${jours} jour${jours > 1 ? 's' : ''}`, pour: 'moi', lien });
     }

@@ -82,7 +82,7 @@ export function boutonPrincipal(
   d: Dossier, moi: string, admin: boolean, devis: { id: string; statut: StatutDevis }[] = [],
   factures: { id: string; statut: StatutFacture }[] = [], aujourdhui = '9999-12-31',
 ): BoutonDossier | null {
-  const responsable = d.responsable?.id === moi || admin;
+  const responsable = suitLeDossier(d, moi) || admin;
   if (d.closLe) return responsable ? { sorte: 'rouvrir', libelle: 'Rouvrir' } : null;
   if (!d.responsable) return { sorte: 'prendre', libelle: 'Je prends ce dossier' };
   if (!responsable) return null;
@@ -123,7 +123,7 @@ export function dossiersDeLaVue(dossiers: Dossier[], moi: string, vue: VueDossie
   const ouverts = dossiers.filter((d) => !d.closLe)
     .sort((a, b) => Number(!!a.responsable) - Number(!!b.responsable) || (a.majLe < b.majLe ? 1 : a.majLe > b.majLe ? -1 : 0));
   if (vue === 'finis') return dossiers.filter((d) => d.closLe).sort((a, b) => ((a.closLe ?? '') < (b.closLe ?? '') ? 1 : -1));
-  if (vue === 'miens') return ouverts.filter((d) => d.responsable?.id === moi);
+  if (vue === 'miens') return ouverts.filter((d) => suitLeDossier(d, moi));
   if (vue === 'a_prendre') return ouverts.filter((d) => !d.responsable);
   return ouverts;
 }
@@ -137,6 +137,14 @@ export function compteurs(dossiers: Dossier[], moi: string): Record<VueDossiers,
   };
 }
 
+/** Le responsable ou le second membre : tous deux suivent le dossier, avec les mêmes droits. */
+export const suitLeDossier = (d: { responsable: { id: string } | null; binome?: { id: string } | null }, moi: string) =>
+  d.responsable?.id === moi || d.binome?.id === moi;
+
+/** « Julien », « Julien ou Loïc » : qui s'occupe du dossier, pour « C'est … qui envoie ». */
+export const quiSuit = (d: { responsable: { prenom: string } | null; binome?: { prenom: string } | null }) =>
+  [d.responsable?.prenom, d.binome?.prenom].filter(Boolean).join(' ou ') || null;
+
 /**
  * Pour l'accueil : un dossier que personne n'a pris est « à prendre » ; une demande qui
  * t'attend, ou une formation faite qui n'est pas facturée, est « pour toi ».
@@ -147,9 +155,9 @@ export function pointsDesDossiers(dossiers: Dossier[], moi: string, aujourdhui: 
     if (d.closLe || d.sorte !== 'affaire') continue;
     if (!d.responsable) {
       points.push({ id: `dossier:${d.id}`, titre: `${nomDossier(d)} attend quelqu’un`, detail: d.titre, pour: 'a_prendre' });
-    } else if (d.responsable.id === moi && d.etape === 'demande') {
+    } else if (suitLeDossier(d, moi) && d.etape === 'demande') {
       points.push({ id: `dossier:${d.id}`, titre: `Répondre à ${nomDossier(d)}`, detail: d.titre, pour: 'moi' });
-    } else if (d.responsable.id === moi && d.etape === 'formation' && d.formation && !d.formation.annule && d.formation.jour < aujourdhui) {
+    } else if (suitLeDossier(d, moi) && d.etape === 'formation' && d.formation && !d.formation.annule && d.formation.jour < aujourdhui) {
       points.push({ id: `dossier:${d.id}`, titre: `Facturer ${nomDossier(d)}`, detail: `Formation du ${jourEtMois(d.formation.jour, aujourdhui)}`, pour: 'moi' });
     }
   }
@@ -179,6 +187,10 @@ export function filDeDossier(journal: LigneJournal[], notes: NoteDossier[], pren
       if (!apres.responsable) ajouter(`${qui} l’${a} remis à prendre`, undefined, 'r');
       else if (!avant.responsable && apres.responsable === ligne.auteur) ajouter(`${qui} l’${a} pris`, undefined, 'r');
       else ajouter(`${qui} l’${a} passé à ${nom(apres.responsable)}`, undefined, 'r');
+    }
+    if (avant.binome !== apres.binome) {
+      if (apres.binome) ajouter(`${qui} ${a} mis ${nom(apres.binome)} en second sur le dossier`, undefined, 'b');
+      else if (avant.binome && avant.binome !== apres.responsable) ajouter(`${qui} ${a} retiré ${nom(avant.binome)} du dossier`, undefined, 'b');
     }
     if (avant.etape !== apres.etape && typeof apres.etape === 'string') {
       const recule = ETAPES.indexOf(apres.etape as Etape) < ETAPES.indexOf(avant.etape as Etape);

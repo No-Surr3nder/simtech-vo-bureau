@@ -28,7 +28,8 @@ interface Props {
   peutModifier: boolean;
   /** La personne connectée, et le responsable du dossier (le premier avis est le sien). */
   moi: string;
-  responsableId: string | null;
+  /** Les membres qui suivent le dossier (responsable et second) : le premier avis est l'un des leurs. */
+  suiveurs: string[];
   /** Qui peut donner le second avis : « Loïc, Edouard ou Vincent ». */
   autres: string;
   /** Des idées de lieu (l'adresse du client, le lieu à l'agenda) et les règles votées du déplacement. */
@@ -88,7 +89,7 @@ function MenuAjout({ prestations, voEnPlace, ajouter }: { prestations: Prestatio
   );
 }
 
-export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier, moi, responsableId, autres, ideesLieu, deplacement }: Props) {
+export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier, moi, suiveurs, autres, ideesLieu, deplacement }: Props) {
   const annoncer = useAnnonce();
   const catalogue = useMemo(() => new Map(prestations.map((p) => [p.code, p])), [prestations]);
   const vo = contexte.client.voEnPlace;
@@ -238,7 +239,7 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
   }, [modifie]);
 
   const tousVerts = points.every((p) => p.ok);
-  const jeSuisResponsable = responsableId === moi;
+  const jeSuisResponsable = suiveurs.includes(moi);
   const avis1 = devis.statut === 'premier_avis' ? devis.avis1 : null;
   const avisDeMoi = avis1?.id === moi;
   const donnerAvis = () => demarrer(async () => {

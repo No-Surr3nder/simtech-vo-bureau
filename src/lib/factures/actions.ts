@@ -14,7 +14,7 @@ import { pdfDeLaFacture } from './pdf';
 export interface Resultat { erreur?: string; total?: number | null; numero?: string | null }
 
 const MESSAGES: Record<string, string> = {
-  '42501': 'C’est le responsable du dossier (ou un administrateur) qui s’occupe de la facture.',
+  '42501': 'C’est un membre qui suit le dossier (ou un administrateur) qui s’occupe de la facture.',
   BT001: 'Ce devis a déjà sa facture.',
   BT002: 'Cette facture est validée : elle ne se modifie plus. Une erreur se corrige par un avoir.',
   BT004: 'Le deuxième avis vient d’un autre membre du bureau.',
@@ -83,7 +83,7 @@ export async function donnerAvisFactureAction(facture: string): Promise<Resultat
   const { data, error } = await supabase.rpc('donner_avis_facture', { p_id: facture });
   if (error) {
     console.error('Avis sur une facture', error);
-    return { erreur: error.code === 'BT003' ? `${error.message}.` : error.code === '42501' ? 'Le premier avis est celui du responsable du dossier.' : messageErreur(error.code) };
+    return { erreur: error.code === 'BT003' ? `${error.message}.` : error.code === '42501' ? 'Le premier avis est celui d’un membre qui suit le dossier.' : messageErreur(error.code) };
   }
   const numero = (data as string | null) ?? null;
   if (numero) {

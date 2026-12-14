@@ -6,11 +6,11 @@ import type { Personne } from '@/lib/taches/types';
 import type { NoteDossier } from './format';
 import type { Client, ClientResume, Contact, Dossier, Etape, FormationDossier, Issue, SorteDossier } from './types';
 
-const CHAMPS_DOSSIER = 'id, sorte, titre, client, responsable, etape, etape_le, note, clos_le, issue, cree_par, cree_le, maj_le';
+const CHAMPS_DOSSIER = 'id, sorte, titre, client, responsable, binome, etape, etape_le, note, clos_le, issue, cree_par, cree_le, maj_le';
 const CHAMPS_CLIENT = 'id, nom, service, adresse, code_postal, ville, siret, personne_publique, vo_en_place, note';
 
 interface LigneDossier {
-  id: string; sorte: SorteDossier; titre: string; client: string | null; responsable: string | null; etape: Etape | null;
+  id: string; sorte: SorteDossier; titre: string; client: string | null; responsable: string | null; binome: string | null; etape: Etape | null;
   etape_le: string; note: string | null; clos_le: string | null; issue: Issue | null; cree_par: string; cree_le: string; maj_le: string;
 }
 interface LigneClient {
@@ -65,7 +65,7 @@ async function assembler(lignes: LigneDossier[]): Promise<Dossier[]> {
   }
   return lignes.map((l) => ({
     id: l.id, sorte: l.sorte, titre: l.titre, client: l.client ? clientPar.get(l.client) ?? null : null,
-    responsable: personne(l.responsable, prenoms), etape: l.etape, etapeLe: l.etape_le, note: l.note,
+    responsable: personne(l.responsable, prenoms), binome: personne(l.binome, prenoms), etape: l.etape, etapeLe: l.etape_le, note: l.note,
     closLe: l.clos_le, issue: l.issue, creePar: personne(l.cree_par, prenoms), creeLe: l.cree_le, majLe: l.maj_le,
     formation: choisir(formationsPar.get(l.id)), taches: tachesPar.get(l.id) ?? { total: 0, finies: 0 },
   }));
@@ -125,7 +125,7 @@ export async function lireClient(id: string): Promise<Client | null> {
 
 export async function lireContacts(client: string): Promise<Contact[]> {
   const supabase = await supabaseServeur();
-  const { data } = await supabase.from('contacts').select('id, client, prenom, nom, fonction, email, telephone').eq('client', client).order('nom');
+  const { data } = await supabase.from('contacts').select('id, client, prenom, nom, grade, fonction, email, telephone').eq('client', client).order('nom');
   return (data ?? []) as Contact[];
 }
 

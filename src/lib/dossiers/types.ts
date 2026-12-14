@@ -31,6 +31,8 @@ export interface Contact {
   client: string;
   prenom: string | null;
   nom: string;
+  /** Capitaine, Commandant… facultatif. */
+  grade: string | null;
   fonction: string | null;
   email: string | null;
   telephone: string | null;
@@ -45,6 +47,8 @@ export interface Dossier {
   titre: string;
   client: ClientResume | null;
   responsable: Personne | null;
+  /** Le second membre qui suit le dossier : mêmes droits, mêmes alertes (absence, maladie). */
+  binome: Personne | null;
   etape: Etape | null;
   etapeLe: string;
   note: string | null;
