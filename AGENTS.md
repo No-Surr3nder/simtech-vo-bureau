@@ -22,6 +22,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Le client à pleins pouvoirs** (`supabaseAdmin`) ne sert qu'à la plomberie : la connexion, et l'envoi des notifications sur les téléphones (file d'envoi, clés d'envoi, rappels du soir, par des fonctions réservées au serveur). Jamais pour lire ou écrire des données métier au nom de quelqu'un.
 - **Journal d'audit** : toute table métier a le déclencheur `journaliser()`. Exceptions voulues : les messages (le journal est lu par tout le bureau et recopierait les discussions choisies ; le message, horodaté et non modifiable, est lui-même la trace) et les notifications (elles découlent de gestes déjà notés).
 - **Secrets** : dans les variables de Vercel (copie de référence dans Bitwarden), jamais dans le code, un commit ou un message. Liste dans `.env.example`. Exception voulue : la paire de clés d'envoi des notifications (VAPID), fabriquée par le serveur et rangée dans `secrets_serveur` (aucun accès pour les personnes connectées) : personne ne la voit ni ne la recopie.
+- **Pièces (devis, factures)** : le numéro vient de la base seule (`numeros`, dans la transaction de validation : jamais de trou) ; une pièce validée ne se modifie plus, on la corrige par une nouvelle pièce. Son PDF est rangé une fois pour toutes dans le tiroir privé `pieces` avec son empreinte SHA-256, vérifiée à chaque ouverture.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

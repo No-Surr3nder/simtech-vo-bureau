@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useAnnonce } from '@/components/Annonces';
 import { Icone } from '@/components/Icone';
-import { enregistrerDevisAction, type DonneesDevis } from '@/lib/devis/actions';
+import { ApercuPdf, useGrandEcran } from './ApercuPdf';
+import { donnerAvisAction, enregistrerDevisAction, retirerAvisAction, type DonneesDevis } from '@/lib/devis/actions';
 import { euros, lirePrix, montant, nouvelleLigne, prixDeLigne, quantite, totalDevis } from '@/lib/devis/calcul';
 import { LIBELLES_STATUT, LIBELLES_UNITE, type Devis, type LigneSaisie, type Prestation } from '@/lib/devis/types';
 import { verifierDevis, type ContexteDevis } from '@/lib/devis/verification';
@@ -22,6 +23,11 @@ interface Props {
   contexte: ContexteDevis;
   clientNom: string;
   peutModifier: boolean;
+  /** La personne connectée, et le responsable du dossier (le premier avis est le sien). */
+  moi: string;
+  responsableId: string | null;
+  /** Qui peut donner le second avis : « Loïc, Edouard ou Vincent ». */
+  autres: string;
 }
 
 /** D'où vient le prix d'une ligne : voté, à voter, VO à vérifier, ou tapé (sur devis). */
@@ -39,13 +45,6 @@ const entier = (texte: string, max: number) => {
   return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : null;
 };
 
-/** Grand écran : on montre le PDF à côté. Sur téléphone, il s'ouvre à part (et ne se charge pas pour rien). */
-const MEDIA = '(min-width: 1280px)';
-const abonner = (rappel: () => void) => {
-  const m = window.matchMedia(MEDIA);
-  m.addEventListener('change', rappel);
-  return () => m.removeEventListener('change', rappel);
-};
 
 /** « + Ajouter » : le catalogue voté, avec son prix, et la ligne libre. */
 function MenuAjout({ prestations, voEnPlace, ajouter }: { prestations: Prestation[]; voEnPlace: boolean | null; ajouter: (code: string) => void }) {
@@ -83,11 +82,11 @@ function MenuAjout({ prestations, voEnPlace, ajouter }: { prestations: Prestatio
   );
 }
 
-export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier }: Props) {
+export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier, moi, responsableId, autres }: Props) {
   const annoncer = useAnnonce();
   const catalogue = useMemo(() => new Map(prestations.map((p) => [p.code, p])), [prestations]);
   const vo = contexte.client.voEnPlace;
-  const grandEcran = useSyncExternalStore(abonner, () => window.matchMedia(MEDIA).matches, () => false);
+  const grandEcran = useGrandEcran();
 
   const [objet, setObjet] = useState(devis.objet);
   const [validite, setValidite] = useState(String(devis.validiteJours));
@@ -191,6 +190,22 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
     return () => window.removeEventListener('beforeunload', avant);
   }, [modifie]);
 
+  const tousVerts = points.every((p) => p.ok);
+  const jeSuisResponsable = responsableId === moi;
+  const avis1 = devis.statut === 'premier_avis' ? devis.avis1 : null;
+  const avisDeMoi = avis1?.id === moi;
+  const donnerAvis = () => demarrer(async () => {
+    const r = await donnerAvisAction(devis.id);
+    if (r.erreur) annoncer({ texte: r.erreur, erreur: true });
+    else if (r.numero) annoncer({ texte: `Devis ${r.numero} validé. Il est prêt à envoyer.` });
+    else annoncer({ texte: 'Ton avis est donné. Le bureau est prévenu.', annuler: async () => { await retirerAvisAction(devis.id); } });
+  });
+  const retirerAvis = () => demarrer(async () => {
+    const r = await retirerAvisAction(devis.id);
+    annoncer(r.erreur ? { texte: r.erreur, erreur: true } : { texte: 'Avis retiré. Le devis repasse en brouillon.' });
+  });
+  const quandAvis = avis1 ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(avis1.le)) : '';
+
   const pdf = `/devis/${devis.id}/pdf?v=${encodeURIComponent(devis.majLe)}`;
   const etat = enCours ? 'Enregistrement…' : modifie ? 'Modifications non enregistrées' : enregistreA ? `Enregistré à ${enregistreA}` : 'Enregistré';
 
@@ -216,11 +231,17 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
           ))}
         </ol>
 
-        {!peutModifier && (
+        {avis1 && (
+          <p className="bandeau-avis mt-4" role="status">
+            {avisDeMoi
+              ? `Ton avis est donné. ${autres || 'Un autre membre du bureau'} peut donner le sien : le devis sera alors validé et numéroté.`
+              : `${avis1.prenom} a donné son avis ${quandAvis}. Relis les lignes et le PDF : si tout est juste, donne le tien.`}
+            {peutModifier && ' Modifier le devis retire cet avis.'}
+          </p>
+        )}
+        {!peutModifier && !avis1 && (
           <p className="bandeau-clos mt-4">
-            {devis.statut !== 'brouillon' && devis.statut !== 'premier_avis'
-              ? 'Ce devis est validé : il ne se modifie plus.'
-              : `Seul ${dossier.responsable ?? 'le responsable du dossier'} (ou un administrateur) modifie ce devis. Tu peux le lire et voir le PDF.`}
+            Seul {dossier.responsable ?? 'le responsable du dossier'} (ou un administrateur) modifie ce devis. Tu peux le lire et voir le PDF.
           </p>
         )}
 
@@ -347,26 +368,35 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
         </ul>
 
         <div className="actions-devis">
-          {peutModifier && (
-            <button type="button" className="bouton bouton-principal" onClick={enregistrer} disabled={enCours || !modifie}>
-              {enCours ? 'Enregistrement…' : modifie ? 'Enregistrer le brouillon' : 'Brouillon enregistré'}
+          {peutModifier && modifie ? (
+            <button type="button" className="bouton bouton-principal" onClick={enregistrer} disabled={enCours}>
+              {enCours ? 'Enregistrement…' : avis1 ? 'Enregistrer (retire l’avis)' : 'Enregistrer le brouillon'}
             </button>
-          )}
+          ) : devis.statut === 'brouillon' && jeSuisResponsable ? (
+            <button type="button" className="bouton bouton-principal" onClick={donnerAvis} disabled={enCours || !tousVerts}>
+              {enCours ? 'Un instant…' : 'Donner mon avis, demander le 2ᵉ'}
+            </button>
+          ) : avis1 && !avisDeMoi ? (
+            <button type="button" className="bouton bouton-principal" onClick={donnerAvis} disabled={enCours || !tousVerts}>
+              {enCours ? 'Validation…' : 'Valider : donner le 2ᵉ avis'}
+            </button>
+          ) : avis1 && avisDeMoi ? (
+            <button type="button" className="bouton bouton-secondaire" onClick={retirerAvis} disabled={enCours}>Retirer mon avis</button>
+          ) : peutModifier ? (
+            <button type="button" className="bouton bouton-principal" disabled>Brouillon enregistré</button>
+          ) : null}
           {!grandEcran && <a href={pdf} target="_blank" rel="noopener" className="bouton bouton-secondaire">Voir le PDF</a>}
         </div>
         <p className="aide mt-3">
           {modifie && !grandEcran ? 'Le PDF montre le dernier enregistrement. ' : ''}
-          Rien n’est inventé : ce qui manque sort en jaune sur le PDF. La validation par deux membres et l’envoi arrivent avec la prochaine mise à jour.
+          {devis.statut === 'brouillon' && jeSuisResponsable && !modifie && !tousVerts ? 'Ton avis s’ouvre quand tout est vert. ' : ''}
+          {devis.statut === 'brouillon' && !jeSuisResponsable && peutModifier ? `Le premier avis est celui de ${dossier.responsable ?? 'la personne responsable du dossier'}. ` : ''}
+          {avis1 && !avisDeMoi && tousVerts ? 'Ton avis valide le devis : il prend son numéro et son PDF est rangé pour de bon. ' : ''}
+          Rien n’est inventé : ce qui manque sort en jaune sur le PDF.
         </p>
       </div>
 
-      <aside className="devis-apercu" aria-label="Aperçu du PDF">
-        <div className="apercu-barre">
-          <span>Aperçu du PDF{modifie ? ' · enregistre pour le mettre à jour' : ''}</span>
-          <a href={pdf} target="_blank" rel="noopener" className="font-semibold text-encre">Ouvrir ↗</a>
-        </div>
-        {grandEcran && <iframe key={devis.majLe} src={`${pdf}#toolbar=0&navpanes=0&view=FitH`} title="Aperçu du devis en PDF" className="apercu-pdf" />}
-      </aside>
+      <ApercuPdf pdf={pdf} version={devis.majLe} note={modifie ? 'enregistre pour le mettre à jour' : undefined} />
     </div>
   );
 }

@@ -529,3 +529,12 @@
   .ligne-prix[open] > summary { background: color-mix(in srgb, var(--menu) 50%, var(--carte)); }
   .prix-catalogue { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
+
+@layer components {
+  /* Devis : avis, historique. */
+  .bandeau-avis { padding: 10px 14px; border-radius: 10px; background: var(--ambre-fond); color: var(--ambre); font-size: 14px; line-height: 1.45; }
+  .bandeau-succes { padding: 10px 14px; border-radius: 10px; background: var(--vert-fond); color: var(--vert); font-size: 14px; line-height: 1.45; }
+  .historique-devis .ligne { align-items: flex-start; }
+  .point-historique { width: 9px; height: 9px; margin-top: 6px; flex: none; border-radius: 50%; background: var(--encre); box-shadow: 0 0 0 3px var(--menu); }
+  .historique-devis li:last-child .point-historique { background: var(--or); box-shadow: 0 0 0 3px color-mix(in srgb, var(--or) 25%, transparent); }
+}

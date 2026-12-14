@@ -10,6 +10,8 @@ export interface PointARegler {
   /** moi : c'est à la personne connectée ; a_prendre : personne ne s'en occupe ; autres : on attend quelqu'un d'autre. */
   pour: 'moi' | 'a_prendre' | 'autres';
   echeance?: string;
+  /** Où le régler, quand ce n'est pas la page de son espace. */
+  lien?: string;
 }
 
 const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'];

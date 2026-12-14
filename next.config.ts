@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   // Les polices embarquées dans les PDF (Inter, JetBrains Mono) sont lues sur le disque par la fonction.
-  outputFileTracingIncludes: { '/devis/[id]/pdf': ['./src/lib/pdf/polices/**/*'] },
+  // (la route du PDF, et l'écran du devis : ses actions le fabriquent à la validation et à l'envoi).
+  outputFileTracingIncludes: { '/devis/[id]/pdf': ['./src/lib/pdf/polices/**/*'], '/devis/[id]': ['./src/lib/pdf/polices/**/*'] },
   turbopack: {
     rules: {
       '*.css': {

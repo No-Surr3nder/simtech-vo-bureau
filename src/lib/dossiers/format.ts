@@ -85,7 +85,11 @@ export function boutonPrincipal(d: Dossier, moi: string, admin: boolean, devis: 
   if (d.etape === 'demande' || d.etape === 'devis') {
     const brouillon = devis.find((x) => estModifiable(x.statut));
     if (brouillon) return { sorte: 'devis', libelle: 'Reprendre le devis', devis: brouillon.id };
-    if (devis.length === 0) return { sorte: 'devis', libelle: 'Préparer le devis', devis: null };
+    const valide = devis.find((x) => x.statut === 'valide');
+    if (valide) return { sorte: 'devis', libelle: 'Envoyer le devis', devis: valide.id };
+    const envoye = devis.find((x) => x.statut === 'envoye');
+    if (envoye) return { sorte: 'devis', libelle: 'Suivre le devis', devis: envoye.id };
+    if (!devis.some((x) => x.statut === 'accepte')) return { sorte: 'devis', libelle: devis.length ? 'Préparer un nouveau devis' : 'Préparer le devis', devis: null };
   }
   const suivante = d.etape ? etapeSuivante(d.etape) : null;
   if (suivante) return { sorte: 'etape', libelle: `Étape suivante : ${LIBELLES_ETAPE[suivante]}`, etape: suivante };
