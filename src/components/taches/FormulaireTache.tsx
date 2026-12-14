@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
+import { Puce } from '@/components/Puce';
 import { creerTacheAction, modifierTacheAction, type EtatFormulaire } from '@/lib/taches/actions';
 import { datesRapides } from '@/lib/taches/dates';
 import type { MembreChoix } from '@/lib/taches/lecture';
@@ -14,12 +15,14 @@ interface Props {
   /** Absente : création. Présente : modification. */
   tache?: Tache;
   retour: string;
+  /** Créée depuis un dossier : elle lui appartient. */
+  dossier?: { id: string; nom: string } | null;
 }
 
 type Pour = 'moi' | 'membre' | 'personne';
 
 /** Une tâche en trois questions : quoi, pour qui, pour quand. */
-export function FormulaireTache({ membres, moi, aujourdhui, tache, retour }: Props) {
+export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossier = null }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(tache ? modifierTacheAction : creerTacheAction, {});
   const rapides = datesRapides(aujourdhui);
   const autres = membres.filter((m) => m.id !== moi);
@@ -28,12 +31,14 @@ export function FormulaireTache({ membres, moi, aujourdhui, tache, retour }: Pro
   const quandInitial = !tache?.echeance ? '' : rapides.some((r) => r.valeur === tache.echeance) ? tache.echeance : 'choisir';
   const [pour, setPour] = useState<Pour>(pourInitial);
   const [quand, setQuand] = useState(quandInitial);
-  const annuler = tache ? `/taches/${tache.id}` : retour;
+  const annuler = tache ? `/taches/${tache.id}` : dossier ? `/dossiers/${dossier.id}` : retour;
 
   return (
     <form action={envoyer} className="formulaire-tache">
       {tache && <input type="hidden" name="id" value={tache.id} />}
       <input type="hidden" name="retour" value={retour} />
+      {dossier && <input type="hidden" name="dossier" value={dossier.id} />}
+      {dossier && <p className="meta -mb-2">Pour le dossier <b className="font-semibold text-encre">{dossier.nom}</b></p>}
 
       <label className="grid gap-1.5">
         <span className="etiquette">Quoi</span>
@@ -86,14 +91,5 @@ export function FormulaireTache({ membres, moi, aujourdhui, tache, retour }: Pro
         <Link href={annuler} className="bouton bouton-secondaire">Annuler</Link>
       </div>
     </form>
-  );
-}
-
-function Puce({ nom, valeur, coche, onChange, children }: { nom: string; valeur: string; coche: boolean; onChange: () => void; children: React.ReactNode }) {
-  return (
-    <label className="puce">
-      <input type="radio" name={nom} value={valeur} checked={coche} onChange={onChange} />
-      {children}
-    </label>
   );
 }

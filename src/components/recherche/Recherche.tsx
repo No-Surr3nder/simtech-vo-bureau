@@ -14,7 +14,7 @@ import { Surligne } from './Surligne';
 export const OUVRIR_RECHERCHE = 'bureau:chercher';
 
 const ICONES: Record<Sorte | 'aller', NomTrace> = {
-  aller: 'fleche', tache: 'tache', evenement: 'agenda', message: 'message', discussion: 'message', membre: 'membres',
+  aller: 'fleche', dossier: 'dossier', client: 'client', tache: 'tache', evenement: 'agenda', message: 'message', discussion: 'message', membre: 'membres',
 };
 const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
 
@@ -243,13 +243,13 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
           )}
           {etat === 'panne' && <p className="recherche-vide" role="alert">La recherche ne répond pas. Réessaie dans un instant.</p>}
           {!recherche && (
-            <p className="recherche-astuce">Tâches, agenda, messages et membres : tape deux lettres, sans te soucier des accents.</p>
+            <p className="recherche-astuce">Dossiers, clients, tâches, agenda, messages et membres : tape deux lettres, sans te soucier des accents.</p>
           )}
         </div>
 
         <div className="recherche-pied">
           <span className="hidden lg:inline"><kbd className="touche">↑</kbd><kbd className="touche">↓</kbd> choisir <kbd className="touche">↵</kbd> ouvrir <kbd className="touche">{mac ? '⌘' : 'Ctrl'} K</kbd> fermer</span>
-          <span>Bientôt : les dossiers et les mails de l’asso</span>
+          <span>Bientôt : les devis et les mails de l’asso</span>
         </div>
       </div>
     </dialog>

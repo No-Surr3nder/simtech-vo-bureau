@@ -68,6 +68,7 @@ export async function enregistrerEvenementAction(_: EtatFormulaire, form: FormDa
     p_jour: v.jour, p_jour_fin: v.jourFin || null,
     p_heure_debut: v.journee ? null : v.heureDebut || null, p_heure_fin: v.journee ? null : v.heureFin || null,
     p_lieu: v.lieu, p_note: v.note, p_a_confirmer: v.aConfirmer, p_membre: membre,
+    p_dossier: id.safeParse(texte('dossier')).success ? texte('dossier') : null,
   });
   if (error) {
     console.error('Enregistrement d’un événement', error);

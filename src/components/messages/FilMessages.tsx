@@ -67,7 +67,7 @@ export function FilMessages({ fil, messages, moi, aujourdhui, prenoms }: Props) 
   }
 
   return (
-    <div className="fil">
+    <div className="fil-discussion">
       <header className="entete-fil">
         <Link href="/messages" className="retour lg:hidden">‹ Messages</Link>
         <h1 className="titre-page">{fil.titre}</h1>

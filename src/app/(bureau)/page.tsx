@@ -6,11 +6,16 @@ import { BoutonChercher } from '@/components/recherche/Recherche';
 import { LigneAgenda } from '@/components/agenda/LigneAgenda';
 import { LigneReponse } from '@/components/agenda/LigneReponse';
 import { LigneTache } from '@/components/taches/LigneTache';
+import { LigneDossier } from '@/components/dossiers/LigneDossier';
+import { LignePointDossier } from '@/components/dossiers/LignePointDossier';
 import { lireEvenementsAVenir, lirePresences } from '@/lib/agenda/lecture';
 import { elementsAVenir, pointsDeLAgenda, reponsesAttendues } from '@/lib/agenda/regroupement';
 import type { Evenement, Presence } from '@/lib/agenda/types';
 import { phraseAccueil } from '@/lib/accueil/phrase';
 import { dateDuJour } from '@/lib/format';
+import { pointsDesDossiers } from '@/lib/dossiers/format';
+import { lireDossiers } from '@/lib/dossiers/lecture';
+import type { Dossier } from '@/lib/dossiers/types';
 import { exigerMembre } from '@/lib/membres/courant';
 import { nombreNonLues } from '@/lib/notifications/lecture';
 import { estDuBureau } from '@/lib/roles';
@@ -20,7 +25,8 @@ import { groupesAccueil, pointsDesTaches } from '@/lib/taches/tri';
 import type { Tache } from '@/lib/taches/types';
 
 const CHANTIER = [
-  { titre: 'Dossiers, devis, factures, mails de l’asso', detail: 'Une affaire, un responsable', etape: 'Étape 3' },
+  { titre: 'Devis et factures', detail: 'Deux avis, numéros continus, PDF archivé', etape: 'Étape 3' },
+  { titre: 'Les mails de contact@', detail: 'Rangés dans leur dossier, réponse depuis l’appli', etape: 'Étape 3' },
 ];
 
 /** Au-delà, l'accueil renvoie à la page Tâches : il dit l'essentiel, pas tout. */
@@ -30,14 +36,17 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements, nouveautes] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
+    bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
   const groupes = groupesAccueil(taches, membre.id);
   const attendues = reponsesAttendues(evenements, presences, membre.id, aujourdhui);
-  const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDesTaches(groupes)]);
+  const pointsDossiers = pointsDesDossiers(dossiers, membre.id, aujourdhui);
+  const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
+  const tesDossiers = dossiers.filter((d) => !d.closLe && d.responsable?.id === membre.id);
   const semaine = elementsAVenir(evenements, taches, presences, membre.id, aujourdhui)
     .filter((e) => e.jour < ajouterJours(aujourdhui, 7) && e.sorte !== 'echeance' && !e.annule).slice(0, 5);
 
@@ -52,7 +61,10 @@ export default async function Accueil() {
       </ul>
     </>
   );
-  const reponses = attendues.length > 0 ? attendues.map((e) => <LigneReponse key={e.id} evenement={e} aujourdhui={aujourdhui} />) : null;
+  const lignesDossiers = (pour: 'moi' | 'a_prendre') => pointsDossiers.filter((p) => p.pour === pour).map((p) => <LignePointDossier key={p.id} point={p} />);
+  const pourToiAvant = [...attendues.map((e) => <LigneReponse key={e.id} evenement={e} aujourdhui={aujourdhui} />), ...lignesDossiers('moi')];
+  const aPrendreAvant = lignesDossiers('a_prendre');
+  const reponses = pourToiAvant.length > 0 ? pourToiAvant : null;
 
   return (
     <div className="contenu contenu-etroit">
@@ -77,7 +89,7 @@ export default async function Accueil() {
       <ProposerCle />
 
       {groupe('Pour toi', groupes.pourToi, reponses)}
-      {groupe('À prendre', groupes.aPrendre)}
+      {groupe('À prendre', groupes.aPrendre, aPrendreAvant.length > 0 ? aPrendreAvant : null)}
       {groupe('En attente des autres', groupes.enAttente)}
 
       {semaine.length > 0 && (
@@ -87,16 +99,28 @@ export default async function Accueil() {
         </>
       )}
 
-      {taches.length === 0 && attendues.length === 0 && (
+      {tesDossiers.length > 0 && (
+        <>
+          <TitreSection lien={{ href: '/dossiers', libelle: 'Tous les dossiers' }}>Tes dossiers</TitreSection>
+          <ul className="liste">{tesDossiers.slice(0, MAX_PAR_GROUPE).map((d) => <LigneDossier key={d.id} dossier={d} moi={membre.id} aujourdhui={aujourdhui} />)}</ul>
+        </>
+      )}
+
+      {taches.length === 0 && attendues.length === 0 && pointsDossiers.length === 0 && tesDossiers.length === 0 && (
         <div className="carte mt-6 p-5">
-          <p className="font-semibold">Aucune tâche en cours.</p>
+          <p className="font-semibold">Rien en cours.</p>
           <p className="mt-1 text-doux">
-            {bureau ? 'Une chose à faire pour l’asso ? Note-la ici : pour toi, pour un membre, ou à prendre.' : 'Les tâches qu’on te confie s’afficheront ici.'}
+            {bureau ? 'Une demande arrive ? Ouvre un dossier : il suivra l’affaire jusqu’au paiement. Une chose à faire ? Note une tâche.' : 'Les tâches qu’on te confie s’afficheront ici.'}
           </p>
-          {bureau && <Link href="/taches/nouvelle" className="bouton bouton-principal mt-4">Créer une tâche</Link>}
+          {bureau && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/dossiers/nouveau" className="bouton bouton-principal">Ouvrir un dossier</Link>
+              <Link href="/taches/nouvelle" className="bouton bouton-secondaire">Créer une tâche</Link>
+            </div>
+          )}
         </div>
       )}
-      {taches.length > 0 && attendues.length + groupes.pourToi.length + groupes.aPrendre.length + groupes.enAttente.length === 0 && (
+      {(taches.length > 0 || dossiers.length > 0) && attendues.length + pointsDossiers.length + groupes.pourToi.length + groupes.aPrendre.length + groupes.enAttente.length === 0 && (
         <p className="mt-6 text-doux">Rien pour toi. <Link href="/taches" className="font-semibold text-encre">Voir les tâches du bureau ›</Link></p>
       )}
 

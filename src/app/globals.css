@@ -291,8 +291,8 @@
   .pastille-fil.general { background: var(--or); color: #fff; }
   .compteur { min-width: 19px; padding: 0 6px; border-radius: 10px; background: var(--or); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 19px; text-align: center; }
   /* Une discussion tient dans l'écran : en-tête, bulles qui défilent, champ d'écriture en bas. */
-  .fil { display: flex; flex-direction: column; height: calc(100dvh - 96px - env(safe-area-inset-bottom)); }
-  @media (min-width: 1024px) { .fil { height: 100dvh; } }
+  .fil-discussion { display: flex; flex-direction: column; height: calc(100dvh - 96px - env(safe-area-inset-bottom)); }
+  @media (min-width: 1024px) { .fil-discussion { height: 100dvh; } }
   .entete-fil { padding: 20px 18px 12px; border-bottom: 1px solid var(--trait); background: var(--fond); }
   @media (min-width: 1024px) { .entete-fil { padding: 28px 32px 14px; } }
   .bulles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px 16px; display: flex; flex-direction: column; }
@@ -312,7 +312,7 @@
   .envoyer:disabled { opacity: 0.35; cursor: default; }
 }
 
-@layer base {
+@layer components {
   /* Cloche : l'activité, avec le nombre de nouveautés. */
   .cloche { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--texte); }
   .cloche:hover { background: rgb(127 127 127 / 0.1); color: var(--encre); }
@@ -396,4 +396,63 @@
   .interrupteur:checked::after { transform: translateX(20px); }
   .interrupteur:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .interrupteur, .interrupteur::after { transition: none; } }
+}
+
+@layer components {
+  /* Dossiers : la liste. */
+  .ligne-dossier > a { display: block; padding: 13px 16px; }
+  .ligne-dossier > a:hover .nom-dossier { text-decoration: underline; text-decoration-color: var(--champ); text-underline-offset: 3px; }
+  .ligne-dossier.selectionnee { background: color-mix(in srgb, var(--or) 7%, var(--carte)); box-shadow: inset 3px 0 0 var(--or); }
+  .ligne-dossier.clos .nom-dossier { color: var(--texte); font-weight: 600; }
+  .nom-dossier { display: block; font-weight: 650; line-height: 1.3; }
+  .a-prendre { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 2px 9px 2px 8px; border-radius: 20px; background: var(--ambre-fond); color: var(--ambre); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .a-prendre::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--or); }
+  .etiquette-etape { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--menu); color: var(--texte); font-size: 12.5px; font-weight: 600; }
+  .ton-neutre { color: var(--doux); }
+  .ton-attente { color: var(--texte); }
+  .ton-retard { color: var(--rouge); font-weight: 600; }
+  .ton-fini { color: var(--vert); font-weight: 600; }
+
+  /* Dossiers : les étapes. */
+  .etapes-dossier { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 20px; }
+  .etapes-dossier li { display: grid; gap: 7px; min-width: 0; }
+  .etapes-dossier .trait { height: 4px; border-radius: 2px; background: var(--menu); box-shadow: inset 0 0 0 1px var(--trait); }
+  .etapes-dossier .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--doux); }
+  .etapes-dossier .faite .trait { background: var(--encre); box-shadow: none; }
+  .etapes-dossier .faite .nom { color: var(--texte); }
+  .etapes-dossier .actuelle .trait { background: var(--or); box-shadow: none; }
+  .etapes-dossier .actuelle .nom { color: var(--encre); font-weight: 650; }
+  .etapes-dossier.clos { opacity: 0.55; }
+  @media (max-width: 420px) { .etapes-dossier .nom { font-size: 12px; } }
+  .bandeau-clos { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--menu); font-size: 14px; color: var(--texte); }
+
+  /* « ⋯ » : le menu des autres gestes. */
+  .menu-plus { position: relative; }
+  .menu-plus > summary { list-style: none; min-width: 42px; justify-content: center; font-size: 18px; line-height: 1.25; letter-spacing: 0.05em; }
+  .menu-plus > summary::-webkit-details-marker { display: none; }
+  .menu-plus-contenu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; width: min(300px, calc(100vw - 32px)); padding: 6px; border-radius: 14px; background: var(--carte); box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35), 0 0 0 1px var(--trait); animation: monte 0.14s ease-out; }
+  .menu-plus-contenu > a, .menu-plus-contenu > button { display: block; width: 100%; padding: 10px 12px; border-radius: 9px; text-align: left; font-size: 15px; color: var(--encre); cursor: pointer; }
+  .menu-plus-contenu > a:hover, .menu-plus-contenu > button:hover { background: var(--menu); }
+  .menu-plus-formulaire { margin: 4px 0; padding: 10px 12px; border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
+  .menu-plus-formulaire .champ { padding: 8px 10px; font-size: 16px; }
+  @media (prefers-reduced-motion: reduce) { .menu-plus-contenu { animation: none; } }
+
+  /* Liens dans une fiche. */
+  .lien-detail { color: var(--encre); font-weight: 500; text-decoration: underline; text-decoration-color: var(--champ); text-underline-offset: 3px; }
+  .lien-detail:hover { text-decoration-color: currentColor; }
+
+  /* Accueil : un point venu d'un dossier. */
+  .ligne-point { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .ligne-point > a:first-child:hover b { text-decoration: underline; text-decoration-color: var(--champ); text-underline-offset: 3px; }
+}
+
+@layer components {
+  /* Un segment qui ne passe jamais à la ligne : il défile sur un petit écran. */
+  .segment-defilant { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .segment-defilant::-webkit-scrollbar { display: none; }
+  .segment-defilant button { flex: none; white-space: nowrap; }
+  @media (max-width: 480px) { .segment-defilant button { padding: 6px 10px; } }
+  .segment .compte { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--doux); font-variant-numeric: tabular-nums; }
+  .segment button[aria-pressed='true'] .compte { color: var(--texte); }
+  @media (max-width: 480px) { .etapes-dossier .coche { display: none; } }
 }

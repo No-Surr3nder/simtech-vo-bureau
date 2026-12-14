@@ -4,13 +4,14 @@ import { changerEtatFormAction } from '@/lib/taches/actions';
 import { jourEtMois, libelleEcheance } from '@/lib/taches/dates';
 import type { EvenementFil } from '@/lib/taches/fil';
 import { ETATS_TACHE, LIBELLES_ETAT, type Personne, type Tache } from '@/lib/taches/types';
+import { FilEvenements } from '@/components/FilEvenements';
 import { BoutonPrendre } from './BoutonPrendre';
 import { FormulaireMot } from './FormulaireMot';
 
-interface Props { tache: Tache; evenements: EvenementFil[]; moi: Personne; bureau: boolean; aujourdhui: string }
+interface Props { tache: Tache; evenements: EvenementFil[]; moi: Personne; bureau: boolean; aujourdhui: string; dossier?: { id: string; nom: string } | null }
 
 /** Une tâche ouverte : un seul bouton principal, l'état, le fil, les détails. */
-export function VueTache({ tache, evenements, moi, bureau, aujourdhui }: Props) {
+export function VueTache({ tache, evenements, moi, bureau, aujourdhui, dossier = null }: Props) {
   const peutAgir = bureau || tache.responsable?.id === moi.id;
   const echeance = tache.echeance ? libelleEcheance(tache.echeance, aujourdhui) : null;
   const dateEcheance = !tache.echeance || !echeance ? 'Pas de date'
@@ -58,21 +59,7 @@ export function VueTache({ tache, evenements, moi, bureau, aujourdhui }: Props) 
             </>
           )}
           <TitreSection>Fil</TitreSection>
-          <ul className="liste fil">
-            {evenements.length === 0 && <li className="ligne text-doux">Rien pour l’instant.</li>}
-            {evenements.map((e) => (
-              <li key={e.cle} className="evenement">
-                {e.mot && e.auteur ? <Avatar prenom={e.titre === 'Toi' ? moi.prenom : e.titre} taille="size-7" /> : <span className="point-fil" aria-hidden="true" />}
-                <span className="min-w-0 flex-1">
-                  <span className="flex justify-between gap-3">
-                    <b className="font-semibold">{e.titre}</b>
-                    <time className="shrink-0 text-[12.5px] text-doux" dateTime={e.le}>{jourEtMois(e.le.slice(0, 10), aujourdhui)}</time>
-                  </span>
-                  {e.texte && <span className="block whitespace-pre-line text-texte">{e.texte}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <FilEvenements evenements={evenements} moi={moi} aujourdhui={aujourdhui} />
           <FormulaireMot id={tache.id} />
         </div>
 
@@ -83,6 +70,7 @@ export function VueTache({ tache, evenements, moi, bureau, aujourdhui }: Props) 
             <div><dt>Échéance</dt><dd className={echeance?.retard ? 'retard' : undefined}>{dateEcheance}</dd></div>
             <div><dt>État</dt><dd>{LIBELLES_ETAT[tache.etat]}</dd></div>
             <div><dt>Créée par</dt><dd>{nomDe(tache.creePar) ?? '—'}</dd></div>
+            {dossier && <div><dt>Dossier</dt><dd><Link href={`/dossiers/${dossier.id}`} className="lien-detail">{dossier.nom} ›</Link></dd></div>}
           </dl>
           {bureau && <Link href={`/taches/${tache.id}/modifier`} className="bouton bouton-secondaire mt-3">Modifier ou confier</Link>}
         </aside>

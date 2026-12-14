@@ -1,10 +1,11 @@
-export const CATEGORIES = ['taches', 'agenda', 'messages'] as const;
+export const CATEGORIES = ['dossiers', 'taches', 'agenda', 'messages'] as const;
 export type Categorie = (typeof CATEGORIES)[number];
 
-export const LIBELLES_CATEGORIE: Record<Categorie, string> = { taches: 'Tâches', agenda: 'Agenda', messages: 'Messages' };
+export const LIBELLES_CATEGORIE: Record<Categorie, string> = { dossiers: 'Dossiers', taches: 'Tâches', agenda: 'Agenda', messages: 'Messages' };
 
 /** Ce qui sonne sur tes appareils, par sorte de notification. */
 export const DETAILS_CATEGORIE: Record<Categorie, string> = {
+  dossiers: 'Un dossier pour toi, à prendre, passé, une note laissée',
   taches: 'Une tâche pour toi, à prendre, finie, un mot laissé',
   agenda: 'Réunion ou formation ajoutée, déplacée, annulée ; rappel la veille',
   messages: 'Un message dans tes discussions',
@@ -29,6 +30,6 @@ export interface Preferences {
   heuresCalmes: boolean;
 }
 
-export const PREFERENCES_PAR_DEFAUT: Preferences = { telephone: { taches: true, agenda: true, messages: true }, heuresCalmes: true };
+export const PREFERENCES_PAR_DEFAUT: Preferences = { telephone: { dossiers: true, taches: true, agenda: true, messages: true }, heuresCalmes: true };
 
 export interface Appareil { endpoint: string; nom: string; le: string }

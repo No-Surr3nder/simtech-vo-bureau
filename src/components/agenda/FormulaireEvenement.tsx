@@ -7,14 +7,20 @@ import type { Evenement, SorteEvenement } from '@/lib/agenda/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
 import { ChampLieu } from '@/components/deplacement/ChampLieu';
 
-interface Props { membres: MembreChoix[]; moi: string; aujourdhui: string; evenement?: Evenement; sorteInitiale?: SorteEvenement }
+interface Props {
+  membres: MembreChoix[]; moi: string; aujourdhui: string; evenement?: Evenement; sorteInitiale?: SorteEvenement;
+  /** Les dossiers ouverts, pour relier une formation à son affaire. */
+  dossiers?: { id: string; nom: string }[];
+  dossierInitial?: string;
+  titreInitial?: string;
+}
 
 const SORTES: { cle: SorteEvenement; libelle: string }[] = [
   { cle: 'reunion', libelle: 'Réunion' }, { cle: 'formation', libelle: 'Formation' }, { cle: 'absence', libelle: 'Absence' },
 ];
 
 /** Un événement : quoi, quand, où. Une absence : qui, du… au… */
-export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion' }: Props) {
+export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerEvenementAction, {});
   const [sorte, setSorte] = useState<SorteEvenement>(evenement?.sorte ?? sorteInitiale);
   const [journee, setJournee] = useState(evenement ? !evenement.heureDebut : false);
@@ -46,8 +52,18 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
       ) : (
         <label className="grid gap-1.5">
           <span className="etiquette">Titre</span>
-          <input name="titre" required maxLength={160} defaultValue={evenement?.titre} autoFocus={!evenement} className="champ" autoComplete="off"
+          <input name="titre" required maxLength={160} defaultValue={evenement?.titre ?? titreInitial} autoFocus={!evenement} className="champ" autoComplete="off"
             placeholder={sorte === 'formation' ? 'Formation VO · SDIS (exemple)' : 'Réunion du bureau'} />
+        </label>
+      )}
+
+      {!absence && dossiers.length > 0 && (
+        <label className="grid gap-1.5">
+          <span className="etiquette">Dossier <span className="font-normal text-doux">(facultatif)</span></span>
+          <select name="dossier" defaultValue={evenement?.dossier ?? dossierInitial ?? ''} className="champ">
+            <option value="">Aucun</option>
+            {dossiers.map((d) => <option key={d.id} value={d.id}>{d.nom}</option>)}
+          </select>
         </label>
       )}
 

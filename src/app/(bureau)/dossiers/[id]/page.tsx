@@ -1,0 +1,30 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { z } from 'zod';
+import { VueDossier } from '@/components/dossiers/VueDossier';
+import { filDeDossier } from '@/lib/dossiers/format';
+import { lireDossier, lireFilDossier } from '@/lib/dossiers/lecture';
+import { exigerBureau } from '@/lib/membres/courant';
+import { aujourdhuiParis } from '@/lib/taches/dates';
+import { lireMembresActifs, lireTachesDuDossier } from '@/lib/taches/lecture';
+
+export const metadata: Metadata = { title: 'Dossier' };
+
+export default async function PageDossier({ params }: PageProps<'/dossiers/[id]'>) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const moi = await exigerBureau();
+  const [dossier, fil, taches, membres] = await Promise.all([lireDossier(id), lireFilDossier(id), lireTachesDuDossier(id), lireMembresActifs()]);
+  if (!dossier) notFound();
+  const prenoms = new Map(membres.map((m) => [m.id, m.prenom]));
+  return (
+    <VueDossier
+      dossier={dossier}
+      evenements={filDeDossier(fil.journal, fil.notes, prenoms, moi.id)}
+      taches={taches}
+      membres={membres}
+      moi={{ id: moi.id, prenom: moi.prenom, admin: moi.estAdmin }}
+      aujourdhui={aujourdhuiParis()}
+    />
+  );
+}

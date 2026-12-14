@@ -4,11 +4,11 @@ import { ajouterJours, aujourdhuiParis } from './dates';
 import type { LigneJournal, MotTache } from './fil';
 import type { EtatTache, Personne, Tache } from './types';
 
-const CHAMPS = 'id, titre, note, etat, echeance, cree_le, fini_le, responsable, cree_par';
+const CHAMPS = 'id, titre, note, etat, echeance, cree_le, fini_le, responsable, cree_par, dossier';
 
 interface LigneTache {
   id: string; titre: string; note: string | null; etat: EtatTache; echeance: string | null;
-  cree_le: string; fini_le: string | null; responsable: string | null; cree_par: string;
+  cree_le: string; fini_le: string | null; responsable: string | null; cree_par: string; dossier: string | null;
 }
 
 /**
@@ -27,6 +27,7 @@ const personne = (id: string | null, prenoms: Map<string, string>): Personne | n
 const enTache = (l: LigneTache, prenoms: Map<string, string>): Tache => ({
   id: l.id, titre: l.titre, note: l.note, etat: l.etat, echeance: l.echeance,
   responsable: personne(l.responsable, prenoms), creePar: personne(l.cree_par, prenoms), creeLe: l.cree_le, finiLe: l.fini_le,
+  dossier: l.dossier,
 });
 
 /** Les tâches ouvertes, et les finies des 7 derniers jours si on le demande. La base filtre selon les droits. */
@@ -39,6 +40,14 @@ export async function lireTaches({ avecFiniesRecentes = false } = {}): Promise<T
   const [{ data, error }, prenoms] = await Promise.all([requete.order('echeance', { ascending: true, nullsFirst: false }).limit(300), lirePrenoms()]);
   if (error) throw new Error(`Lecture des tâches : ${error.message}`);
   return (data as LigneTache[]).map((l) => enTache(l, prenoms));
+}
+
+/** Les tâches d'un dossier : ouvertes d'abord, puis les finies. */
+export async function lireTachesDuDossier(dossier: string): Promise<Tache[]> {
+  const supabase = await supabaseServeur();
+  const [{ data, error }, prenoms] = await Promise.all([supabase.from('taches').select(CHAMPS).eq('dossier', dossier).order('cree_le').limit(200), lirePrenoms()]);
+  if (error) throw new Error(`Lecture des tâches d’un dossier : ${error.message}`);
+  return (data as LigneTache[]).map((l) => enTache(l, prenoms)).sort((a, b) => Number(a.etat === 'fini') - Number(b.etat === 'fini'));
 }
 
 export async function lireTache(id: string): Promise<Tache | null> {

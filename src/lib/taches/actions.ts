@@ -54,13 +54,15 @@ export async function creerTacheAction(_: EtatFormulaire, form: FormData): Promi
   if (!moi) return { erreur: 'Ta session a expiré. Reconnecte-toi.' };
   const lu = lireFormulaire(form, moi.id);
   if ('erreur' in lu) return { erreur: lu.erreur };
+  const dossier = id.safeParse(form.get('dossier'));
   const supabase = await supabaseServeur();
-  const { error } = await supabase.rpc('creer_tache', lu.donnees);
+  const { error } = await supabase.rpc('creer_tache', { ...lu.donnees, p_dossier: dossier.success ? dossier.data : null });
   if (error) {
     console.error('Création de tâche', error);
     return { erreur: messageErreur(error.code) };
   }
   pousserApres();
+  if (dossier.success) redirect(`/dossiers/${dossier.data}`);
   const retour = String(form.get('retour') ?? '/');
   redirect(RETOURS.has(retour) ? retour : '/');
 }

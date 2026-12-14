@@ -1,4 +1,4 @@
-export const SORTES = ['tache', 'evenement', 'message', 'discussion', 'membre'] as const;
+export const SORTES = ['dossier', 'client', 'tache', 'evenement', 'message', 'discussion', 'membre'] as const;
 export type Sorte = (typeof SORTES)[number];
 
 /** Une trouvaille de la base, telle que la renvoie rechercher(). */
@@ -6,6 +6,8 @@ export interface Trouvaille { sorte: Sorte; id: string; titre: string; extrait: 
 
 export const TITRES_GROUPE: Record<Sorte | 'aller', string> = {
   aller: 'Aller à',
+  dossier: 'Dossiers',
+  client: 'Clients',
   tache: 'Tâches',
   evenement: 'Agenda',
   message: 'Messages',

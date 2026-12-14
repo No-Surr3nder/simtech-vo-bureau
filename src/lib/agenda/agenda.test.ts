@@ -10,7 +10,7 @@ let n = 0;
 const ev = (p: Partial<Evenement>): Evenement => ({
   id: `e${++n}`, sorte: 'reunion', titre: 'Réunion du bureau', jour: '2026-12-18', jourFin: null, heureDebut: '20:30:00', heureFin: '22:00:00',
   lieu: null, note: null, aConfirmer: false, membre: null, creePar: null, annule: false,
-  point: null, trajet: null, peages: null, voitures: 1, nuitees: 0, ...p,
+  point: null, trajet: null, peages: null, voitures: 1, nuitees: 0, dossier: null, ...p,
 });
 
 describe('format de l’agenda', () => {
@@ -34,7 +34,7 @@ describe('regroupement de l’agenda', () => {
   const absence = ev({ sorte: 'absence', titre: 'Vincent absent', jour: '2026-12-10', jourFin: '2026-12-22', heureDebut: null, heureFin: null, membre: { id: 'v', prenom: 'Vincent' } });
   const passee = ev({ titre: 'Ancienne', jour: '2026-12-01' });
   const ag = ev({ titre: 'Assemblée générale', jour: '2027-01-16', heureDebut: '14:00', heureFin: null });
-  const tache = { id: 't1', titre: 'Signer la convocation', note: null, etat: 'a_faire' as const, echeance: '2026-12-22', responsable: { id: MOI, prenom: 'Julien' }, creePar: null, creeLe: '', finiLe: null };
+  const tache = { id: 't1', titre: 'Signer la convocation', note: null, etat: 'a_faire' as const, echeance: '2026-12-22', responsable: { id: MOI, prenom: 'Julien' }, creePar: null, creeLe: '', finiLe: null, dossier: null };
 
   it('range par semaine puis par mois, sans le passé', () => {
     const elements = elementsAVenir([reunion, absence, passee, ag], [tache], [], MOI, LUNDI);
