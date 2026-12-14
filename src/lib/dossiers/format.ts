@@ -1,6 +1,7 @@
 import type { PointARegler } from '@/lib/accueil/phrase';
 import { ecartJours, jourEtMois } from '@/lib/taches/dates';
 import type { EvenementFil, LigneJournal } from '@/lib/taches/fil';
+import { estModifiable, type StatutDevis } from '@/lib/devis/types';
 import { ETAPES, LIBELLES_ETAPE, type Dossier, type Etape } from './types';
 
 const JOUR_PARIS = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -68,15 +69,24 @@ export type BoutonDossier =
   | { sorte: 'etape'; libelle: string; etape: Etape }
   | { sorte: 'clore'; libelle: string }
   | { sorte: 'tache'; libelle: string }
+  | { sorte: 'devis'; libelle: string; devis: string | null }
   | { sorte: 'rouvrir'; libelle: string };
 
-/** Le seul bouton noir du dossier : la prochaine chose à faire, pour celui qui peut la faire. */
-export function boutonPrincipal(d: Dossier, moi: string, admin: boolean): BoutonDossier | null {
+/**
+ * Le seul bouton noir du dossier : la prochaine chose à faire, pour celui qui peut la faire.
+ * À la demande et au devis, c'est le devis : le préparer, ou reprendre le brouillon.
+ */
+export function boutonPrincipal(d: Dossier, moi: string, admin: boolean, devis: { id: string; statut: StatutDevis }[] = []): BoutonDossier | null {
   const responsable = d.responsable?.id === moi || admin;
   if (d.closLe) return responsable ? { sorte: 'rouvrir', libelle: 'Rouvrir' } : null;
   if (!d.responsable) return { sorte: 'prendre', libelle: 'Je prends ce dossier' };
   if (!responsable) return null;
   if (d.sorte === 'projet') return { sorte: 'tache', libelle: 'Ajouter une tâche' };
+  if (d.etape === 'demande' || d.etape === 'devis') {
+    const brouillon = devis.find((x) => estModifiable(x.statut));
+    if (brouillon) return { sorte: 'devis', libelle: 'Reprendre le devis', devis: brouillon.id };
+    if (devis.length === 0) return { sorte: 'devis', libelle: 'Préparer le devis', devis: null };
+  }
   const suivante = d.etape ? etapeSuivante(d.etape) : null;
   if (suivante) return { sorte: 'etape', libelle: `Étape suivante : ${LIBELLES_ETAPE[suivante]}`, etape: suivante };
   return { sorte: 'clore', libelle: 'Clore le dossier' };
@@ -125,7 +135,7 @@ export function pointsDesDossiers(dossiers: Dossier[], moi: string, aujourdhui: 
 export interface NoteDossier { id: string; le: string; auteur: string; texte: string }
 
 /** Le fil du dossier, en phrases : ouvert, pris, passé, étapes, clos ; et les notes du bureau. */
-export function filDeDossier(journal: LigneJournal[], notes: NoteDossier[], prenoms: Map<string, string>, moi: string): EvenementFil[] {
+export function filDeDossier(journal: LigneJournal[], notes: NoteDossier[], prenoms: Map<string, string>, moi: string, devis: LigneJournal[] = []): EvenementFil[] {
   const nom = (id: unknown) => (typeof id === 'string' ? (id === moi ? 'toi' : prenoms.get(id) ?? 'un ancien membre') : '');
   const evenements: EvenementFil[] = [];
   for (const ligne of journal) {
@@ -155,6 +165,16 @@ export function filDeDossier(journal: LigneJournal[], notes: NoteDossier[], pren
     if (avant.titre !== apres.titre) ajouter(`${qui} l’${a} renommé`, `« ${String(apres.titre)} »`, 't');
     if (avant.note !== apres.note) ajouter(`${qui} ${a} changé la description`, undefined, 'n');
     if (avant.client !== apres.client) ajouter(`${qui} ${a} changé le client`, undefined, 'k');
+  }
+  for (const ligne of devis) {
+    const estMoi = ligne.auteur === moi;
+    const qui = estMoi ? 'Tu' : ligne.auteur ? prenoms.get(ligne.auteur) ?? 'Un ancien membre' : 'Quelqu’un';
+    const a = estMoi ? 'as' : 'a';
+    if (ligne.action === 'insert') evenements.push({ cle: `d${ligne.id}`, le: ligne.le, auteur: ligne.auteur, titre: `${qui} ${a} commencé un devis`, mot: false });
+    if (ligne.action === 'delete') {
+      const numero = typeof ligne.avant?.numero === 'string' ? ` ${ligne.avant.numero}` : '';
+      evenements.push({ cle: `d${ligne.id}`, le: ligne.le, auteur: ligne.auteur, titre: `${qui} ${a} supprimé un brouillon de devis${numero}`, mot: false });
+    }
   }
   for (const n of notes) {
     evenements.push({ cle: `n${n.id}`, le: n.le, auteur: n.auteur, titre: n.auteur === moi ? 'Toi' : prenoms.get(n.auteur) ?? 'Un ancien membre', texte: n.texte, mot: true });

@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+const UUID = '00000000-0000-4000-8000-000000000001';
+
 test('sans connexion, toute page renvoie vers la connexion', async ({ page }) => {
-  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau']) {
+  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau', '/reglages/asso', '/reglages/asso/decharge', '/reglages/catalogue', `/devis/${UUID}`]) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/connexion$/);
   }
@@ -19,6 +21,13 @@ test('une adresse invalide est refusée avec un message clair', async ({ page })
 test('la raison d’une sortie est affichée', async ({ page }) => {
   await page.goto('/connexion?raison=acces');
   await expect(page.getByText('Ton accès au Bureau n’est pas ou plus ouvert.')).toBeVisible();
+});
+
+test('le PDF d’un devis demande une connexion, et seule l’appli peut l’afficher dans un cadre', async ({ request }) => {
+  const reponse = await request.get(`/devis/${UUID}/pdf`, { maxRedirects: 0 });
+  expect([307, 401]).toContain(reponse.status());
+  expect(reponse.headers()['x-frame-options']).toBe('SAMEORIGIN');
+  expect(reponse.headers()['content-security-policy']).toBe("frame-ancestors 'self'");
 });
 
 test('les en-têtes de sécurité sont posés et l’appli n’est pas indexée', async ({ request }) => {

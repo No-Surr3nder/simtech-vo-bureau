@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { FilEvenements } from '@/components/FilEvenements';
 import { LigneTache } from '@/components/taches/LigneTache';
+import { ListeDevis } from '@/components/devis/ListeDevis';
+import type { DevisResume } from '@/lib/devis/types';
 import { boutonPrincipal, quandFormation } from '@/lib/dossiers/format';
 import type { Dossier } from '@/lib/dossiers/types';
 import { jourEtMois } from '@/lib/taches/dates';
@@ -15,6 +17,7 @@ import { MenuDossier } from './MenuDossier';
 
 interface Props {
   dossier: Dossier;
+  devis: DevisResume[];
   evenements: EvenementFil[];
   taches: Tache[];
   membres: MembreChoix[];
@@ -23,8 +26,8 @@ interface Props {
 }
 
 /** Un dossier : où on en est, la prochaine chose à faire, le fil, et l'essentiel à droite. */
-export function VueDossier({ dossier: d, evenements, taches, membres, moi, aujourdhui }: Props) {
-  const bouton = boutonPrincipal(d, moi.id, moi.admin);
+export function VueDossier({ dossier: d, devis, evenements, taches, membres, moi, aujourdhui }: Props) {
+  const bouton = boutonPrincipal(d, moi.id, moi.admin, devis);
   const peutAgir = d.responsable?.id === moi.id || moi.admin;
   const responsable = !d.responsable ? 'à prendre' : d.responsable.id === moi.id ? 'toi' : d.responsable.prenom;
   const f = d.formation && !d.formation.annule ? d.formation : null;
@@ -43,7 +46,7 @@ export function VueDossier({ dossier: d, evenements, taches, membres, moi, aujou
         </div>
         <div className="flex items-center gap-2">
           {bouton && <BoutonDossier id={d.id} bouton={bouton} />}
-          <MenuDossier dossier={d} peutAgir={peutAgir} membres={membres} moi={moi.id} />
+          <MenuDossier dossier={d} peutAgir={peutAgir} membres={membres} moi={moi.id} etapeDansMenu={bouton?.sorte === 'devis'} />
         </div>
       </div>
 
@@ -81,6 +84,15 @@ export function VueDossier({ dossier: d, evenements, taches, membres, moi, aujou
             <div><dt>Responsable</dt><dd>{responsable === 'à prendre' ? 'À prendre' : responsable === 'toi' ? 'Toi' : responsable}</dd></div>
             <div><dt>Ouvert le</dt><dd>{jourEtMois(d.creeLe.slice(0, 10), aujourdhui)}{d.creePar ? ` par ${d.creePar.id === moi.id ? 'toi' : d.creePar.prenom}` : ''}</dd></div>
           </dl>
+
+          {d.sorte === 'affaire' && (
+            <>
+              <TitreSection>Devis</TitreSection>
+              {devis.length > 0
+                ? <ListeDevis devis={devis} aujourdhui={aujourdhui} />
+                : <p className="carte p-4 text-doux">Pas encore de devis.{peutAgir && !d.closLe ? ' « Préparer le devis » le commence.' : ''}</p>}
+            </>
+          )}
 
           {d.sorte === 'affaire' && (
             <>
