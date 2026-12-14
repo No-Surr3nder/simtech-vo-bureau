@@ -37,3 +37,8 @@ export function envServeur() {
     urlAppli: process.env.BUREAU_URL || undefined,
   });
 }
+
+/** L'adresse publique du Bureau (liens dans les mails et le calendrier). Pas un secret. */
+export function urlAppli(): string {
+  return z.url().default('https://bureau.simtech-vo.fr').parse(process.env.BUREAU_URL || undefined);
+}

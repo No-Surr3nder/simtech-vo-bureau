@@ -32,7 +32,8 @@ export async function proxy(requete: NextRequest) {
   }
 
   const chemin = requete.nextUrl.pathname;
-  const libre = chemin === '/connexion' || chemin === '/sortie';
+  // Le flux de calendrier est lu par l'appli du téléphone, sans session : le jeton du lien fait foi.
+  const libre = chemin === '/connexion' || chemin === '/sortie' || chemin.startsWith('/calendrier/');
   if (!connecte && !libre) {
     const cible = requete.nextUrl.clone();
     cible.pathname = '/connexion';

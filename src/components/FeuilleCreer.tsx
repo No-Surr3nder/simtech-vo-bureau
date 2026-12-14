@@ -1,0 +1,54 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { Icone } from './Icone';
+
+const CHOIX = [
+  { href: '/taches/nouvelle', titre: 'Une tâche', detail: 'Pour toi, pour un membre, ou à prendre', icone: 'ajouter' as const },
+  { href: '/agenda/nouveau', titre: 'Un événement', detail: 'Réunion, formation, absence', icone: 'agenda' as const },
+];
+
+/** Le bouton « + » du milieu, sur téléphone : il ouvre le choix de ce qu'on crée. */
+export function BoutonCreer({ libelle }: { libelle: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const premier = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    premier.current?.focus();
+    const echap = (e: KeyboardEvent) => e.key === 'Escape' && setOuvert(false);
+    window.addEventListener('keydown', echap);
+    return () => window.removeEventListener('keydown', echap);
+  }, [ouvert]);
+
+  return (
+    <>
+      <button type="button" className="onglet onglet-central" aria-label={libelle} aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => setOuvert(true)}>
+        <span className="rond"><Icone nom="ajouter" className="size-6" /></span>
+      </button>
+      {ouvert && (
+        <div className="feuille-fond" onClick={() => setOuvert(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Créer" className="feuille" onClick={(e) => e.stopPropagation()}>
+            <span className="poignee" aria-hidden="true" />
+            <ul className="liste">
+              {CHOIX.map((c, i) => (
+                <li key={c.href}>
+                  <Link ref={i === 0 ? premier : undefined} href={c.href} className="ligne" onClick={() => setOuvert(false)}>
+                    <span className={`icone-choix ${i === 0 ? 'sombre' : ''}`}><Icone nom={c.icone} /></span>
+                    <span><b className="block font-semibold">{c.titre}</b><span className="text-sm text-doux">{c.detail}</span></span>
+                  </Link>
+                </li>
+              ))}
+              <li className="ligne opacity-55">
+                <span className="icone-choix"><Icone nom="message" /></span>
+                <span><b className="block font-semibold">Un message</b><span className="text-sm text-doux">Bientôt : les messages entre nous</span></span>
+              </li>
+            </ul>
+            <button type="button" className="bouton bouton-secondaire bouton-large mt-3" onClick={() => setOuvert(false)}>Fermer</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

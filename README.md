@@ -7,7 +7,7 @@ Spécification et maquettes : `projets/appli-bureau/` dans le dépôt `simtech-v
 ## Où on en est
 
 - **Étape 1, le socle** : connexion par code reçu par mail ou par Face ID, menu (téléphone et ordinateur), membres et accès, journal d'audit.
-- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), et l'accueil qui en parle en phrases. Ensuite : agenda, messages entre nous, notifications et recherche.
+- **Étape 2, en cours** : les tâches (à faire, en cours, fini ; un responsable, ou « à prendre »), l'agenda (réunions, formations, absences, « je viens », abonnement depuis le calendrier du téléphone), et l'accueil qui en parle en phrases. Ensuite : messages entre nous, notifications et recherche.
 
 Les autres espaces affichent ce qui arrive et à quelle étape.
 
@@ -16,7 +16,9 @@ Les autres espaces affichent ce qui arrive et à quelle étape.
 - **Écrans** : Next.js 16 (App Router, Cache Components), hébergé sur Vercel.
 - **Données, comptes, fichiers** : Supabase, projet du site (région Paris). Les tables du Bureau ont la RLS : la base vérifie elle-même qui a le droit de quoi.
 - **Connexion** : l'adresse, puis un code à 6 chiffres envoyé depuis la boîte de l'asso (serveur Infomaniak). Seules les personnes invitées reçoivent un code ; la réponse est la même pour toute adresse.
-- **Journal** : chaque changement (membres, tâches) est noté : qui, quand, avant, après. Le fil d'une tâche se lit dans ce journal.
+- **Journal** : chaque changement (membres, tâches, agenda) est noté : qui, quand, avant, après. Le fil d'une tâche se lit dans ce journal.
+
+- **Calendrier** : `/calendrier/<jeton>.ics` est lu sans session par l'appli de calendrier du téléphone. Le jeton (personnel, révocable) est vérifié par la base, qui ne rend que l'agenda du bureau et les échéances de la personne.
 
 ## Démarrer en local
 

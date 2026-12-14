@@ -49,11 +49,11 @@ export function ongletsPour(role: Role): Entree[] {
   const entrees = entreesPour(role);
   if (!estDuBureau(role)) return entrees;
   const [accueil, dossiers, messages, agenda] = entrees;
-  return [accueil, dossiers, { href: '/taches/nouvelle', libelle: 'Nouvelle tâche', icone: 'ajouter', central: true }, messages, agenda];
+  return [accueil, dossiers, { href: '/nouveau', libelle: 'Créer', icone: 'ajouter', central: true }, messages, agenda];
 }
 
 /** Une entrée est active si l'adresse est la sienne ou une page en dessous. */
 export function estActive(href: string, chemin: string): boolean {
-  if (href === '/') return chemin === '/' || chemin === '/taches' || (chemin.startsWith('/taches/') && chemin !== '/taches/nouvelle');
+  if (href === '/') return chemin === '/' || chemin === '/taches' || chemin.startsWith('/taches/');
   return chemin === href || chemin.startsWith(`${href}/`);
 }

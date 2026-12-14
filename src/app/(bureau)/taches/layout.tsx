@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { ListeTaches } from '@/components/taches/ListeTaches';
-import { PanneauTaches } from '@/components/taches/PanneauTaches';
+import { Panneaux } from '@/components/Panneaux';
 import { exigerMembre } from '@/lib/membres/courant';
 import { estDuBureau } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
@@ -9,9 +9,9 @@ import { lireTaches } from '@/lib/taches/lecture';
 
 export default function LayoutTaches({ children }: { children: React.ReactNode }) {
   return (
-    <PanneauTaches liste={<Suspense fallback={<ChargementListe />}><Liste /></Suspense>}>
+    <Panneaux liste={<Suspense fallback={<ChargementListe />}><Liste /></Suspense>}>
       {children}
-    </PanneauTaches>
+    </Panneaux>
   );
 }
 
