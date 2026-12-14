@@ -5,7 +5,7 @@ import { demanderCodeAction, verifierCodeAction, type EtatConnexion } from './ac
 
 const DEPART: EtatConnexion = { etape: 'email' };
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ discret = false }: { discret?: boolean }) {
   const [etatEmail, demander, envoiEnCours] = useActionState(demanderCodeAction, DEPART);
   const [etatCode, verifier, verificationEnCours] = useActionState(verifierCodeAction, DEPART);
   const etape = etatCode.etape === 'code' && etatCode.erreur ? 'code' : etatEmail.etape;
@@ -18,10 +18,10 @@ export function FormulaireConnexion() {
         <input id="email" name="email" type="email" inputMode="email" autoComplete="email" required autoFocus
           placeholder="prenom@exemple.fr" defaultValue={etatEmail.email} className="champ" />
         {etatEmail.erreur && <p role="alert" className="erreur">{etatEmail.erreur}</p>}
-        <button type="submit" className="bouton bouton-principal bouton-large" disabled={envoiEnCours}>
+        <button type="submit" className={`bouton bouton-large ${discret ? 'bouton-secondaire' : 'bouton-principal'}`} disabled={envoiEnCours}>
           {envoiEnCours ? 'Envoi…' : 'Recevoir un code'}
         </button>
-        <p className="text-center text-sm text-doux">Pas de mot de passe à retenir.</p>
+        {!discret && <p className="text-center text-sm text-doux">Pas de mot de passe à retenir.</p>}
       </form>
     );
   }

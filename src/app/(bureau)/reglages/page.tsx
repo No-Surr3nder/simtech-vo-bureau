@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Ligne, Liste, TitreSection } from '@/components/Elements';
+import { GestionCles } from '@/components/cles/GestionCles';
 import { deconnexionAction } from '@/app/connexion/actions';
 import { exigerMembre } from '@/lib/membres/courant';
 import { estDuBureau, libelleRole } from '@/lib/roles';
@@ -24,10 +25,8 @@ export default async function Reglages() {
           </Liste>
         </>
       )}
-      <TitreSection>Connexion</TitreSection>
-      <Liste>
-        <Ligne titre="Face ID ou empreinte" detail="Bientôt : ouvrir le Bureau d’un regard, sans code." droite={<span className="etat etat-attente">À venir</span>} />
-      </Liste>
+      <TitreSection>Face ID ou empreinte</TitreSection>
+      <GestionCles />
       <form action={deconnexionAction} className="mt-6">
         <button type="submit" className="bouton bouton-secondaire">Se déconnecter</button>
       </form>
