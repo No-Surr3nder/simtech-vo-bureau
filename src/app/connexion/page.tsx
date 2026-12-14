@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { FormulaireConnexion } from './FormulaireConnexion';
+import { ConnexionAvecCle } from '@/components/cles/ConnexionAvecCle';
 
 export const metadata: Metadata = { title: 'Connexion' };
 
@@ -19,7 +19,7 @@ export default function PageConnexion({ searchParams }: PageProps<'/connexion'>)
         <Suspense fallback={null}>
           <Raison searchParams={searchParams} />
         </Suspense>
-        <FormulaireConnexion />
+        <ConnexionAvecCle />
       </div>
     </main>
   );
