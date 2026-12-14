@@ -16,4 +16,6 @@ export interface Tache {
   creePar: Personne | null;
   creeLe: string;
   finiLe: string | null;
+  /** Le dossier auquel appartient la tâche, s'il y en a un. */
+  dossier: string | null;
 }

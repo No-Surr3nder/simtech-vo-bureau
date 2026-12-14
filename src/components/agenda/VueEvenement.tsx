@@ -9,10 +9,13 @@ import type { MembreChoix } from '@/lib/taches/lecture';
 import type { Personne } from '@/lib/taches/types';
 import { Pastille } from './Pastille';
 
-interface Props { evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string; regles: ReglesDeplacement | null }
+interface Props {
+  evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string; regles: ReglesDeplacement | null;
+  dossier?: { id: string; nom: string } | null;
+}
 
 /** Un événement ouvert : quand, où, qui vient ; un seul geste principal : dire si tu viens. */
-export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles }: Props) {
+export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles, dossier = null }: Props) {
   const passe = estPasse(e, aujourdhui);
   const avecPresence = e.sorte !== 'absence';
   const mienne = presences.find((p) => p.membre === moi.id);
@@ -88,6 +91,7 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui,
             {e.aConfirmer && <div><dt>Date</dt><dd>À confirmer</dd></div>}
             {e.lieu && !lien && <div><dt>Lieu</dt><dd>{e.lieu}</dd></div>}
             <div><dt>Créé par</dt><dd>{auteur ? (auteur === 'toi' ? 'Toi' : auteur) : '—'}</dd></div>
+            {dossier && <div><dt>Dossier</dt><dd><Link href={`/dossiers/${dossier.id}`} className="lien-detail">{dossier.nom} ›</Link></dd></div>}
           </dl>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href={`/agenda/${e.id}/modifier`} className="bouton bouton-secondaire">Modifier</Link>

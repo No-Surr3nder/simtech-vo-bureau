@@ -5,6 +5,9 @@ export interface Raccourci { titre: string; lien: string; /** D'autres façons d
 
 const BUREAU: Raccourci[] = [
   { titre: 'Accueil', lien: '/', mots: 'maison debut' },
+  { titre: 'Dossiers', lien: '/dossiers', mots: 'affaires sdis demandes' },
+  { titre: 'Nouveau dossier', lien: '/dossiers/nouveau', mots: 'creer ouvrir demande affaire projet' },
+  { titre: 'Clients', lien: '/clients', mots: 'sdis cis organismes siret' },
   { titre: 'Tâches', lien: '/taches', mots: 'a faire liste' },
   { titre: 'Nouvelle tâche', lien: '/taches/nouvelle', mots: 'creer ajouter' },
   { titre: 'Agenda', lien: '/agenda', mots: 'calendrier reunion formation' },

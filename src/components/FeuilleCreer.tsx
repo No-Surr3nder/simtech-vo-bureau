@@ -6,6 +6,7 @@ import { Icone } from './Icone';
 
 const CHOIX = [
   { href: '/taches/nouvelle', titre: 'Une tâche', detail: 'Pour toi, pour un membre, ou à prendre', icone: 'ajouter' as const },
+  { href: '/dossiers/nouveau', titre: 'Un dossier', detail: 'Une demande d’un client, ou un projet du bureau', icone: 'dossier' as const },
   { href: '/agenda/nouveau', titre: 'Un événement', detail: 'Réunion, formation, absence', icone: 'agenda' as const },
   { href: '/messages/nouveau', titre: 'Un message', detail: 'À quelques membres ; pour tous, « Général »', icone: 'message' as const },
 ];

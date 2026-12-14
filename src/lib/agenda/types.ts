@@ -28,6 +28,8 @@ export interface Evenement {
   peages: number | null;
   voitures: number;
   nuitees: number;
+  /** Le dossier auquel appartient l'événement (une formation, surtout). */
+  dossier: string | null;
 }
 
 export interface Presence { evenement: string; membre: string; vient: boolean }

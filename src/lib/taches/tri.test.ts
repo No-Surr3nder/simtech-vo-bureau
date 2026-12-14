@@ -8,7 +8,7 @@ const LOIC = { id: 'loic', prenom: 'Loïc' };
 let n = 0;
 const tache = (partiel: Partial<Tache>): Tache => ({
   id: `t${++n}`, titre: `Tâche ${n}`, note: null, etat: 'a_faire', echeance: null,
-  responsable: null, creePar: MOI, creeLe: `2026-12-0${n % 9}T10:00:00Z`, finiLe: null, ...partiel,
+  responsable: null, creePar: MOI, creeLe: `2026-12-0${n % 9}T10:00:00Z`, finiLe: null, dossier: null, ...partiel,
 });
 
 describe('classement des tâches', () => {
