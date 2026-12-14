@@ -19,8 +19,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   // Les polices embarquées dans les PDF (Inter, JetBrains Mono) sont lues sur le disque par la fonction.
-  // (la route du PDF, et l'écran du devis : ses actions le fabriquent à la validation et à l'envoi).
-  outputFileTracingIncludes: { '/devis/[id]/pdf': ['./src/lib/pdf/polices/**/*'], '/devis/[id]': ['./src/lib/pdf/polices/**/*'] },
+  // (les routes des PDF, et les écrans du devis et de la facture : leurs actions les fabriquent à la validation et à l'envoi).
+  outputFileTracingIncludes: Object.fromEntries(['/devis/[id]/pdf', '/devis/[id]', '/factures/[id]/pdf', '/factures/[id]'].map((r) => [r, ['./src/lib/pdf/polices/**/*']])),
   turbopack: {
     rules: {
       '*.css': {
@@ -31,8 +31,9 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: '/:chemin((?!devis/[^/]+/pdf$).*)', headers: ENTETES },
+      { source: '/:chemin((?!(?:devis|factures)/[^/]+/pdf$).*)', headers: ENTETES },
       { source: '/devis/:id/pdf', headers: ENTETES_PDF },
+      { source: '/factures/:id/pdf', headers: ENTETES_PDF },
     ];
   },
 };

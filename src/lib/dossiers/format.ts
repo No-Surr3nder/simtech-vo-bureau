@@ -2,6 +2,7 @@ import type { PointARegler } from '@/lib/accueil/phrase';
 import { ecartJours, jourEtMois } from '@/lib/taches/dates';
 import type { EvenementFil, LigneJournal } from '@/lib/taches/fil';
 import { estModifiable, type StatutDevis } from '@/lib/devis/types';
+import { estFactureModifiable, type StatutFacture } from '@/lib/factures/types';
 import { ETAPES, LIBELLES_ETAPE, type Dossier, type Etape } from './types';
 
 const JOUR_PARIS = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -70,13 +71,17 @@ export type BoutonDossier =
   | { sorte: 'clore'; libelle: string }
   | { sorte: 'tache'; libelle: string }
   | { sorte: 'devis'; libelle: string; devis: string | null }
+  | { sorte: 'facture'; libelle: string; facture: string | null; devis: string | null }
   | { sorte: 'rouvrir'; libelle: string };
 
 /**
  * Le seul bouton noir du dossier : la prochaine chose à faire, pour celui qui peut la faire.
  * À la demande et au devis, c'est le devis : le préparer, ou reprendre le brouillon.
  */
-export function boutonPrincipal(d: Dossier, moi: string, admin: boolean, devis: { id: string; statut: StatutDevis }[] = []): BoutonDossier | null {
+export function boutonPrincipal(
+  d: Dossier, moi: string, admin: boolean, devis: { id: string; statut: StatutDevis }[] = [],
+  factures: { id: string; statut: StatutFacture }[] = [], aujourdhui = '9999-12-31',
+): BoutonDossier | null {
   const responsable = d.responsable?.id === moi || admin;
   if (d.closLe) return responsable ? { sorte: 'rouvrir', libelle: 'Rouvrir' } : null;
   if (!d.responsable) return { sorte: 'prendre', libelle: 'Je prends ce dossier' };
@@ -90,6 +95,18 @@ export function boutonPrincipal(d: Dossier, moi: string, admin: boolean, devis: 
     const envoye = devis.find((x) => x.statut === 'envoye');
     if (envoye) return { sorte: 'devis', libelle: 'Suivre le devis', devis: envoye.id };
     if (!devis.some((x) => x.statut === 'accepte')) return { sorte: 'devis', libelle: devis.length ? 'Préparer un nouveau devis' : 'Préparer le devis', devis: null };
+  }
+  // Après la formation (ou à l'étape Facture) : la facture, depuis le devis accepté.
+  const formationFaite = !d.formation || d.formation.annule || d.formation.jour <= aujourdhui;
+  if (d.etape === 'facture' || (d.etape === 'formation' && formationFaite)) {
+    const enCours = factures.find((f) => estFactureModifiable(f.statut));
+    if (enCours) return { sorte: 'facture', libelle: 'Reprendre la facture', facture: enCours.id, devis: null };
+    const validee = factures.find((f) => f.statut === 'validee');
+    if (validee) return { sorte: 'facture', libelle: 'Envoyer la facture', facture: validee.id, devis: null };
+    const envoyee = factures.find((f) => f.statut === 'envoyee');
+    if (envoyee) return { sorte: 'facture', libelle: 'Noter le paiement', facture: envoyee.id, devis: null };
+    const accepte = devis.find((x) => x.statut === 'accepte');
+    if (accepte && !factures.some((f) => f.statut !== 'annulee')) return { sorte: 'facture', libelle: 'Préparer la facture', facture: null, devis: accepte.id };
   }
   const suivante = d.etape ? etapeSuivante(d.etape) : null;
   if (suivante) return { sorte: 'etape', libelle: `Étape suivante : ${LIBELLES_ETAPE[suivante]}`, etape: suivante };

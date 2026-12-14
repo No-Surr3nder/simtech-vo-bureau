@@ -1,23 +1,17 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
 import { lireDecharge, lireIdentite } from '@/lib/asso/lecture';
 import { lireClient, lireDossier } from '@/lib/dossiers/lecture';
 import { fabriquerPdfDevis, type PdfDevis } from '@/lib/pdf/document';
 import { datesFormation } from '@/lib/pdf/format';
+import { pdfDeLaPiece, pourFichier } from '@/lib/pieces/archive';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { detailQuantite, montant, quantite } from './calcul';
 import { lireFormationDuDossier } from './lecture';
 import { estModifiable, type Devis } from './types';
 
-const TIROIR = 'pieces';
+export { PdfAltere } from '@/lib/pieces/archive';
 
-/** Le PDF rangé ne correspond plus à son empreinte : on ne le sert pas, on le signale. */
-export class PdfAltere extends Error {}
-
-const empreinte = (pdf: Buffer) => createHash('sha256').update(pdf).digest('hex');
-/** Un nom de fichier sans accents ni espaces : « Devis-D-2026-001-SDIS-77.pdf ». */
-const pourFichier = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 export const nomDuPdf = (devis: Pick<Devis, 'numero'>, client: string) => `Devis-${devis.numero ?? 'brouillon'}-${pourFichier(client)}.pdf`;
 
 /** Tout ce que le PDF affiche. Pour un devis validé, le client est celui figé à la validation. */
@@ -48,33 +42,18 @@ async function contenu(devis: Devis): Promise<PdfDevis | null> {
  * le tiroir privé « pieces », puis toujours resservi tel quel, après contrôle de son empreinte.
  */
 export async function pdfDuDevis(devis: Devis): Promise<{ pdf: Buffer; nom: string; empreinte: string | null } | null> {
-  const supabase = await supabaseServeur();
   const nomClient = devis.clientFige?.nom ?? (await lireDossier(devis.dossier))?.client?.nom ?? 'client';
-  const nom = nomDuPdf(devis, nomClient);
-
-  if (devis.pdfChemin && devis.pdfEmpreinte) {
-    const { data, error } = await supabase.storage.from(TIROIR).download(devis.pdfChemin);
-    if (error || !data) throw new Error(`Lecture du PDF archivé : ${error?.message ?? 'vide'}`);
-    const pdf = Buffer.from(await data.arrayBuffer());
-    if (empreinte(pdf) !== devis.pdfEmpreinte) throw new PdfAltere(`Empreinte du PDF ${devis.pdfChemin} différente`);
-    return { pdf, nom, empreinte: devis.pdfEmpreinte };
-  }
-
-  const props = await contenu(devis);
-  if (!props) return null;
-  let pdf = await fabriquerPdfDevis(props);
-  if (!devis.numero || estModifiable(devis.statut)) return { pdf, nom, empreinte: null };
-
-  // Validé, pas encore rangé : on le range. Si un essai précédent l'a déjà déposé, on garde celui-là.
-  const chemin = `devis/${devis.numero}.pdf`;
-  const depot = await supabase.storage.from(TIROIR).upload(chemin, pdf, { contentType: 'application/pdf', upsert: false });
-  if (depot.error) {
-    const existant = await supabase.storage.from(TIROIR).download(chemin);
-    if (existant.error || !existant.data) throw new Error(`Rangement du PDF : ${depot.error.message}`);
-    pdf = Buffer.from(await existant.data.arrayBuffer());
-  }
-  const somme = empreinte(pdf);
-  const { error } = await supabase.rpc('archiver_pdf_devis', { p_id: devis.id, p_chemin: chemin, p_empreinte: somme });
-  if (error) throw new Error(`Archivage du PDF : ${error.message}`);
-  return { pdf, nom, empreinte: somme };
+  const props = devis.pdfChemin ? null : await contenu(devis);
+  if (!devis.pdfChemin && !props) return null;
+  const supabase = await supabaseServeur();
+  const resultat = await pdfDeLaPiece({
+    range: devis.pdfChemin && devis.pdfEmpreinte ? { chemin: devis.pdfChemin, empreinte: devis.pdfEmpreinte } : null,
+    aRanger: devis.numero && !estModifiable(devis.statut) ? `devis/${devis.numero}.pdf` : null,
+    fabriquer: () => fabriquerPdfDevis(props!),
+    noter: async (chemin, somme) => {
+      const { error } = await supabase.rpc('archiver_pdf_devis', { p_id: devis.id, p_chemin: chemin, p_empreinte: somme });
+      if (error) throw new Error(`Archivage du PDF : ${error.message}`);
+    },
+  });
+  return { ...resultat, nom: nomDuPdf(devis, nomClient) };
 }

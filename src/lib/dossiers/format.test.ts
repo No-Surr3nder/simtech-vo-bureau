@@ -65,6 +65,17 @@ describe('boutonPrincipal', () => {
     expect(boutonPrincipal(dossier({ etape: 'paye' }), 'moi', false)?.sorte).toBe('clore');
     expect(boutonPrincipal(dossier({ sorte: 'projet', etape: null }), 'moi', false)?.sorte).toBe('tache');
   });
+  it('après la formation : la facture, depuis le devis accepté, jusqu’au paiement', () => {
+    const accepte = [{ id: 'v1', statut: 'accepte' as const }];
+    const future = { id: 'e', jour: '2027-01-21', heureDebut: null, lieu: null, annule: false };
+    expect(boutonPrincipal(dossier({ etape: 'formation', formation: future }), 'moi', false, accepte, [], '2026-12-14')?.sorte).toBe('etape');
+    expect(boutonPrincipal(dossier({ etape: 'formation', formation: future }), 'moi', false, accepte, [], '2027-01-22'))
+      .toEqual({ sorte: 'facture', libelle: 'Préparer la facture', facture: null, devis: 'v1' });
+    expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'brouillon' }], '2027-01-22'))
+      .toEqual({ sorte: 'facture', libelle: 'Reprendre la facture', facture: 'f1', devis: null });
+    expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'envoyee' }], '2027-01-22')?.libelle).toBe('Noter le paiement');
+    expect(boutonPrincipal(dossier({ etape: 'facture' }), 'moi', false, accepte, [{ id: 'f1', statut: 'payee' }], '2027-01-22')?.sorte).toBe('etape');
+  });
   it('rien pour les autres, sauf un administrateur', () => {
     expect(boutonPrincipal(dossier(), 'loic', false)).toBeNull();
     expect(boutonPrincipal(dossier(), 'loic', true)?.sorte).toBe('devis');
