@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#f97316"/><text x="32" y="44" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="700" fill="#fff">S</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="nuit" cx="540" cy="50" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e2840"/>
+      <stop offset="1" stop-color="#1e2840" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="braise" cx="70" cy="530" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5a2e12"/>
+      <stop offset="1" stop-color="#5a2e12" stop-opacity="0"/>
+    </radialGradient>
+ 
+    <clipPath id="coins"><rect width="600" height="600" rx="132"/></clipPath>
+  </defs>
+  <g clip-path="url(#coins)">
+  <rect width="600" height="600" fill="#131315"/>
+  <rect width="600" height="600" fill="url(#nuit)"/>
+  <rect width="600" height="600" fill="url(#braise)"/>
+  <g id="motif">
+    <path d="M350 166H247.5a66.5 66.5 0 0 0 0 133h101a66.5 66.5 0 0 1 0 133H255" fill="none" stroke="#fafafa" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="410" cy="165" r="19" fill="#f97316"/>
+    <circle cx="469" cy="166" r="15" fill="#f97316"/>
+    <g fill="#f97316" transform="translate(152 429)">
+      <ellipse cx="31" cy="0" rx="32" ry="20" transform="rotate(-52)"/>
+      <ellipse cx="31" cy="0" rx="32" ry="20" transform="rotate(62)"/>
+      <ellipse cx="31" cy="0" rx="32" ry="20" transform="rotate(176)"/>
+    </g>
+  </g>
+  </g>
+</svg>
