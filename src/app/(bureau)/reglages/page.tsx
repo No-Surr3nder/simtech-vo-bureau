@@ -23,6 +23,8 @@ export default async function Reglages() {
           <TitreSection>L’asso</TitreSection>
           <Liste>
             <Ligne titre="Membres et accès" detail={membre.estAdmin ? 'Tu gères les accès' : 'Qui entre dans le Bureau'} href="/membres" />
+            <Ligne titre="L’asso" detail="Identité, mention TVA, assurance, décharge" href="/reglages/asso" />
+            <Ligne titre="Catalogue des prestations" detail="Les prix votés, repris par les devis" href="/reglages/catalogue" />
             <Ligne titre="Frais de déplacement" detail="Forfaits votés, taux au km" href="/reglages/deplacement" />
           </Liste>
         </>

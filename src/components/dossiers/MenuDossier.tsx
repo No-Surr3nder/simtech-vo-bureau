@@ -3,13 +3,18 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { changerEtapeAction, cloreDossierAction, passerDossierAction } from '@/lib/dossiers/actions';
+import { etapeSuivante } from '@/lib/dossiers/format';
 import { ETAPES, LIBELLES_ETAPE, type Dossier } from '@/lib/dossiers/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
 
-interface Props { dossier: Dossier; peutAgir: boolean; membres: MembreChoix[]; moi: string }
+interface Props {
+  dossier: Dossier; peutAgir: boolean; membres: MembreChoix[]; moi: string;
+  /** Le bouton noir n'avance pas l'étape (il ouvre le devis) : on la propose ici. */
+  etapeDansMenu?: boolean;
+}
 
 /** « ⋯ » : tout ce qui n'est pas la prochaine chose à faire. */
-export function MenuDossier({ dossier: d, peutAgir, membres, moi }: Props) {
+export function MenuDossier({ dossier: d, peutAgir, membres, moi, etapeDansMenu = false }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const fermer = (e: MouseEvent | KeyboardEvent) => {
@@ -25,6 +30,7 @@ export function MenuDossier({ dossier: d, peutAgir, membres, moi }: Props) {
   }, []);
   const ouvert = !d.closLe;
   const precedente = d.etape ? ETAPES[ETAPES.indexOf(d.etape) - 1] : undefined;
+  const suivante = d.etape ? etapeSuivante(d.etape) : null;
   const autres = membres.filter((m) => !m.formateur && m.id !== d.responsable?.id);
 
   return (
@@ -47,6 +53,9 @@ export function MenuDossier({ dossier: d, peutAgir, membres, moi }: Props) {
               <button type="submit" className="bouton bouton-secondaire bouton-petit">Passer</button>
             </div>
           </form>
+        )}
+        {peutAgir && ouvert && etapeDansMenu && suivante && d.sorte === 'affaire' && (
+          <button role="menuitem" type="button" onClick={() => changerEtapeAction(d.id, suivante)}>Passer à l’étape {LIBELLES_ETAPE[suivante]}</button>
         )}
         {peutAgir && ouvert && precedente && d.sorte === 'affaire' && (
           <button role="menuitem" type="button" onClick={() => changerEtapeAction(d.id, precedente)}>Revenir à l’étape {LIBELLES_ETAPE[precedente]}</button>

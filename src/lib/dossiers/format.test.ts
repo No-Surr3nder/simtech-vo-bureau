@@ -54,14 +54,17 @@ describe('boutonPrincipal', () => {
   it('à prendre : « Je prends » pour tout le bureau', () => {
     expect(boutonPrincipal(dossier({ responsable: null }), 'loic', false)?.sorte).toBe('prendre');
   });
-  it('au responsable : l’étape suivante, puis clore', () => {
-    expect(boutonPrincipal(dossier(), 'moi', false)).toEqual({ sorte: 'etape', libelle: 'Étape suivante : Devis', etape: 'devis' });
+  it('au responsable : le devis, puis l’étape suivante, puis clore', () => {
+    expect(boutonPrincipal(dossier(), 'moi', false)).toEqual({ sorte: 'devis', libelle: 'Préparer le devis', devis: null });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'brouillon' }])).toEqual({ sorte: 'devis', libelle: 'Reprendre le devis', devis: 'd1' });
+    expect(boutonPrincipal(dossier({ etape: 'devis' }), 'moi', false, [{ id: 'd1', statut: 'envoye' }])).toEqual({ sorte: 'etape', libelle: 'Étape suivante : Formation', etape: 'formation' });
+    expect(boutonPrincipal(dossier({ etape: 'formation' }), 'moi', false, [{ id: 'd1', statut: 'brouillon' }])?.sorte).toBe('etape');
     expect(boutonPrincipal(dossier({ etape: 'paye' }), 'moi', false)?.sorte).toBe('clore');
     expect(boutonPrincipal(dossier({ sorte: 'projet', etape: null }), 'moi', false)?.sorte).toBe('tache');
   });
   it('rien pour les autres, sauf un administrateur', () => {
     expect(boutonPrincipal(dossier(), 'loic', false)).toBeNull();
-    expect(boutonPrincipal(dossier(), 'loic', true)?.sorte).toBe('etape');
+    expect(boutonPrincipal(dossier(), 'loic', true)?.sorte).toBe('devis');
     expect(boutonPrincipal(dossier({ closLe: '2026-12-12T10:00:00Z', issue: 'termine' }), 'moi', false)?.sorte).toBe('rouvrir');
   });
 });

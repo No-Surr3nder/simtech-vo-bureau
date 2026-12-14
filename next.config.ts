@@ -10,10 +10,16 @@ const ENTETES = [
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];
 
+// Le PDF d'un devis s'affiche dans un cadre de l'appli elle-même (aperçu à côté du formulaire).
+const ENTETES_PDF = ENTETES.map((e) => (e.key === 'X-Frame-Options' ? { ...e, value: 'SAMEORIGIN' } : e))
+  .concat({ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" });
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Les polices embarquées dans les PDF (Inter, JetBrains Mono) sont lues sur le disque par la fonction.
+  outputFileTracingIncludes: { '/devis/[id]/pdf': ['./src/lib/pdf/polices/**/*'] },
   turbopack: {
     rules: {
       '*.css': {
@@ -23,7 +29,10 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: '/:path*', headers: ENTETES }];
+    return [
+      { source: '/:chemin((?!devis/[^/]+/pdf$).*)', headers: ENTETES },
+      { source: '/devis/:id/pdf', headers: ENTETES_PDF },
+    ];
   },
 };
 

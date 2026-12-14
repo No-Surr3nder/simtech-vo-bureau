@@ -94,15 +94,18 @@ export async function lireDossiersDuClient(client: string): Promise<Dossier[]> {
   return assembler((data ?? []) as LigneDossier[]);
 }
 
-/** Le journal du dossier et les notes du bureau. */
-export async function lireFilDossier(id: string): Promise<{ journal: LigneJournal[]; notes: NoteDossier[] }> {
+/** Le journal du dossier, ses devis commencés ou supprimés, et les notes du bureau. */
+export async function lireFilDossier(id: string): Promise<{ journal: LigneJournal[]; devis: LigneJournal[]; notes: NoteDossier[] }> {
   const supabase = await supabaseServeur();
-  const [journal, notes] = await Promise.all([
+  const [journal, devis, notes] = await Promise.all([
     supabase.from('journal').select('id, le, auteur, action, avant, apres').eq('objet', 'dossiers').eq('objet_id', id).order('le').limit(300),
+    supabase.from('journal').select('id, le, auteur, action, avant, apres').eq('objet', 'devis').in('action', ['insert', 'delete'])
+      .or(`apres->>dossier.eq.${id},avant->>dossier.eq.${id}`).order('le').limit(100),
     supabase.from('dossiers_notes').select('id, cree_le, auteur, texte').eq('dossier', id).order('cree_le').limit(300),
   ]);
   return {
     journal: (journal.data ?? []) as LigneJournal[],
+    devis: (devis.data ?? []) as LigneJournal[],
     notes: (notes.data ?? []).map((n) => ({ id: n.id, le: n.cree_le, auteur: n.auteur, texte: n.texte })),
   };
 }

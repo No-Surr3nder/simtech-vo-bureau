@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import Link from 'next/link';
 import { useAnnonce } from '@/components/Annonces';
+import { creerDevisAction } from '@/lib/devis/actions';
 import { changerEtapeAction, cloreDossierAction, prendreDossierAction, rouvrirDossierAction } from '@/lib/dossiers/actions';
 import type { BoutonDossier as Bouton } from '@/lib/dossiers/format';
 import { LIBELLES_ETAPE } from '@/lib/dossiers/types';
@@ -14,8 +15,15 @@ export function BoutonDossier({ id, bouton, petit = false }: { id: string; bouto
   if (bouton.sorte === 'tache') {
     return <Link href={`/taches/nouvelle?dossier=${id}`} className="bouton bouton-principal">{bouton.libelle}</Link>;
   }
+  if (bouton.sorte === 'devis' && bouton.devis) {
+    return <Link href={`/devis/${bouton.devis}`} className={`bouton bouton-principal ${petit ? 'bouton-petit' : ''}`}>{bouton.libelle}</Link>;
+  }
   const agir = () => demarrer(async () => {
-    if (bouton.sorte === 'prendre') {
+    if (bouton.sorte === 'devis') {
+      // Ouvre le brouillon neuf (redirection) ; on ne revient ici qu'en cas d'erreur.
+      const { erreur } = await creerDevisAction(id);
+      if (erreur) annoncer({ texte: erreur, erreur: true });
+    } else if (bouton.sorte === 'prendre') {
       const { erreur } = await prendreDossierAction(id);
       annoncer(erreur ? { texte: erreur, erreur: true } : { texte: 'Le dossier est pour toi.' });
     } else if (bouton.sorte === 'etape') {
