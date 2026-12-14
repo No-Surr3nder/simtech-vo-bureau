@@ -183,6 +183,8 @@
 
   /* Formulaire d'une tâche. */
   .contenu-formulaire { max-width: 640px; }
+  .deux-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .champ[type='date'], .champ[type='time'] { min-width: 0; min-height: 50px; }
   .formulaire-tache { display: grid; gap: 22px; margin-top: 18px; }
   .formulaire-tache fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .etiquette { display: block; font-size: 13.5px; font-weight: 600; color: var(--texte); margin-bottom: 6px; }
@@ -204,4 +206,54 @@
   .annonce-fermer { width: 28px; height: 28px; border-radius: 50%; font-size: 18px; line-height: 1; color: rgb(255 255 255 / 0.7); cursor: pointer; }
   @keyframes monte { from { transform: translateY(8px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .annonce { animation: none; } .case { transition: none; } }
+
+  /* Agenda : étiquettes, lignes, mois. */
+  .pastille { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .pastille::before { content: ''; width: 7px; height: 7px; border-radius: 50%; }
+  .pastille-formation { background: color-mix(in srgb, var(--or) 14%, var(--carte)); color: color-mix(in srgb, var(--or) 70%, var(--encre)); }
+  .pastille-formation::before { background: var(--or); }
+  .pastille-reunion { background: var(--neutre-fond); color: var(--neutre); }
+  .pastille-reunion::before { background: #5b7fa6; }
+  .pastille-echeance { background: var(--menu); color: var(--texte); }
+  .pastille-echeance::before { background: var(--encre); }
+  .pastille-absence { background: var(--menu); color: var(--doux); }
+  .pastille-absence::before { background: var(--champ); }
+  .pastille-a-confirmer { background: transparent; color: var(--doux); box-shadow: inset 0 0 0 1px var(--champ); }
+  .pastille-a-confirmer::before { box-shadow: inset 0 0 0 1.5px var(--doux); }
+  .ligne-agenda > a { padding: 11px 14px; }
+  .ligne-agenda.selectionnee { background: color-mix(in srgb, var(--or) 7%, var(--carte)); box-shadow: inset 3px 0 0 var(--or); }
+  .ligne-agenda.annule .titre-agenda { color: var(--doux); text-decoration: line-through; }
+  .ligne-agenda.provisoire .titre-agenda { font-weight: 500; color: var(--texte); }
+  .bloc-jour { width: 38px; flex: none; text-align: center; line-height: 1.1; }
+  .bloc-jour small { display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--doux); }
+  .bloc-jour b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  .lien-calendrier { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--texte); }
+  .lien-calendrier:hover { color: var(--encre); }
+  .lieu { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--texte); background: var(--menu); border-radius: 8px; padding: 5px 10px; }
+  a.lieu:hover { color: var(--encre); }
+  .barre { text-decoration: line-through; text-decoration-color: var(--champ); color: var(--doux); }
+  .reponse-oui { font-size: 13.5px; font-weight: 600; color: var(--vert); }
+  .ok { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #34c759; color: #fff; font-size: 13px; font-weight: 700; }
+  .case-agenda { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--neutre-fond); color: var(--neutre); }
+  .mois { padding: 16px; }
+  .fleche { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; font-size: 18px; color: var(--texte); }
+  .fleche:hover { background: var(--menu); }
+  .grille-mois { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; margin-top: 10px; text-align: center; font-size: 13px; }
+  .entete-jour { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--doux); padding-bottom: 4px; }
+  .jour-mois { position: relative; display: grid; place-items: center; height: 34px; color: var(--texte); }
+  .jour-mois.hors-mois { color: var(--champ); }
+  .jour-mois.aujourdhui { width: 32px; height: 32px; margin: 1px auto; border-radius: 50%; background: var(--encre); color: var(--fond); font-weight: 600; }
+  .jour-mois .points { position: absolute; bottom: 1px; display: flex; gap: 2px; }
+  .jour-mois .points i { width: 5px; height: 5px; border-radius: 50%; }
+  .point-reunion { background: #5b7fa6; } .point-formation { background: var(--or); } .point-absence { background: var(--champ); }
+
+  /* Le choix « Créer », sur téléphone. */
+  button.onglet-central { background: none; border: 0; cursor: pointer; }
+  .feuille-fond { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.35); display: flex; align-items: flex-end; animation: fondu 0.15s ease-out; }
+  .feuille { width: 100%; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--fond); animation: monte 0.2s ease-out; }
+  .poignee { display: block; width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--champ); }
+  .icone-choix { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--menu); color: var(--encre); }
+  .icone-choix.sombre { background: var(--encre); color: var(--fond); }
+  @keyframes fondu { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .feuille, .feuille-fond { animation: none; } }
 }

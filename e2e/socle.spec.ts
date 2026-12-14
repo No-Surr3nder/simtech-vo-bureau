@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('sans connexion, toute page renvoie vers la connexion', async ({ page }) => {
-  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle']) {
+  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier']) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/connexion$/);
   }
@@ -27,4 +27,13 @@ test('les en-têtes de sécurité sont posés et l’appli n’est pas indexée'
   expect(reponse.headers()['x-content-type-options']).toBe('nosniff');
   expect(reponse.headers()['x-robots-tag']).toBe('noindex, nofollow');
   expect(reponse.headers()['x-powered-by']).toBeUndefined();
+});
+
+test('le flux de calendrier s’ouvre sans session, mais seulement avec un jeton bien formé', async ({ request }) => {
+  const mauvais = await request.get('/calendrier/pas-un-jeton.ics', { maxRedirects: 0 });
+  expect(mauvais.status()).toBe(404);
+  // Bien formé : pas de renvoi vers la connexion. La base n'est pas joignable dans les tests : 503.
+  const forme = await request.get(`/calendrier/${'a'.repeat(48)}.ics`, { maxRedirects: 0 });
+  expect(forme.status()).toBe(503);
+  expect(forme.headers()['location']).toBeUndefined();
 });

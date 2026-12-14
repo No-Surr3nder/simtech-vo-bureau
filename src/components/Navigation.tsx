@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { BoutonCreer } from './FeuilleCreer';
 import { Icone } from './Icone';
 import { estActive, type Entree } from '@/lib/roles';
 
@@ -33,9 +34,7 @@ export function BarreOnglets({ onglets }: { onglets: Entree[] }) {
   return (
     <nav aria-label="Menu principal" className="barre-onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, 1fr)` }}>
       {onglets.map((e) => e.central ? (
-        <Link key={e.href} href={e.href} className="onglet onglet-central" aria-label={e.libelle}>
-          <span className="rond"><Icone nom={e.icone} className="size-6" /></span>
-        </Link>
+        <BoutonCreer key={e.href} libelle={e.libelle} />
       ) : (
         <Link key={e.href} href={e.href} className="onglet" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>
           <Icone nom={e.icone} className="size-[22px]" />
