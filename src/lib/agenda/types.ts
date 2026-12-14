@@ -22,6 +22,12 @@ export interface Evenement {
   membre: Personne | null;
   creePar: Personne | null;
   annule: boolean;
+  /** Formation : le point du lieu, le trajet depuis le départ (IGN) et les frais réels. */
+  point: { lon: number; lat: number } | null;
+  trajet: { km: number; minutes: number } | null;
+  peages: number | null;
+  voitures: number;
+  nuitees: number;
 }
 
 export interface Presence { evenement: string; membre: string; vient: boolean }

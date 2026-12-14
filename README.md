@@ -18,6 +18,7 @@ Les autres espaces affichent ce qui arrive et à quelle étape.
 - **Connexion** : l'adresse, puis un code à 6 chiffres envoyé depuis la boîte de l'asso (serveur Infomaniak). Seules les personnes invitées reçoivent un code ; la réponse est la même pour toute adresse.
 - **Journal** : chaque changement (membres, tâches, agenda) est noté : qui, quand, avant, après. Le fil d'une tâche se lit dans ce journal.
 
+- **Déplacement d'une formation** : le lieu est cherché et le trajet calculé par la Géoplateforme de l'IGN (`data.geopf.fr`, service public, sans clé ; on n'y envoie que le lieu). Les forfaits votés et le taux au km sont dans la table `reglages`.
 - **Calendrier** : `/calendrier/<jeton>.ics` est lu sans session par l'appli de calendrier du téléphone. Le jeton (personnel, révocable) est vérifié par la base, qui ne rend que l'agenda du bureau et les échéances de la personne.
 
 ## Démarrer en local

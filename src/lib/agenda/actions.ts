@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { majTrajet } from '@/lib/deplacement/trajet';
 import { membreCourant } from '@/lib/membres/courant';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { estDateIso } from '@/lib/taches/dates';
@@ -71,6 +72,13 @@ export async function enregistrerEvenementAction(_: EtatFormulaire, form: FormDa
     console.error('Enregistrement d’un événement', error);
     return { erreur: messageErreur(error.code) };
   }
+  if (v.sorte === 'formation') {
+    // Le point de la proposition choisie, s'il correspond encore au lieu tapé.
+    const lon = Number(form.get('lieu_lon'));
+    const lat = Number(form.get('lieu_lat'));
+    const choisi = texte('lieu_choisi') === v.lieu && Number.isFinite(lon) && Number.isFinite(lat) && texte('lieu_lon') !== '';
+    await majTrajet(data as string, v.lieu || null, choisi ? { lon, lat } : null);
+  }
   redirect(`/agenda/${data as string}`);
 }
 
@@ -102,4 +110,49 @@ export async function couperLienCalendrierAction(): Promise<void> {
   const { error } = await supabase.rpc('couper_lien_calendrier');
   if (error) console.error('Coupure du lien de calendrier', error);
   refresh();
+}
+
+/** « Calculer l'itinéraire » : quand l'IGN n'avait pas répondu, ou après un changement du départ. */
+export async function recalculerTrajetAction(evenement: string, lieu: string): Promise<void> {
+  if (!id.safeParse(evenement).success) return;
+  await majTrajet(evenement, lieu, null);
+  refresh();
+}
+
+const montant = z.string().trim().transform((t) => t.replace(',', '.').replace(/\s|€/g, '')).refine((t) => t === '' || (/^\d+(\.\d{1,2})?$/.test(t) && Number(t) <= 99999), 'Ce montant ne semble pas valide.');
+
+export async function enregistrerFraisReelsAction(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
+  const evenement = id.safeParse(form.get('id'));
+  const peages = montant.safeParse(String(form.get('peages') ?? ''));
+  const voitures = z.coerce.number().int().min(1).max(10).safeParse(form.get('voitures') ?? 1);
+  const nuitees = z.coerce.number().int().min(0).max(60).safeParse(form.get('nuitees') ?? 0);
+  if (!evenement.success) return { erreur: messageErreur('P0002') };
+  if (!peages.success) return { erreur: 'Les péages : un montant en euros, par exemple 42 ou 42,50.' };
+  if (!voitures.success || !nuitees.success) return { erreur: 'Vérifie le nombre de voitures (1 à 10) et de nuitées (0 à 60).' };
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('enregistrer_frais_reels', {
+    p_id: evenement.data, p_peages: peages.data === '' ? null : Number(peages.data), p_voitures: voitures.data, p_nuitees: nuitees.data,
+  });
+  if (error) {
+    console.error('Frais réels', error);
+    return { erreur: messageErreur(error.code) };
+  }
+  refresh();
+  return {};
+}
+
+/** Le taux au km, une fois voté en bureau. Vide = pas encore voté. Réservé aux administrateurs (la base revérifie). */
+export async function reglerTauxKmAction(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
+  const taux = montant.safeParse(String(form.get('taux_km') ?? ''));
+  if (!taux.success || (taux.data !== '' && (Number(taux.data) <= 0 || Number(taux.data) > 5))) {
+    return { erreur: 'Le taux au km : un montant en euros entre 0,01 et 5, par exemple 0,45. Laisse vide s’il n’est pas encore voté.' };
+  }
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('regler_taux_km', { p_taux: taux.data === '' ? null : Number(taux.data) });
+  if (error) {
+    console.error('Taux au km', error);
+    return { erreur: error.code === '42501' ? 'Réservé aux administrateurs.' : messageErreur(error.code) };
+  }
+  refresh();
+  return {};
 }

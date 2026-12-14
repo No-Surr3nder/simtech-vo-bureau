@@ -4,12 +4,14 @@ import { ajouterJours, aujourdhuiParis } from '@/lib/taches/dates';
 import type { Personne } from '@/lib/taches/types';
 import type { Evenement, Presence, SorteEvenement } from './types';
 
-const CHAMPS = 'id, sorte, titre, jour, jour_fin, heure_debut, heure_fin, lieu, note, a_confirmer, membre, cree_par, annule_le';
+const CHAMPS = 'id, sorte, titre, jour, jour_fin, heure_debut, heure_fin, lieu, note, a_confirmer, membre, cree_par, annule_le, lieu_lon, lieu_lat, trajet_km, trajet_minutes, peages, voitures, nuitees';
 
 interface Ligne {
   id: string; sorte: SorteEvenement; titre: string; jour: string; jour_fin: string | null;
   heure_debut: string | null; heure_fin: string | null; lieu: string | null; note: string | null;
   a_confirmer: boolean; membre: string | null; cree_par: string; annule_le: string | null;
+  lieu_lon: number | null; lieu_lat: number | null; trajet_km: number | string | null; trajet_minutes: number | null;
+  peages: number | string | null; voitures: number; nuitees: number;
 }
 
 async function lirePrenoms(): Promise<Map<string, string>> {
@@ -26,6 +28,9 @@ const enEvenement = (l: Ligne, prenoms: Map<string, string>): Evenement => ({
   heureDebut: l.heure_debut?.slice(0, 5) ?? null, heureFin: l.heure_fin?.slice(0, 5) ?? null,
   lieu: l.lieu, note: l.note, aConfirmer: l.a_confirmer, membre: personne(l.membre, prenoms),
   creePar: personne(l.cree_par, prenoms), annule: l.annule_le !== null,
+  point: l.lieu_lon !== null && l.lieu_lat !== null ? { lon: l.lieu_lon, lat: l.lieu_lat } : null,
+  trajet: l.trajet_km !== null && l.trajet_minutes !== null ? { km: Number(l.trajet_km), minutes: l.trajet_minutes } : null,
+  peages: l.peages === null ? null : Number(l.peages), voitures: l.voitures, nuitees: l.nuitees,
 });
 
 /** Les événements qui finissent aujourd'hui ou plus tard, sur un an. La base filtre selon les droits. */
