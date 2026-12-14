@@ -14,7 +14,7 @@ import { Surligne } from './Surligne';
 export const OUVRIR_RECHERCHE = 'bureau:chercher';
 
 const ICONES: Record<Sorte | 'aller', NomTrace> = {
-  aller: 'fleche', dossier: 'dossier', devis: 'document', facture: 'euro', client: 'client', tache: 'tache', evenement: 'agenda', message: 'message', discussion: 'message', membre: 'membres',
+  aller: 'fleche', dossier: 'dossier', devis: 'document', facture: 'euro', avoir: 'euro', client: 'client', tache: 'tache', evenement: 'agenda', message: 'message', discussion: 'message', membre: 'membres',
 };
 const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
 

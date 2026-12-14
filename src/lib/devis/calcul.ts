@@ -3,8 +3,8 @@ import { LIBELLES_UNITE, type LigneSaisie, type Prestation } from './types';
 const EUROS = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const NOMBRE = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 
-/** « 6 150,00 € », avec une espace insécable classique (lisible partout, PDF compris). */
-export const euros = (n: number) => EUROS.format(n).replace(/[  ]/g, ' ');
+/** « 6 150,00 € », avec une espace insécable classique (lisible partout, PDF compris) ; « −150,00 € » avec un vrai signe moins. */
+export const euros = (n: number) => EUROS.format(n).replace(/[  ]/g, ' ').replace(/^-/, '−');
 export const nombre = (n: number) => NOMBRE.format(n).replace(/[  ]/g, ' ');
 const arrondi = (n: number) => Math.round(n * 100) / 100;
 

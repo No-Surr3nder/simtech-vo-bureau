@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
+import { AnnulerParAvoir } from '@/components/avoirs/AnnulerParAvoir';
 import { ApercuPdf } from '@/components/devis/ApercuPdf';
+import { LIBELLES_STATUT_AVOIR, type AvoirResume } from '@/lib/avoirs/types';
 import { detailQuantite, euros, montant, quantite } from '@/lib/devis/calcul';
 import { historiqueFacture } from '@/lib/factures/format';
 import { LIBELLES_STATUT_FACTURE, type Facture, type StatutFacture } from '@/lib/factures/types';
@@ -17,6 +19,8 @@ interface Props {
   messageParDefaut: string;
   moi: string;
   aujourdhui: string;
+  /** L'avoir qui annule (ou va annuler) cette facture. */
+  avoir: AvoirResume | null;
 }
 
 const TON: Record<StatutFacture, string> = {
@@ -25,7 +29,7 @@ const TON: Record<StatutFacture, string> = {
 const QUAND = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
 
 /** Une facture validée : figée, numérotée, son PDF rangé. On l'envoie, puis on note le paiement. */
-export function VueFactureValidee({ facture: f, dossier, clientNom, personnePublique, peutAgir, contacts, messageParDefaut, moi, aujourdhui }: Props) {
+export function VueFactureValidee({ facture: f, dossier, clientNom, personnePublique, peutAgir, contacts, messageParDefaut, moi, aujourdhui, avoir }: Props) {
   const pdf = `/factures/${f.id}/pdf?v=${encodeURIComponent(f.majLe)}`;
   return (
     <div className="ecran-devis">
@@ -42,12 +46,25 @@ export function VueFactureValidee({ facture: f, dossier, clientNom, personnePubl
         {f.statut === 'payee' && (
           <p className="bandeau-succes mt-4">Payée le {f.payeeLe ? dateLongue(f.payeeLe) : ''}{f.paiement ? ` (${f.paiement})` : ''}. <Link href={`/dossiers/${dossier.id}`} className="font-semibold underline underline-offset-2">Clore le dossier</Link></p>
         )}
-        {f.statut === 'annulee' && <p className="bandeau-clos mt-4">Facture annulée par un avoir. Elle garde son numéro.</p>}
+        {f.statut === 'annulee' && (
+          <p className="bandeau-clos mt-4">
+            Facture annulée{avoir?.numero ? ` par l’avoir ${avoir.numero}` : ' par un avoir'}. Elle garde son numéro.
+            {avoir && <> <Link href={`/avoirs/${avoir.id}`} className="font-semibold underline underline-offset-2">Voir l’avoir</Link></>}
+          </p>
+        )}
+        {f.statut !== 'annulee' && avoir && (
+          <p className="bandeau-avis mt-4">
+            Un avoir est en préparation pour annuler cette facture ({LIBELLES_STATUT_AVOIR[avoir.statut]}).{' '}
+            <Link href={`/avoirs/${avoir.id}`} className="font-semibold underline underline-offset-2">Voir l’avoir</Link>
+          </p>
+        )}
 
         <ActionsFactureValidee
           facture={{ id: f.id, numero: f.numero ?? '', statut: f.statut, envoyeeLe: f.envoyeeLe, envoyeePar: f.envoyeePar, envoyeeA: f.envoyeeA, echeance: f.echeance }}
           peutAgir={peutAgir} responsable={dossier.responsable} personnePublique={personnePublique} contacts={contacts} messageParDefaut={messageParDefaut} aujourdhui={aujourdhui}
         />
+
+        {peutAgir && !avoir && f.statut !== 'annulee' && <AnnulerParAvoir facture={f.id} numero={f.numero ?? ''} />}
 
         <TitreSection>Lignes</TitreSection>
         <div className="carte table-devis">

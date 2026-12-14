@@ -35,3 +35,14 @@ export async function fabriquerPdfFacture(p: PropsPiece): Promise<Buffer> {
     </Document>,
   );
 }
+
+/** L'avoir en PDF : une page, la facture qu'il annule, son motif, les montants en négatif. */
+export async function fabriquerPdfAvoir(p: PropsPiece): Promise<Buffer> {
+  enregistrerPolices();
+  const titre = p.numero ? `Avoir ${p.numero}` : `Avoir (brouillon) · ${p.client.nom}`;
+  return renderToBuffer(
+    <Document title={titre} author="SimTech-VO" subject={p.objet} creator="Bureau SimTech-VO" producer="Bureau SimTech-VO" language="fr-FR">
+      <PagePiece {...p} sorte="avoir" />
+    </Document>,
+  );
+}
