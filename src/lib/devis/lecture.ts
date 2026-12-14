@@ -24,7 +24,7 @@ export async function lirePrestations(): Promise<Prestation[]> {
 export async function lireDevis(id: string): Promise<Devis | null> {
   const supabase = await supabaseServeur();
   const { data, error } = await supabase.from('devis')
-    .select('id, dossier, numero, statut, objet, validite_jours, annexe_decharge, mentions, emis_le, total, cree_par, cree_le, maj_le, avis1_par, avis1_le, avis2_par, avis2_le, envoye_le, envoye_a, decide_le, pdf_chemin, pdf_empreinte, client')
+    .select('id, dossier, numero, statut, objet, validite_jours, annexe_decharge, mentions, emis_le, total, cree_par, cree_le, maj_le, avis1_par, avis1_le, avis2_par, avis2_le, envoye_le, envoye_a, decide_le, pdf_chemin, pdf_empreinte, client, lieu, lieu_lon, lieu_lat, trajet_km, trajet_minutes')
     .eq('id', id).maybeSingle();
   if (error) throw new Error(`Lecture d’un devis : ${error.message}`);
   if (!data) return null;
@@ -43,6 +43,8 @@ export async function lireDevis(id: string): Promise<Devis | null> {
     avis1: avis(data.avis1_par, data.avis1_le), avis2: avis(data.avis2_par, data.avis2_le),
     envoyeLe: data.envoye_le, envoyeA: data.envoye_a, decideLe: data.decide_le,
     pdfChemin: data.pdf_chemin, pdfEmpreinte: data.pdf_empreinte, clientFige: (data.client as ClientFige | null) ?? null,
+    lieu: data.lieu, lieuPoint: data.lieu_lon !== null && data.lieu_lat !== null ? { lon: data.lieu_lon, lat: data.lieu_lat } : null,
+    trajetKm: nombreOuNull(data.trajet_km), trajetMinutes: data.trajet_minutes,
     lignes: (lignes.data ?? []).map((l): LigneDevis => ({
       ordre: l.ordre, code: l.code, libelle: l.libelle, detail: l.detail ?? '', unite: l.unite as Unite,
       stagiaires: l.stagiaires, jours: l.jours, quantite: Number(l.quantite), prixSaisi: l.prix_saisi, prix: nombreOuNull(l.prix),
@@ -66,17 +68,29 @@ export async function lireDevisDuClient(client: string): Promise<(DevisResume & 
 }
 
 /** La formation du dossier pour le devis : la prochaine non annulée, sinon la dernière. */
-export interface FormationDevis { jour: string; jourFin: string | null; lieu: string | null; aConfirmer: boolean; trajetKm: number | null; nuitees: number }
+export interface FormationDevis { jour: string; jourFin: string | null; lieu: string | null; aConfirmer: boolean; trajetKm: number | null; nuitees: number; point: { lon: number; lat: number } | null }
 
 export async function lireFormationDuDossier(dossier: string): Promise<FormationDevis | null> {
   const supabase = await supabaseServeur();
-  const { data } = await supabase.from('evenements').select('jour, jour_fin, lieu, a_confirmer, annule_le, trajet_km, nuitees')
+  const { data } = await supabase.from('evenements').select('jour, jour_fin, lieu, lieu_lon, lieu_lat, a_confirmer, annule_le, trajet_km, nuitees')
     .eq('dossier', dossier).eq('sorte', 'formation').is('annule_le', null).order('jour');
   const liste = data ?? [];
   if (liste.length === 0) return null;
   const aujourdhui = aujourdhuiParis();
   const f = liste.find((e) => (e.jour_fin ?? e.jour) >= aujourdhui) ?? liste[liste.length - 1];
-  return { jour: f.jour, jourFin: f.jour_fin, lieu: f.lieu, aConfirmer: f.a_confirmer, trajetKm: f.trajet_km === null ? null : Number(f.trajet_km), nuitees: f.nuitees ?? 0 };
+  return {
+    jour: f.jour, jourFin: f.jour_fin, lieu: f.lieu, aConfirmer: f.a_confirmer, trajetKm: f.trajet_km === null ? null : Number(f.trajet_km), nuitees: f.nuitees ?? 0,
+    point: f.lieu_lon !== null && f.lieu_lat !== null ? { lon: f.lieu_lon, lat: f.lieu_lat } : null,
+  };
+}
+
+/** Le lieu tapé dans le dernier devis du dossier : la formation créée ensuite à l'agenda le reprend. */
+export async function lireLieuDuDossier(dossier: string): Promise<{ libelle: string; point: { lon: number; lat: number } | null } | null> {
+  const supabase = await supabaseServeur();
+  const { data } = await supabase.from('devis').select('lieu, lieu_lon, lieu_lat').eq('dossier', dossier).not('lieu', 'is', null)
+    .order('maj_le', { ascending: false }).limit(1).maybeSingle();
+  if (!data?.lieu) return null;
+  return { libelle: data.lieu, point: data.lieu_lon !== null && data.lieu_lat !== null ? { lon: data.lieu_lon, lat: data.lieu_lat } : null };
 }
 
 /** Les devis qui attendent quelque chose (un second avis, l'envoi, une réponse), pour l'accueil. */

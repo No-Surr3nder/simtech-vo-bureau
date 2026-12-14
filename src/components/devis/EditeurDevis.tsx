@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { useAnnonce } from '@/components/Annonces';
 import { Icone } from '@/components/Icone';
 import { ApercuPdf, useGrandEcran } from './ApercuPdf';
-import { donnerAvisAction, enregistrerDevisAction, retirerAvisAction, type DonneesDevis } from '@/lib/devis/actions';
+import { ChampLieuDevis, type IdeeLieu, type LieuChoisi } from './ChampLieuDevis';
+import { choisirLieuDevisAction, donnerAvisAction, enregistrerDevisAction, retirerAvisAction, type DonneesDevis } from '@/lib/devis/actions';
+import { avecDeplacement, forfaitDeplacement, resumeTrajet } from '@/lib/devis/deplacement';
+import type { Zone } from '@/lib/deplacement/types';
 import { euros, lirePrix, montant, nouvelleLigne, prixDeLigne, quantite, totalDevis } from '@/lib/devis/calcul';
 import { LIBELLES_STATUT, LIBELLES_UNITE, type Devis, type LigneSaisie, type Prestation } from '@/lib/devis/types';
 import { verifierDevis, type ContexteDevis } from '@/lib/devis/verification';
 
-/** Une ligne proposée d'après le dossier (le déplacement calculé par l'IGN, les nuitées). */
+/** Une ligne proposée d'après le dossier (les nuitées de la formation à l'agenda). */
 export interface Suggestion { code: string; texte: string; detail: string; quantite: number }
 
 interface Props {
@@ -28,6 +31,9 @@ interface Props {
   responsableId: string | null;
   /** Qui peut donner le second avis : « Loïc, Edouard ou Vincent ». */
   autres: string;
+  /** Des idées de lieu (l'adresse du client, le lieu à l'agenda) et les règles votées du déplacement. */
+  ideesLieu: IdeeLieu[];
+  deplacement: { depart: string; zones: Zone[] } | null;
 }
 
 /** D'où vient le prix d'une ligne : voté, à voter, VO à vérifier, ou tapé (sur devis). */
@@ -82,7 +88,7 @@ function MenuAjout({ prestations, voEnPlace, ajouter }: { prestations: Prestatio
   );
 }
 
-export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier, moi, responsableId, autres }: Props) {
+export function EditeurDevis({ devis, dossier, formation, prestations, suggestions, contexte, clientNom, peutModifier, moi, responsableId, autres, ideesLieu, deplacement }: Props) {
   const annoncer = useAnnonce();
   const catalogue = useMemo(() => new Map(prestations.map((p) => [p.code, p])), [prestations]);
   const vo = contexte.client.voEnPlace;
@@ -95,6 +101,7 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
   const [lignes, setLignes] = useState<LigneEtat[]>(() => devis.lignes.map(versEtat));
   const [enCours, demarrer] = useTransition();
   const [enregistreA, setEnregistreA] = useState<string | null>(null);
+  const [trajet, setTrajet] = useState({ lieu: devis.lieu, km: devis.trajetKm, minutes: devis.trajetMinutes, avertissement: undefined as string | undefined });
 
   const mode = (l: Pick<LigneSaisie, 'code'>): Mode => {
     const presta = l.code ? catalogue.get(l.code) : undefined;
@@ -103,9 +110,9 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
     return presta.prix === null ? 'a_voter' : 'vote';
   };
 
-  const donnees: DonneesDevis = {
+  const versDonnees = (ls: LigneEtat[]): DonneesDevis => ({
     objet, validiteJours: Number(validite), annexeDecharge: annexe, mentions,
-    lignes: lignes.map((l) => {
+    lignes: ls.map((l) => {
       const saisie = mode(l) === 'saisie';
       const formationJours = l.unite === 'stagiaire_jour';
       return {
@@ -114,7 +121,8 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
         prixSaisi: saisie, prix: saisie ? lirePrix(l.prixTexte) : null,
       };
     }),
-  };
+  });
+  const donnees = versDonnees(lignes);
   const empreinte = JSON.stringify(donnees);
   const [enregistree, setEnregistree] = useState(empreinte);
   const modifie = empreinte !== enregistree;
@@ -167,6 +175,45 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
       }
       setEnregistree(empreinteEnvoi);
       setEnregistreA(new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
+    });
+  };
+
+  // Le lieu choisi : l'IGN calcule la route, la ligne de déplacement prend la bonne zone, tout s'enregistre.
+  const choisirLieu = (choix: LieuChoisi) => {
+    if (!peutModifier) return;
+    demarrer(async () => {
+      const r = await choisirLieuDevisAction(devis.id, choix);
+      if (r.erreur) {
+        annoncer({ texte: r.erreur, erreur: true });
+        return;
+      }
+      setTrajet({ lieu: r.lieu ?? null, km: r.km ?? null, minutes: r.minutes ?? null, avertissement: r.avertissement });
+      if (r.km == null || !deplacement) {
+        annoncer(r.avertissement ? { texte: r.avertissement } : { texte: r.lieu ? 'Lieu noté.' : 'Lieu retiré.' });
+        return;
+      }
+      const f = forfaitDeplacement(r.km, deplacement.zones, deplacement.depart);
+      const presta = catalogue.get(f.code);
+      if (!presta) {
+        annoncer({ texte: `Lieu noté : ${f.resume}. Le forfait ${f.code} n’est plus au catalogue.` });
+        return;
+      }
+      const ligne = { ...versEtat({ ...nouvelleLigne(presta), detail: f.precision }), avecPrecision: true, prixTexte: vo === false ? prixEnTexte(f.zone.prix) : '' };
+      const nouvelles = avecDeplacement(lignes, ligne);
+      if (nouvelles === lignes) {
+        annoncer({ texte: `Lieu noté : ${f.resume}. Le forfait est déjà sur le devis.` });
+        return;
+      }
+      setLignes(nouvelles);
+      const envoi = versDonnees(nouvelles);
+      const enr = await enregistrerDevisAction(devis.id, envoi);
+      if (enr.erreur) {
+        annoncer({ texte: `Forfait ajouté, mais pas enregistré : ${enr.erreur}`, erreur: true });
+        return;
+      }
+      setEnregistree(JSON.stringify(envoi));
+      setEnregistreA(new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
+      annoncer({ texte: `Déplacement ${f.resume}${vo === false ? '' : ` : ${euros(f.zone.prix)}`}.` });
     });
   };
 
@@ -249,6 +296,18 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
           Objet
           <input className="champ" value={objet} onChange={(e) => setObjet(e.target.value)} maxLength={300} disabled={!peutModifier} placeholder="Formation chef d’agrès ventilation opérationnelle" />
         </label>
+
+        <div className="titre-section"><h2>Lieu de la formation</h2></div>
+        <div className="carte grid gap-2 p-4">
+          <ChampLieuDevis key={devis.lieu ?? ''} lieu={trajet.lieu} idees={ideesLieu} enCours={enCours} desactive={!peutModifier} choisir={choisirLieu} />
+          <p className="text-sm text-doux" role="status">
+            {trajet.km != null && deplacement
+              ? `${resumeTrajet(trajet.km, trajet.minutes, deplacement.zones, deplacement.depart)}. Le forfait de déplacement suit le lieu.`
+              : trajet.avertissement ?? (trajet.lieu
+                ? 'Lieu noté. Choisis une proposition de l’IGN pour calculer la route et le forfait.'
+                : `Tape la commune ou l’adresse : l’appli calcule la route depuis ${deplacement?.depart ?? 'le départ voté'} et ajoute le forfait de déplacement voté.`)}
+          </p>
+        </div>
 
         <div className="titre-section">
           <h2>Prestations</h2>

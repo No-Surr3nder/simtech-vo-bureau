@@ -3,6 +3,8 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { calculerTrajet, chercherLieux } from '@/lib/deplacement/ign';
+import { lireReglesDeplacement } from '@/lib/deplacement/lecture';
 import { adresseAsso, envoyerMail, gabaritClient } from '@/lib/mail';
 import { membreCourant } from '@/lib/membres/courant';
 import { pousserApres } from '@/lib/notifications/pousser';
@@ -200,4 +202,78 @@ export async function deciderDevisAction(devis: string, issue: 'accepte' | 'refu
   if (issue === 'accepte') pousserApres();
   refresh();
   return {};
+}
+
+export interface ResultatLieu {
+  erreur?: string;
+  /** Le lieu retenu (le libellé de l'IGN quand il l'a trouvé), et la route depuis le départ voté. */
+  lieu?: string | null;
+  km?: number | null;
+  minutes?: number | null;
+  /** Ce qui n'a pas pu se faire, sans bloquer : le lieu est noté, le forfait attendra. */
+  avertissement?: string;
+}
+
+const schemaLieu = z.object({
+  libelle: z.string().trim().max(300, 'Un lieu fait 300 caractères au plus.'),
+  lon: z.number().min(-180).max(180).nullable(),
+  lat: z.number().min(-90).max(90).nullable(),
+});
+
+/**
+ * Le lieu de la formation, tapé dans le devis : l'IGN le trouve (si on n'a pas choisi une de ses
+ * propositions), calcule la route depuis le départ voté, et le devis garde le tout. L'écran met
+ * ensuite la ligne de déplacement à la bonne zone. L'IGN muet ne bloque rien : le lieu est noté.
+ */
+export async function choisirLieuDevisAction(devis: string, choix: z.input<typeof schemaLieu>): Promise<ResultatLieu> {
+  if (!id.safeParse(devis).success) return { erreur: messageErreur('P0002') };
+  const lu = schemaLieu.safeParse(choix);
+  if (!lu.success) return { erreur: lu.error.issues[0]?.message ?? 'Vérifie le lieu.' };
+  const { libelle } = lu.data;
+  const supabase = await supabaseServeur();
+  const noter = async (lieu: string | null, point: { lon: number; lat: number } | null, km: number | null, minutes: number | null) => {
+    const { error } = await supabase.rpc('enregistrer_lieu_devis', {
+      p_id: devis, p_lieu: lieu, p_lon: point?.lon ?? null, p_lat: point?.lat ?? null, p_km: km, p_minutes: minutes,
+    });
+    return error;
+  };
+  if (!libelle || /^https?:\/\//i.test(libelle)) {
+    const error = await noter(null, null, null, null);
+    if (error) return { erreur: messageErreur(error.code) };
+    refresh();
+    return { lieu: null, km: null, minutes: null };
+  }
+
+  let point = lu.data.lon !== null && lu.data.lat !== null ? { lon: lu.data.lon, lat: lu.data.lat } : null;
+  let lieu = libelle;
+  let avertissement: string | undefined;
+  let km: number | null = null;
+  let minutes: number | null = null;
+  try {
+    if (!point) {
+      const trouve = (await chercherLieux(libelle, 1))[0];
+      if (trouve) {
+        point = { lon: trouve.lon, lat: trouve.lat };
+        lieu = trouve.libelle;
+      } else {
+        avertissement = 'Lieu noté, mais l’IGN ne le trouve pas : choisis une de ses propositions pour calculer le déplacement.';
+      }
+    }
+    const regles = point ? await lireReglesDeplacement() : null;
+    if (point && regles) {
+      const trajet = await calculerTrajet(regles.depart, point);
+      km = trajet.km;
+      minutes = trajet.minutes;
+    }
+  } catch (erreur) {
+    console.error('Lieu du devis', erreur);
+    avertissement = 'Lieu noté. L’IGN ne répond pas : choisis le lieu à nouveau dans un instant pour calculer le déplacement.';
+  }
+  const error = await noter(lieu, point, km, minutes);
+  if (error) {
+    console.error('Lieu du devis', error);
+    return { erreur: messageErreur(error.code) };
+  }
+  refresh();
+  return { lieu, km, minutes, avertissement };
 }

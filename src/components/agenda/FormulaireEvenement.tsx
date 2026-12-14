@@ -13,6 +13,8 @@ interface Props {
   dossiers?: { id: string; nom: string }[];
   dossierInitial?: string;
   titreInitial?: string;
+  /** Une formation créée depuis un dossier reprend le lieu tapé dans son devis. */
+  lieuInitial?: { libelle: string; point: { lon: number; lat: number } | null };
 }
 
 const SORTES: { cle: SorteEvenement; libelle: string }[] = [
@@ -20,7 +22,7 @@ const SORTES: { cle: SorteEvenement; libelle: string }[] = [
 ];
 
 /** Un événement : quoi, quand, où. Une absence : qui, du… au… */
-export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial }: Props) {
+export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial, lieuInitial }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerEvenementAction, {});
   const [sorte, setSorte] = useState<SorteEvenement>(evenement?.sorte ?? sorteInitiale);
   const [journee, setJournee] = useState(evenement ? !evenement.heureDebut : false);
@@ -70,7 +72,7 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
       {!absence && (sorte === 'formation' ? (
             <div className="grid gap-1.5">
               <span className="etiquette">Où <span className="font-normal text-doux">(pour calculer le déplacement)</span></span>
-              <ChampLieu valeurInitiale={evenement?.lieu ?? ''} pointInitial={evenement?.point ?? null} />
+              <ChampLieu valeurInitiale={evenement?.lieu ?? lieuInitial?.libelle ?? ''} pointInitial={evenement ? evenement.point ?? null : lieuInitial?.point ?? null} />
             </div>
           ) : (
             <label className="grid gap-1.5">

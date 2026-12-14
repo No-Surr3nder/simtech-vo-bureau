@@ -75,6 +75,11 @@ export interface Devis {
   pdfEmpreinte: string | null;
   /** Le client tel qu'il était à la validation (figé sur la pièce). */
   clientFige: ClientFige | null;
+  /** Le lieu de la formation, son point (IGN) et la route depuis le départ voté. */
+  lieu: string | null;
+  lieuPoint: { lon: number; lat: number } | null;
+  trajetKm: number | null;
+  trajetMinutes: number | null;
 }
 
 export interface ClientFige {
