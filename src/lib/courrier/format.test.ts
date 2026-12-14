@@ -9,7 +9,7 @@ function mail(p: Partial<Mail> = {}): Mail {
   return {
     id: `m${n}`, messageId: `<m${n}@exemple.fr>`, fil: `<m${n}@exemple.fr>`, sortant: false, deNom: 'Paul Exemple', deAdresse: 'paul@sdis.exemple.fr',
     a: ['contact@exemple.fr'], objet: 'Demande de formation', recuLe: '2027-01-20T09:00:00Z', texte: 'Bonjour, nous voudrions…', pieces: [],
-    publicite: false, reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, ...p,
+    publicite: false, reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, ...p,
   };
 }
 
@@ -96,5 +96,10 @@ describe('courrier : écriture', () => {
     ]);
     expect(recu).toMatchObject({ titre: 'Paul Exemple a écrit', texte: 'Devis D-2027-004 · Le devis nous va.', lien: '/courrier/a1' });
     expect(envoye).toMatchObject({ titre: 'Mail envoyé à paul@sdis.exemple.fr', texte: 'Devis' });
+    const [toi, loic] = evenementsDesMails([
+      mail({ sortant: true, a: ['paul@sdis.exemple.fr'], envoyePar: { id: MOI, prenom: 'Julien' } }),
+      mail({ sortant: true, a: ['paul@sdis.exemple.fr'], envoyePar: { id: 'loic', prenom: 'Loïc' } }),
+    ], MOI);
+    expect([toi!.titre, loic!.titre]).toEqual(['Tu as répondu à paul@sdis.exemple.fr', 'Loïc a répondu à paul@sdis.exemple.fr']);
   });
 });

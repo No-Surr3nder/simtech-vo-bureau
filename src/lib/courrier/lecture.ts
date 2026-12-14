@@ -3,12 +3,12 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import type { Personne } from '@/lib/taches/types';
 import type { EtatMail, Mail, PieceMail } from './types';
 
-const CHAMPS = 'id, message_id, fil, sortant, de_nom, de_adresse, a, objet, recu_le, texte, pieces, publicite, reference, dossier, client, etat, pris_par, traite_par, traite_le, tache';
+const CHAMPS = 'id, message_id, fil, sortant, de_nom, de_adresse, a, objet, recu_le, texte, pieces, publicite, reference, dossier, client, etat, pris_par, traite_par, traite_le, tache, envoye_par';
 
 interface Ligne {
   id: string; message_id: string; fil: string; sortant: boolean; de_nom: string | null; de_adresse: string; a: string[]; objet: string;
   recu_le: string; texte: string; pieces: PieceMail[]; publicite: boolean; reference: string | null; dossier: string | null; client: string | null;
-  etat: EtatMail; pris_par: string | null; traite_par: string | null; traite_le: string | null; tache: string | null;
+  etat: EtatMail; pris_par: string | null; traite_par: string | null; traite_le: string | null; tache: string | null; envoye_par: string | null;
 }
 
 /** Les noms des membres, des dossiers et des clients des mails lus (une requête par table). */
@@ -32,6 +32,7 @@ async function assembler(lignes: Ligne[], { texteCourt = false } = {}): Promise<
     reference: l.reference, dossier: l.dossier && titres.has(l.dossier) ? { id: l.dossier, titre: titres.get(l.dossier)! } : null,
     client: l.client && noms.has(l.client) ? { id: l.client, nom: noms.get(l.client)! } : null,
     etat: l.etat, prisPar: personne(l.pris_par), traitePar: personne(l.traite_par), traiteLe: l.traite_le, tache: l.tache,
+    envoyePar: personne(l.envoye_par),
   }));
 }
 

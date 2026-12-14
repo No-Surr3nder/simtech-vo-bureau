@@ -141,11 +141,16 @@ export function pointsDuCourrier(liste: Conversation[], moi: string, suiveurs: M
   return points;
 }
 
-/** Les mails d'un dossier, dans son fil : qui a écrit, ce que l'asso a envoyé. */
-export function evenementsDesMails(mails: Mail[]): EvenementFil[] {
+/** Les mails d'un dossier, dans son fil : qui a écrit, ce que l'asso a envoyé, qui a répondu. */
+export function evenementsDesMails(mails: Mail[], moi?: string): EvenementFil[] {
+  const titre = (m: Mail) => {
+    if (!m.sortant) return `${expediteur(m)} a écrit`;
+    if (!m.envoyePar) return `Mail envoyé à ${autrePartie(m)}`;
+    return m.envoyePar.id === moi ? `Tu as répondu à ${autrePartie(m)}` : `${m.envoyePar.prenom} a répondu à ${autrePartie(m)}`;
+  };
   return mails.map((m) => ({
-    cle: `m${m.id}`, le: m.recuLe, auteur: null, mot: false, lien: `/courrier/${m.id}`,
-    titre: m.sortant ? `Mail envoyé à ${autrePartie(m)}` : `${expediteur(m)} a écrit`,
+    cle: `m${m.id}`, le: m.recuLe, auteur: m.envoyePar?.id ?? null, mot: false, lien: `/courrier/${m.id}`,
+    titre: titre(m),
     texte: `${objetPropre(m.objet)}${m.texte ? ` · ${apercu(m.texte, 120)}` : ''}`,
   }));
 }

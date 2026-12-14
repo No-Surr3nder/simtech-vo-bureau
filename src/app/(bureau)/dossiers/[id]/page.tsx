@@ -29,7 +29,7 @@ export default async function PageDossier({ params }: PageProps<'/dossiers/[id]'
       dossier={dossier}
       devis={devis}
       factures={factures}
-      evenements={[...filDeDossier(fil.journal, fil.notes, prenoms, moi.id, fil.devis), ...evenementsDesMails(mails)].sort((x, y) => (x.le < y.le ? -1 : x.le > y.le ? 1 : 0))}
+      evenements={[...filDeDossier(fil.journal, fil.notes, prenoms, moi.id, fil.devis), ...evenementsDesMails(mails, moi.id)].sort((x, y) => (x.le < y.le ? -1 : x.le > y.le ? 1 : 0))}
       taches={taches}
       membres={membres}
       moi={{ id: moi.id, prenom: moi.prenom, admin: moi.estAdmin }}
