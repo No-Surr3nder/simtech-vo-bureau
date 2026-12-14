@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { Lieu } from '@/lib/deplacement/types';
+import { useLieux } from './useLieux';
 
 /**
  * « Où » d'une formation : on tape une commune ou une adresse, l'IGN propose des lieux.
@@ -10,36 +11,15 @@ import type { Lieu } from '@/lib/deplacement/types';
 export function ChampLieu({ valeurInitiale, pointInitial }: { valeurInitiale: string; pointInitial: { lon: number; lat: number } | null }) {
   const [texte, setTexte] = useState(valeurInitiale);
   const [choisi, setChoisi] = useState<{ libelle: string; lon: number; lat: number } | null>(pointInitial ? { libelle: valeurInitiale, ...pointInitial } : null);
-  const [lieux, setLieux] = useState<Lieu[]>([]);
   const [actif, setActif] = useState(-1);
   const [ouvert, setOuvert] = useState(false);
-  const [message, setMessage] = useState<string>();
   const liste = useId();
-  const demande = useRef(0);
-
-  useEffect(() => {
-    const q = texte.trim();
-    if (!ouvert || q.length < 3 || /^https?:\/\//i.test(q) || choisi?.libelle === texte) return;
-    const numero = ++demande.current;
-    const minuteur = setTimeout(async () => {
-      try {
-        const reponse = await fetch(`/lieux?q=${encodeURIComponent(q)}`);
-        const donnees = (await reponse.json()) as { lieux: Lieu[]; erreur?: string };
-        if (numero !== demande.current) return;
-        setLieux(donnees.lieux);
-        setMessage(donnees.erreur);
-        setActif(-1);
-      } catch {
-        if (numero === demande.current) setMessage('La recherche de lieux ne répond pas. Tape l’adresse, elle sera cherchée à l’enregistrement.');
-      }
-    }, 250);
-    return () => clearTimeout(minuteur);
-  }, [texte, ouvert, choisi]);
+  const { lieux, message, vider } = useLieux(texte, ouvert, choisi?.libelle === texte);
 
   function choisir(l: Lieu) {
     setTexte(l.libelle);
     setChoisi({ libelle: l.libelle, lon: l.lon, lat: l.lat });
-    setLieux([]);
+    vider();
     setOuvert(false);
   }
 
@@ -50,7 +30,7 @@ export function ChampLieu({ valeurInitiale, pointInitial }: { valeurInitiale: st
       <input name="lieu" value={texte} maxLength={300} autoComplete="off" className="champ"
         placeholder="SDIS, commune ou adresse" role="combobox" aria-expanded={visibles.length > 0} aria-controls={liste} aria-autocomplete="list"
         aria-activedescendant={actif >= 0 ? `${liste}-${actif}` : undefined}
-        onChange={(e) => { setTexte(e.target.value); setOuvert(true); }}
+        onChange={(e) => { setTexte(e.target.value); setOuvert(true); setActif(-1); }}
         onFocus={() => setOuvert(true)}
         onBlur={() => setTimeout(() => setOuvert(false), 150)}
         onKeyDown={(e) => {

@@ -7,6 +7,7 @@ import { pdfDeLaPiece, pourFichier } from '@/lib/pieces/archive';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { detailQuantite, montant, quantite } from './calcul';
+import { texteFormationDevis } from './deplacement';
 import { lireFormationDuDossier } from './lecture';
 import { estModifiable, type Devis } from './types';
 
@@ -27,13 +28,15 @@ async function contenu(devis: Devis): Promise<PdfDevis | null> {
     : vivant && { nom: vivant.nom, service: vivant.service, adresse: vivant.adresse, codePostal: vivant.codePostal, ville: vivant.ville, siret: vivant.siret, personnePublique: vivant.personnePublique };
   if (!client) return null;
   const dates = formation ? `${datesFormation(formation.jour, formation.jourFin)}${formation.aConfirmer ? ' (à confirmer)' : ''}` : null;
+  // Le lieu tapé dans le devis, sinon celui de la formation à l'agenda.
+  const lieu = devis.lieu ?? formation?.lieu ?? null;
   return {
     numero: devis.numero, objet: devis.objet, date: devis.emisLe ?? aujourdhuiParis(), validiteJours: devis.validiteJours,
     mentions: devis.mentions, annexeDecharge: devis.annexeDecharge, total: devis.total, identite, decharge,
     brouillon: estModifiable(devis.statut), client,
-    formation: dates ? [dates, formation?.lieu].filter(Boolean).join(' · ') : null,
+    formation: texteFormationDevis(dates, lieu),
     lignes: devis.lignes.map((l) => ({ libelle: l.libelle, precision: l.detail, quantite: detailQuantite(l), prix: l.prix, montant: montant(quantite(l), l.prix) })),
-    accueil: { structure: [client.nom, client.service].filter(Boolean).join(' · '), site: formation?.lieu ?? null, dates },
+    accueil: { structure: [client.nom, client.service].filter(Boolean).join(' · '), site: lieu, dates },
   };
 }
 
