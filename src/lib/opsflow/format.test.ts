@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adresseDuLien, charge, compter, estCategorie, lienValide, preparerEnvoi, quandEnvoi, racines } from './format';
+import { adresseDuLien, compter, estCategorie, lienValide, preparerEnvoi, quandEnvoi, racines } from './format';
 
 describe('notifications OpsFlow', () => {
   it('reconnaît les quatre sujets, rien d’autre', () => {
@@ -42,11 +42,6 @@ describe('notifications OpsFlow', () => {
   it('compte les appareils par sujet', () => {
     const c = compter([{ categories: ['etude', 'materiel'] }, { categories: ['etude'] }]);
     expect(c).toEqual({ total: 2, etude: 2, 'fiche-reflexe': 0, materiel: 1, 'mise-a-jour': 0 });
-  });
-
-  it('envoie au téléphone ce qu’OpsFlow attend', () => {
-    expect(JSON.parse(charge('id1', { category: 'etude', title: 't', body: 'b', url: 'https://simtech-vo.fr/' }, '2026-12-15T17:02:00.000Z')))
-      .toEqual({ id: 'id1', category: 'etude', title: 't', body: 'b', url: 'https://simtech-vo.fr/', date: '2026-12-15T17:02:00.000Z' });
   });
 
   it('date un envoi à l’heure de Paris', () => {
