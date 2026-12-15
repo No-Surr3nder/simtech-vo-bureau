@@ -41,8 +41,6 @@ export function compter(abonnes: readonly Pick<AbonneOpsflow, 'categories'>[]): 
   return { total: abonnes.length, ...par } as Comptes;
 }
 
-/** Ce que reçoit le téléphone (le service d'OpsFlow l'affiche et le range). */
-export const charge = (id: string, n: NotificationOpsflow, date: string) => JSON.stringify({ id, category: n.category, title: n.title, body: n.body, url: n.url, date });
 
 const JOUR = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 const HEURE = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' });

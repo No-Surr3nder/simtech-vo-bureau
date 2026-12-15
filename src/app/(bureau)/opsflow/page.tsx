@@ -23,7 +23,7 @@ async function lire(): Promise<Lecture> {
 
 /** Prévenir les téléphones abonnés dans OpsFlow (reprise de l'espace membres du site) : le bureau seul. */
 export default async function NotificationsOpsflow() {
-  const moi = await exigerBureau();
+  await exigerBureau();
   const lecture = await lire();
   return (
     <div className="contenu contenu-etroit">
@@ -35,14 +35,7 @@ export default async function NotificationsOpsflow() {
           <p className="mt-1 text-doux">
             {lecture.comptes.total === 0 ? 'Aucun téléphone abonné pour l’instant.' : `${lecture.comptes.total} téléphone${lecture.comptes.total > 1 ? 's' : ''} abonné${lecture.comptes.total > 1 ? 's' : ''}, chacun aux sujets qu’il a choisis dans OpsFlow.`}
           </p>
-          {!lecture.branche && (
-            <div className="alerte mt-4">
-              <b>L’envoi n’est pas encore branché.</b>{' '}
-              {moi.estAdmin
-                ? 'Recopie OPSFLOW_VAPID_PUBLIC et OPSFLOW_VAPID_PRIVATE (les mêmes que sur le site, dans Bitwarden) dans Vercel, projet simtech-vo-bureau, en type Sensitive.'
-                : 'Un administrateur doit ranger les clés d’OpsFlow dans Vercel.'}
-            </div>
-          )}
+          {!lecture.branche && <p className="alerte mt-4"><b>Ceci est un aperçu.</b> Rien n’y part chez les vrais abonnés : l’envoi ne marche que sur bureau.simtech-vo.fr.</p>}
           <TitreSection>Prévenir</TitreSection>
           <EnvoyerOpsflow comptes={lecture.comptes} branche={lecture.branche} />
           <TitreSection>Déjà parties</TitreSection>
