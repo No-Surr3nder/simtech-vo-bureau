@@ -5,7 +5,7 @@ import type { Mail } from './types';
 const mail = (p: Partial<Mail>): Mail => ({
   id: 'm', messageId: '<m@exemple.fr>', fil: '<m@exemple.fr>', sortant: false, deNom: 'Paul Exemple', deAdresse: 'paul@sdis.exemple.fr',
   a: ['contact@exemple.fr'], objet: 'Devis', recuLe: '2027-01-12T15:42:00Z', texte: 'Bonjour,\n\nLe devis nous va.', pieces: [], publicite: false,
-  reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, ...p,
+  reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, boite: null, ...p,
 });
 
 describe('répondre à un mail', () => {

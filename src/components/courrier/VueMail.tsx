@@ -22,12 +22,14 @@ interface Props {
   pieces?: PieceAJoindre[];
   /** Ma boîte (prénom@) : visible par moi seul ; pas de « Je m'en occupe », la réponse part de mon adresse. */
   perso?: { adresse: string };
+  /** Un mail de la boîte d'un autre membre, partagé dans un dossier : on le lit, on n'y touche pas. */
+  partagePar?: string;
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar }: Props) {
   const bouton = perso
     ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
     : boutonMail(c, moi.id, mail.sortant);
@@ -90,7 +92,13 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
       <Link href={perso ? '/boite' : '/courrier'} className="retour lg:hidden">‹ {perso ? 'Ma boîte' : 'L’asso'}</Link>
       <div className="entete-detail">
         <div className="min-w-0">
-          {perso
+          {partagePar
+            ? (
+              <p className="meta inline-flex items-center gap-1.5">
+                <Icone nom="cadenas" className="size-3.5" /> Boîte de {partagePar} · partagé dans le dossier
+              </p>
+            )
+            : perso
             ? (
               <p className="meta inline-flex items-center gap-1.5">
                 <Icone nom="cadenas" className="size-3.5" /> Ma boîte · visible par toi seul · <b className="font-semibold text-encre">{etat}</b>
@@ -104,10 +112,10 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
             )}
           <h1 className="titre-page mt-0.5">{objetPropre(mail.objet)}</h1>
         </div>
-        <div className="flex items-center gap-2">
+        {!partagePar && <div className="flex items-center gap-2">
           {bouton && <BoutonMail id={mail.id} bouton={bouton} />}
           <MenuMail id={mail.id} conversation={c} moi={moi.id} admin={moi.admin} tache={fil.find((m) => m.tache)?.tache ?? null} />
-        </div>
+        </div>}
       </div>
 
       <div className="colonnes-detail">
@@ -115,7 +123,9 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
           <TitreSection>{fil.length > 1 ? `La conversation · ${fil.length} mails` : 'Le mail'}</TitreSection>
           {anciens.map((m) => carte(m, true))}
           {recents.map((m) => carte(m))}
-          {autreQuiSOccupe
+          {partagePar
+            ? <p className="carte mt-3 p-4 text-doux">{partagePar} a partagé cette conversation depuis sa boîte : c’est lui qui y répond.</p>
+            : autreQuiSOccupe
             ? <p className="carte mt-3 p-4 text-doux">{autreQuiSOccupe.prenom} s’en occupe : c’est lui qui répond. Laisse-lui un mot dans le dossier si besoin.</p>
             : cible && a && (
               <RepondreMail
@@ -141,8 +151,8 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
             {mail.reference && <div><dt>Pièce citée</dt><dd>{mail.reference}</dd></div>}
             <div><dt>Reçu</dt><dd className="whitespace-nowrap">{quand(mail.recuLe, aujourdhui)}</dd></div>
           </dl>
-          <TitreSection>{perso ? 'Partager avec le bureau' : 'Dossier'}</TitreSection>
-          <div className="carte">
+          {!partagePar && <TitreSection>{perso ? 'Partager avec le bureau' : 'Dossier'}</TitreSection>}
+          {!partagePar && <div className="carte">
             {perso
               ? c.dossier
                 ? <p className="px-4 pt-4 text-sm">Partagé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : le bureau voit cette conversation, et seulement elle.</p>
@@ -151,7 +161,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
                 ? <p className="px-4 pt-4 text-sm">Rangé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : il apparaît dans son fil.</p>
                 : <p className="px-4 pt-4 text-sm text-doux">Pas encore rangé. Choisis le dossier de cette affaire.</p>}
             <RangerMail id={mail.id} dossier={c.dossier?.id ?? null} dossiers={dossiers} partager={!!perso} />
-          </div>
+          </div>}
         </aside>
       </div>
     </div>

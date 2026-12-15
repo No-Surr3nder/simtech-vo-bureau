@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { adresseAsso } from '@/lib/mail';
 import { membreCourant } from '@/lib/membres/courant';
 import { estDuBureau } from '@/lib/roles';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import { pdfDuDevis } from '@/lib/devis/pdf';
 import { lireDevis } from '@/lib/devis/lecture';
@@ -139,11 +140,20 @@ export async function repondreMailAction(mail: string, texte: string, cles: stri
   if (!id.safeParse(mail).success) return { erreur: messageErreur('P0002') };
   const lu = texteReponse.safeParse(texte);
   if (!lu.success) return { erreur: lu.error.issues[0]?.message };
-  const adresse = adresseAsso();
-  if (!adresse) return { erreur: 'La boîte de l’asso n’est pas réglée : la réponse ne peut pas partir.' };
-
   const conversation = await lireConversation(mail);
   if (!conversation) return { erreur: messageErreur('P0002') };
+  // Ma boîte : la réponse part de mon adresse, avec le compte de ma boîte (pris au coffre par le serveur seul).
+  const perso = conversation.mail.boite;
+  if (perso && perso.id !== moi.id) return { erreur: 'Ce mail est dans la boîte d’un autre membre : lui seul y répond.' };
+  let compte: { utilisateur: string; motDePasse: string } | undefined;
+  if (perso) {
+    const { data } = await supabaseAdmin().rpc('acces_boite', { p_membre: moi.id });
+    const acces = (data as { adresse: string; mot_de_passe: string }[] | null)?.[0];
+    if (!acces) return { erreur: 'Ta boîte n’est plus branchée : rebranche-la dans Réglages.' };
+    compte = { utilisateur: acces.adresse, motDePasse: acces.mot_de_passe };
+  }
+  const adresse = compte?.utilisateur ?? adresseAsso();
+  if (!adresse) return { erreur: 'La boîte de l’asso n’est pas réglée : la réponse ne peut pas partir.' };
   const [c] = conversations(conversation.fil);
   if (c?.etat === 'en_cours' && c.prisPar && c.prisPar.id !== moi.id) return { erreur: `${c.prisPar.prenom} s’en occupe : laisse-lui la réponse.` };
   const cible = mailARepondre(conversation.fil);
@@ -174,7 +184,7 @@ export async function repondreMailAction(mail: string, texte: string, cles: stri
     ({ rangee } = await envoyerReponse({
       nomExpediteur: `${moi.prenom} ${moi.nom} · SimTech-VO`, adresseAsso: adresse, a, objet,
       texte: texteEnvoye(lu.data, cible), html: htmlEnvoye(lu.data, cible), messageId, ...enTetesFil(cible),
-      pieces: pieces.map((p) => ({ nom: p.nom, contenu: p.contenu, type: 'application/pdf' })),
+      pieces: pieces.map((p) => ({ nom: p.nom, contenu: p.contenu, type: 'application/pdf' })), compte,
     }));
   } catch (erreur) {
     console.error('Réponse non envoyée', erreur);

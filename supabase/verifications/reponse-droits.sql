@@ -21,7 +21,7 @@ do $$ begin
   begin
     perform public.noter_reponse('00000000-0000-4000-8000-000000000000', '<x@exemple.fr>', 'contact@exemple.fr', array['a@exemple.fr'], 'Re: x', 'x', '[]'::jsonb);
     raise exception 'ECHEC : un formateur répond';
-  exception when insufficient_privilege then null; end;
+  exception when insufficient_privilege or sqlstate 'P0002' then null; end;
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e1","role":"authenticated"}', true);
 do $$

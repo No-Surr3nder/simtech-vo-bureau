@@ -12,7 +12,7 @@ import { LignePointDevis } from '@/components/devis/LignePointDevis';
 import { pointsDesAvoirs } from '@/lib/avoirs/format';
 import { lireAvoirsEnCours } from '@/lib/avoirs/lecture';
 import type { AvoirEnCours } from '@/lib/avoirs/types';
-import { pointsDuCourrier, conversations } from '@/lib/courrier/format';
+import { conversations, pointsDeMaBoite, pointsDuCourrier } from '@/lib/courrier/format';
 import { lireCourrierEnCours } from '@/lib/courrier/lecture';
 import type { Mail } from '@/lib/courrier/types';
 import { pointsDesDevis } from '@/lib/devis/format';
@@ -44,13 +44,14 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
     bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
     bureau ? lireFacturesEnCours() : Promise.resolve<FactureEnCours[]>([]),
     bureau ? lireAvoirsEnCours() : Promise.resolve<AvoirEnCours[]>([]),
     bureau ? lireCourrierEnCours() : Promise.resolve<Mail[]>([]),
+    bureau ? lireCourrierEnCours(membre.id) : Promise.resolve<Mail[]>([]),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
@@ -61,6 +62,7 @@ export default async function Accueil() {
     ...pointsDesDossiers(dossiers, membre.id, aujourdhui), ...pointsDesDevis(devisEnCours, membre.id, aujourdhui),
     ...pointsDesFactures(facturesEnCours, membre.id, aujourdhui), ...pointsDesAvoirs(avoirsEnCours, membre.id),
     ...pointsDuCourrier(conversations(mails), membre.id, suiveurs(dossiers), aujourdhui),
+    ...pointsDeMaBoite(conversations(mesMails), aujourdhui),
   ];
   const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
   const tesDossiers = dossiers.filter((d) => !d.closLe && suitLeDossier(d, membre.id));

@@ -29,6 +29,8 @@ export interface Mail {
   tache: string | null;
   /** Le membre qui a répondu depuis l'appli. */
   envoyePar: Personne | null;
+  /** Vide : contact@. Sinon : la boîte perso de ce membre (lui seul la voit, sauf partage dans un dossier). */
+  boite: Personne | null;
 }
 
 /** Une conversation : les mails d'un même fil, vus d'un bloc. */

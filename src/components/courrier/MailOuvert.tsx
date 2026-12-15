@@ -1,0 +1,49 @@
+import { notFound, redirect } from 'next/navigation';
+import { conversations } from '@/lib/courrier/format';
+import { lireConversation, lireDossiersOuverts, lireMaBoite } from '@/lib/courrier/lecture';
+import { piecesAJoindre } from '@/lib/courrier/reponse';
+import { lireDevisDuDossier } from '@/lib/devis/lecture';
+import { lireFacturesDuDossier } from '@/lib/factures/lecture';
+import { adresseAsso } from '@/lib/mail';
+import { exigerBureau } from '@/lib/membres/courant';
+import { libelleRole } from '@/lib/roles';
+import { aujourdhuiParis } from '@/lib/taches/dates';
+import { VueMail } from './VueMail';
+
+/**
+ * Un mail ouvert, de contact@ (/courrier) ou de ma boîte (/boite). Chaque mail s'ouvre à sa place ;
+ * un mail de la boîte d'un autre membre, partagé dans un dossier, se lit sans rien pouvoir y faire.
+ */
+export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boite' }) {
+  const moi = await exigerBureau();
+  const lu = await lireConversation(id);
+  if (!lu) notFound();
+  const proprietaire = lu.mail.boite;
+  if (proprietaire?.id === moi.id && ou !== 'boite') redirect(`/boite/${id}`);
+  if (!proprietaire && ou !== 'courrier') redirect(`/courrier/${id}`);
+  if (proprietaire && proprietaire.id !== moi.id && ou !== 'courrier') redirect(`/courrier/${id}`);
+
+  const [conversation] = conversations(lu.fil);
+  const dossier = conversation?.dossier?.id;
+  const [dossiers, devis, factures, maBoite] = await Promise.all([
+    lireDossiersOuverts(),
+    dossier ? lireDevisDuDossier(dossier) : Promise.resolve([]),
+    dossier ? lireFacturesDuDossier(dossier) : Promise.resolve([]),
+    proprietaire?.id === moi.id ? lireMaBoite(moi.id) : Promise.resolve(null),
+  ]);
+  return (
+    <VueMail
+      key={id}
+      mail={lu.mail}
+      conversation={conversation!}
+      fil={lu.fil}
+      dossiers={dossiers}
+      moi={{ id: moi.id, admin: moi.estAdmin, prenom: moi.prenom, nom: moi.nom, fonction: libelleRole(moi.role) }}
+      adresseAsso={adresseAsso() ?? null}
+      aujourdhui={aujourdhuiParis()}
+      pieces={piecesAJoindre(devis, factures)}
+      perso={maBoite ? { adresse: maBoite.adresse } : undefined}
+      partagePar={proprietaire && proprietaire.id !== moi.id ? proprietaire.prenom : undefined}
+    />
+  );
+}
