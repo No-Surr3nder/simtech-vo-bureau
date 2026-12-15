@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const UUID = '00000000-0000-4000-8000-000000000001';
 
 test('sans connexion, toute page renvoie vers la connexion', async ({ page }) => {
-  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau', '/reglages/asso', '/reglages/asso/decharge', '/reglages/catalogue', `/devis/${UUID}`, `/factures/${UUID}`, `/avoirs/${UUID}`, '/courrier', `/courrier/${UUID}`, '/boite', `/boite/${UUID}`, '/reglages/boite']) {
+  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau', '/reglages/asso', '/reglages/asso/decharge', '/reglages/catalogue', `/devis/${UUID}`, `/factures/${UUID}`, `/avoirs/${UUID}`, '/courrier', `/courrier/${UUID}`, '/boite', `/boite/${UUID}`, '/reglages/boite', '/sessions', `/sessions/${UUID}`]) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/connexion$/);
   }

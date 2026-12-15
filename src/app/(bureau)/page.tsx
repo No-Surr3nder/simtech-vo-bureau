@@ -9,6 +9,10 @@ import { LigneTache } from '@/components/taches/LigneTache';
 import { LigneDossier } from '@/components/dossiers/LigneDossier';
 import { LignePointDossier } from '@/components/dossiers/LignePointDossier';
 import { LignePointDevis } from '@/components/devis/LignePointDevis';
+import { CarteProchaineSession } from '@/components/sessions/CarteProchaineSession';
+import { phraseFormateur, prochaineSession } from '@/lib/sessions/format';
+import { lireMesSessions } from '@/lib/sessions/lecture';
+import type { Session } from '@/lib/sessions/types';
 import { pointsDesAvoirs } from '@/lib/avoirs/format';
 import { lireAvoirsEnCours } from '@/lib/avoirs/lecture';
 import type { AvoirEnCours } from '@/lib/avoirs/types';
@@ -43,8 +47,8 @@ const MAX_PAR_GROUPE = 5;
 export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
-  // L'agenda est au bureau (les formateurs auront leurs sessions à l'étape 4).
-  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails] = await Promise.all([
+  // L'agenda est au bureau ; un formateur voit ses sessions.
+  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails, sessions] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
     bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
@@ -52,6 +56,7 @@ export default async function Accueil() {
     bureau ? lireAvoirsEnCours() : Promise.resolve<AvoirEnCours[]>([]),
     bureau ? lireCourrierEnCours() : Promise.resolve<Mail[]>([]),
     bureau ? lireCourrierEnCours(membre.id) : Promise.resolve<Mail[]>([]),
+    bureau ? Promise.resolve<Session[]>([]) : lireMesSessions(),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
@@ -64,7 +69,9 @@ export default async function Accueil() {
     ...pointsDuCourrier(conversations(mails), membre.id, suiveurs(dossiers), aujourdhui),
     ...pointsDeMaBoite(conversations(mesMails), aujourdhui),
   ];
-  const phrase = phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)]);
+  const phrase = bureau ? phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)])
+    : phraseFormateur(sessions, aujourdhui);
+  const prochaine = bureau ? null : prochaineSession(sessions, aujourdhui);
   const tesDossiers = dossiers.filter((d) => !d.closLe && suitLeDossier(d, membre.id));
   const semaine = elementsAVenir(evenements, taches, presences, membre.id, aujourdhui)
     .filter((e) => e.jour < ajouterJours(aujourdhui, 7) && e.sorte !== 'echeance' && !e.annule).slice(0, 5);
@@ -109,6 +116,8 @@ export default async function Accueil() {
 
       <ProposerCle />
 
+      {prochaine && <CarteProchaineSession session={prochaine} moi={membre.id} aujourdhui={aujourdhui} />}
+
       {groupe('Pour toi', groupes.pourToi, reponses)}
       {groupe('À prendre', groupes.aPrendre, aPrendreAvant.length > 0 ? aPrendreAvant : null)}
       {groupe('En attente des autres', groupes.enAttente, enAttenteAvant.length > 0 ? enAttenteAvant : null)}
@@ -127,11 +136,11 @@ export default async function Accueil() {
         </>
       )}
 
-      {taches.length === 0 && attendues.length === 0 && pointsDossiers.length === 0 && tesDossiers.length === 0 && (
+      {!prochaine && taches.length === 0 && attendues.length === 0 && pointsDossiers.length === 0 && tesDossiers.length === 0 && (
         <div className="carte mt-6 p-5">
           <p className="font-semibold">Rien en cours.</p>
           <p className="mt-1 text-doux">
-            {bureau ? 'Une demande arrive ? Ouvre un dossier : il suivra l’affaire jusqu’au paiement. Une chose à faire ? Note une tâche.' : 'Les tâches qu’on te confie s’afficheront ici.'}
+            {bureau ? 'Une demande arrive ? Ouvre un dossier : il suivra l’affaire jusqu’au paiement. Une chose à faire ? Note une tâche.' : 'Les tâches qu’on te confie s’afficheront ici, comme tes sessions.'}
           </p>
           {bureau && (
             <div className="mt-4 flex flex-wrap gap-2">

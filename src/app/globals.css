@@ -582,3 +582,15 @@
     .menu-plus-contenu > a, .menu-plus-contenu > button { padding: 13px 14px; font-size: 16px; }
   }
 }
+
+/* Sessions : l'équipe d'une formation (bureau) et la session vue par l'équipe (formateurs). */
+@layer components {
+  .ajout-equipe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+  .ajout-equipe select { flex: 1 1 220px; width: auto; min-width: 0; }
+  .choix-case { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--texte); cursor: pointer; }
+  .choix-case input { width: 18px; height: 18px; accent-color: var(--encre); }
+  .reglages-session { padding: 16px; }
+  .reglages-session textarea { resize: vertical; min-height: 88px; }
+  .prochaine-session { padding: 16px; }
+  .equipe-session { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait); font-size: 14.5px; color: var(--texte); }
+}

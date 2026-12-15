@@ -5,6 +5,9 @@ import { estPasse, quand } from '@/lib/agenda/format';
 import { LIBELLES_SORTE, type Evenement, type Presence } from '@/lib/agenda/types';
 import type { ReglesDeplacement } from '@/lib/deplacement/types';
 import { BlocDeplacement } from '@/components/deplacement/BlocDeplacement';
+import { BlocEquipe } from '@/components/sessions/BlocEquipe';
+import { composerEquipeAction } from '@/lib/sessions/actions';
+import type { EquipeFormation } from '@/lib/sessions/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
 import type { Personne } from '@/lib/taches/types';
 import { Pastille } from './Pastille';
@@ -12,12 +15,16 @@ import { Pastille } from './Pastille';
 interface Props {
   evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string; regles: ReglesDeplacement | null;
   dossier?: { id: string; nom: string } | null;
+  /** Une formation : son équipe, et tous les membres actifs (bureau et formateurs) pour la composer. */
+  equipe?: EquipeFormation | null; membres?: MembreChoix[];
 }
 
 /** Un événement ouvert : quand, où, qui vient ; un seul geste principal : dire si tu viens. */
-export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles, dossier = null }: Props) {
+export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles, dossier = null, equipe = null, membres = [] }: Props) {
   const passe = estPasse(e, aujourdhui);
-  const avecPresence = e.sorte !== 'absence';
+  // Une réunion : chacun dit s'il vient. Une formation : on compose son équipe.
+  const avecPresence = e.sorte === 'reunion';
+  const dansLEquipe = equipe?.equipe.some((m) => m.id === moi.id) ?? false;
   const mienne = presences.find((p) => p.membre === moi.id);
   const viennent = presences.filter((p) => p.vient).length;
   const lien = e.lieu && /^https?:\/\//i.test(e.lieu) ? e.lieu : null;
@@ -41,6 +48,9 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui,
             <form action={repondrePresenceAction.bind(null, e.id, false)}><button type="submit" className="bouton bouton-secondaire">Je ne peux pas</button></form>
           </div>
         )}
+        {e.sorte === 'formation' && equipe && !e.annule && !passe && !dansLEquipe && (
+          <form action={composerEquipeAction.bind(null, e.id, moi.id, false)}><button type="submit" className="bouton bouton-principal">J’en suis</button></form>
+        )}
         {avecPresence && !e.annule && !passe && mienne && (
           <div className="segment" role="group" aria-label="Ta réponse, que tu peux changer">
             <form action={repondrePresenceAction.bind(null, e.id, true)}>
@@ -56,6 +66,7 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui,
 
       <div className="colonnes-detail">
         <div className="min-w-0">
+          {e.sorte === 'formation' && equipe && <BlocEquipe evenement={e.id} equipe={equipe} membres={membres} moi={moi.id} modifiable={!e.annule && !passe} />}
           {e.sorte === 'formation' && regles && !e.annule && <BlocDeplacement evenement={e} regles={regles} />}
           {e.note && (
             <>
