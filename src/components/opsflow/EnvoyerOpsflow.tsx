@@ -41,8 +41,8 @@ export function EnvoyerOpsflow({ comptes, branche }: { comptes: Comptes; branche
   };
 
   return (
-    <form onSubmit={envoyer} className="carte grid gap-4 p-4">
-      <fieldset className="m-0 border-0 p-0">
+    <form onSubmit={envoyer} className="carte grid grid-cols-1 gap-4 p-4">
+      <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="etiquette">Sujet</legend>
         <div className="puces-choix">
           {LISTE_CATEGORIES.map((c) => (
@@ -61,7 +61,7 @@ export function EnvoyerOpsflow({ comptes, branche }: { comptes: Comptes; branche
         <label className="etiquette flex justify-between" htmlFor="texte">Texte <span className="font-normal text-doux">{texte.length}/{LONGUEURS.texte}</span></label>
         <textarea id="texte" className="champ" required rows={3} maxLength={LONGUEURS.texte} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Ce que dit l’étude, en une phrase." />
       </div>
-      <fieldset className="m-0 border-0 p-0">
+      <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="etiquette">Au toucher, ouvrir</legend>
         <div className="puces-choix">
           <label className="puce-choix"><input type="radio" name="ouvre" checked={ouvre === 'site'} onChange={() => setOuvre('site')} /><span>Une page du site</span></label>
