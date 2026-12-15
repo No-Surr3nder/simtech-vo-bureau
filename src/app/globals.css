@@ -642,3 +642,20 @@
   .bouton-rond:hover { background: color-mix(in srgb, var(--menu) 70%, var(--champ)); }
   .bouton-rond:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
 }
+
+/* Argent : le solde, les factures à encaisser et les virements reconnus, les mouvements. */
+@layer components {
+  .solde { padding: 16px; }
+  .solde > div { display: grid; gap: 2px; }
+  .solde b { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .solde .comptes { margin-top: 12px; border-top: 1px solid var(--trait); }
+  .solde .comptes li { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 14px; }
+  .solde .comptes b { font-size: 14px; font-weight: 600; }
+  .ligne-encaisser { flex-wrap: wrap; }
+  .reference { font-family: var(--font-mono); font-size: 13px; }
+  .virement-trouve { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--vert-fond); color: var(--vert); }
+  .virement-trouve b { font-weight: 600; }
+  .virement-trouve .text-doux { color: color-mix(in srgb, var(--vert) 75%, var(--doux)); }
+  .montant { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .montant.entree { color: var(--vert); }
+}
