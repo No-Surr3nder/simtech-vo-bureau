@@ -606,3 +606,31 @@
   .sur-telephone { color: var(--vert); font-weight: 600; }
   .bandeau-hors-ligne { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--ambre-fond); color: var(--ambre); font-size: 14px; font-weight: 600; }
 }
+
+/* Frais : le ticket en photo, le montant en grand, les totaux de l'année. */
+@layer components {
+  .formulaire-frais { display: grid; gap: 10px; margin-top: 20px; }
+  .formulaire-frais fieldset { border: 0; margin: 4px 0 0; padding: 0; min-width: 0; }
+  .photo-ticket { display: grid; place-items: center; min-height: 150px; border-radius: 16px; border: 1.5px dashed var(--champ); background: var(--carte); text-align: center; cursor: pointer; overflow: hidden; }
+  .photo-ticket span { display: grid; gap: 4px; padding: 20px; }
+  .photo-ticket small { color: var(--doux); font-size: 13.5px; }
+  .photo-ticket.avec-photo { border-style: solid; }
+  .photo-ticket img { display: block; width: 100%; max-height: 320px; object-fit: contain; background: var(--menu); }
+  .photo-ticket:focus-within { outline: 2px solid var(--encre); outline-offset: 2px; }
+  .champ-euros-grand { position: relative; }
+  .champ-euros-grand .champ { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; padding-right: 44px; font-variant-numeric: tabular-nums; }
+  .champ-euros-grand span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--doux); }
+  .puces-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .puce-choix input { position: absolute; opacity: 0; pointer-events: none; }
+  .puce-choix span { display: inline-block; padding: 9px 14px; border-radius: 20px; background: var(--carte); box-shadow: inset 0 0 0 1px var(--champ); font-size: 15px; font-weight: 550; cursor: pointer; }
+  .puce-choix input:checked + span { background: var(--encre); color: var(--fond); box-shadow: none; }
+  .puce-choix input:focus-visible + span { outline: 2px solid var(--encre); outline-offset: 2px; }
+  .chiffres-frais { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .chiffres-frais > div { padding: 14px 16px; }
+  .chiffres-frais > div + div { border-left: 1px solid var(--trait); }
+  .chiffres-frais b { display: block; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chiffres-frais span { display: block; font-size: 12.5px; color: var(--doux); }
+  .chiffres-frais .ajout-frais b { color: var(--or); }
+  .justificatif { display: block; border-radius: 14px; overflow: hidden; background: var(--menu); }
+  .justificatif img { display: block; width: 100%; max-height: 520px; object-fit: contain; }
+}

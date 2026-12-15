@@ -42,7 +42,7 @@ export interface ContenuPush { titre: string; corps: string; lien: string; etiqu
  * du même regroupement (une seule par discussion) au lieu d'en empiler.
  */
 export function contenuPush(n: { notification: string; titre: string; texte: string | null; lien: string; nombre: number; regroupement: string | null; categorie?: Categorie }): ContenuPush {
-  const categorie = n.categorie ?? (n.lien.startsWith('/messages') ? 'messages' : n.lien.startsWith('/agenda') ? 'agenda' : n.lien.startsWith('/dossiers') ? 'dossiers' : n.lien.startsWith('/courrier') ? 'courrier' : 'taches');
+  const categorie = n.categorie ?? (n.lien.startsWith('/messages') ? 'messages' : n.lien.startsWith('/agenda') ? 'agenda' : n.lien.startsWith('/dossiers') ? 'dossiers' : n.lien.startsWith('/courrier') ? 'courrier' : n.lien.startsWith('/frais') ? 'frais' : 'taches');
   return {
     titre: n.titre,
     corps: detailNotification({ categorie, texte: n.texte, nombre: n.nombre }) ?? '',

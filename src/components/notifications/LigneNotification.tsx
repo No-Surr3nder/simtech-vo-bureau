@@ -7,7 +7,7 @@ import { marquerLueAction } from '@/lib/notifications/actions';
 import { detailNotification } from '@/lib/notifications/format';
 import type { Categorie, Notification } from '@/lib/notifications/types';
 
-const ICONES: Record<Categorie, NomTrace> = { dossiers: 'dossier', courrier: 'enveloppe', taches: 'tache', agenda: 'agenda', messages: 'message' };
+const ICONES: Record<Categorie, NomTrace> = { dossiers: 'dossier', courrier: 'enveloppe', taches: 'tache', agenda: 'agenda', messages: 'message', frais: 'euro' };
 
 /** Une notification : la toucher l'ouvre et la marque lue. */
 export function LigneNotification({ notification: n }: { notification: Notification }) {
