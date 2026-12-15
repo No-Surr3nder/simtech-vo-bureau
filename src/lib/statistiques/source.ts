@@ -1,6 +1,6 @@
 import 'server-only';
 import { URL_SUPABASE_SIMFLOW } from '@/lib/beta/types';
-import { calculerTemps, joursComplets, jourParis } from './calcul';
+import { calculerTemps, estFiche, joursComplets, jourParis, titreDePage } from './calcul';
 import { EQUIPE_VERCEL, PROJETS, type Dimension, type Ligne, type LigneUsage, type Periode, type Projet, type Tableau, type TempsSimflow, type Total } from './types';
 
 /** Clé absente : la page le dit, sans planter. */
@@ -77,6 +77,26 @@ export async function tableau(projet: Projet, periode: Periode, maintenant = new
   };
   if (!s) memoire.set(cle, { le: maintenant.getTime(), t: r });
   return r;
+}
+
+const titres = new Map<string, { le: number; titre: string | null }>();
+
+/** Les titres des fiches les plus lues, lus sur le site public (gardés un jour ; nom de secours sinon). */
+export async function titresDesFiches(chemins: string[], chercher: Chercher = fetch, maintenant = Date.now()): Promise<Record<string, string>> {
+  const fiches = chemins.filter(estFiche).slice(0, 8);
+  const lus = await Promise.all(fiches.map(async (chemin) => {
+    const m = titres.get(chemin);
+    if (m && maintenant - m.le < 86_400_000) return [chemin, m.titre] as const;
+    try {
+      const r = await chercher(`https://simtech-vo.fr${chemin}`, { signal: AbortSignal.timeout(3_000), cache: 'no-store' });
+      const titre = r.ok ? titreDePage((await r.text()).slice(0, 20_000)) : null;
+      titres.set(chemin, { le: maintenant, titre });
+      return [chemin, titre] as const;
+    } catch {
+      return [chemin, null] as const;
+    }
+  }));
+  return Object.fromEntries(lus.filter((x): x is readonly [string, string] => !!x[1]));
 }
 
 /** Temps passé sur SimFlow (table anonyme `usage_minutes` de SimFlow), avec la clé de SimFlow. */

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-const { sourceVercel, tableau, tempsSimflow, StatsNonBranchees } = await import('./source');
+const { sourceVercel, tableau, tempsSimflow, titresDesFiches, StatsNonBranchees } = await import('./source');
 
 const reponse = (status: number, corps: unknown) => new Response(typeof corps === 'string' ? corps : JSON.stringify(corps), { status });
 
@@ -49,6 +49,12 @@ describe('source des statistiques', () => {
       repartir: vi.fn(async (_p: string, par: string) => (par === 'requestPath' ? [{ cle: '/ressources/a', visiteurs: 2, pages: 3 }, { cle: '/ressources/', visiteurs: 5, pages: 5 }, { cle: '/ressources/b/', visiteurs: 1, pages: 4 }] : [])),
     };
     expect((await tableau('site', 30, new Date(), s)).fiches).toEqual({ visiteurs: 3, pages: 7 });
+  });
+
+  it('lit les titres des fiches sur le site, sans planter si le site ne répond pas', async () => {
+    const chercher = vi.fn<typeof fetch>(async (url) => (String(url).endsWith('/a') ? reponse(200, '<title>Fiche A · SimTech-VO</title>') : reponse(500, '')));
+    expect(await titresDesFiches(['/', '/ressources/a', '/ressources/b', '/ressources/glossaire'], chercher)).toEqual({ '/ressources/a': 'Fiche A' });
+    expect(chercher).toHaveBeenCalledTimes(2);
   });
 
   it('lit le temps passé sur SimFlow avec sa clé', async () => {

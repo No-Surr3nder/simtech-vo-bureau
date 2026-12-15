@@ -63,8 +63,14 @@ export function arriveePar(hote: string) {
   return `par ${n.replace(/^Recherche /, '')}`;
 }
 
-/** Une fiche d'étude du site : « /ressources/ventilation-en-parking » → « Ventilation en parking ». */
-export function estFiche(chemin: string) { return /^\/ressources\/[^/]+\/?$/.test(chemin); }
+/** Les pages de Ressources qui ne sont pas des fiches d'étude (sommaires, dossiers). */
+const PAGES_RESSOURCES = new Set(['doctrine', 'essentiel', 'etudes', 'feux-vehicules-parkings', 'glossaire', 'materiel', 'parkings-souterrains', 'retex']);
+/** Une fiche d'étude du site : « /ressources/<fiche> ». */
+export function estFiche(chemin: string) {
+  const m = /^\/ressources\/([^/]+)\/?$/.exec(chemin);
+  return !!m && !PAGES_RESSOURCES.has(m[1]);
+}
+/** Nom de secours, tant que le vrai titre n'est pas lu : « /ressources/ventilation-en-parking » → « Ventilation en parking ». */
 export function nomFiche(chemin: string) {
   const s = decodeURIComponent(chemin.replace(/^\/ressources\//, '').replace(/\/$/, '')).replace(/[-_]+/g, ' ').trim();
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : chemin;
@@ -90,10 +96,18 @@ const ECRANS_SIMFLOW: Record<string, string> = {
 };
 export const nomEcranSimflow = (id: string) => ECRANS_SIMFLOW[id] ?? id;
 
-/** Ce qui est le plus lu ou utilisé, avec un nom lisible. */
-export function lesPlusVus(t: Pick<Tableau, 'pages'>, projet: Projet, limite = 8) {
+/** Ce qui est le plus lu ou utilisé, avec un nom lisible (les titres des fiches, quand on les a). */
+export function lesPlusVus(t: Pick<Tableau, 'pages'>, projet: Projet, titres: Record<string, string> = {}, limite = 8) {
   const lignes = projet === 'site' ? t.pages.filter((p) => estFiche(p.cle)) : t.pages;
-  return lignes.slice(0, limite).map((p) => ({ nom: projet === 'site' ? nomFiche(p.cle) : projet === 'opsflow' ? nomEcranOpsflow(p.cle) : p.cle, n: p.pages, chemin: p.cle }));
+  return lignes.slice(0, limite).map((p) => ({ nom: projet === 'site' ? titres[p.cle] ?? nomFiche(p.cle) : projet === 'opsflow' ? nomEcranOpsflow(p.cle) : p.cle, n: p.pages, chemin: p.cle }));
+}
+
+/** Le titre d'une page du site, lu dans son <title> (« Titre · SimTech-VO »). */
+export function titreDePage(html: string): string | null {
+  const m = /<title>([^<]{1,300})<\/title>/i.exec(html);
+  if (!m) return null;
+  const t = m[1].replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, '’').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s*·\s*SimTech-VO\s*$/, '').trim();
+  return t || null;
 }
 
 /** La phrase de tête et les points à retenir, calculés à partir des chiffres : rien d'écrit à la main. */

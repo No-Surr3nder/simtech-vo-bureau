@@ -10,12 +10,14 @@ type Indicateur = { nom: string; valeur: string; sens: string; evol?: number | n
 export type Probleme = 'non_branchees' | 'erreur' | null;
 
 /** Les statistiques dites simplement : une phrase, les chiffres expliqués, une barre par jour, les classements. */
-export function VueStatistiques({ projet, periode, t, temps, probleme, admin }: {
+export function VueStatistiques({ projet, periode, t, temps, probleme, admin, titres = {} }: {
   projet: Projet; periode: Periode; t: Tableau | null; temps: TempsSimflow | null; probleme: Probleme; admin: boolean;
+  /** Les titres des fiches les plus lues, lus sur le site. */
+  titres?: Record<string, string>;
 }) {
   const lien = (p: { projet?: Projet; p?: Periode }) => `/statistiques?projet=${p.projet ?? projet}&p=${p.p ?? periode}`;
   const vide = !t || t.total.pages === 0;
-  const plusVus = t ? lesPlusVus(t, projet) : [];
+  const plusVus = t ? lesPlusVus(t, projet, titres) : [];
   const r = t && !vide ? resume(t, projet, periode, plusVus[0]) : null;
   const totalDe = (l: { visiteurs: number }[]) => l.reduce((n, x) => n + x.visiteurs, 0);
   const parPersonne = t && t.total.visiteurs ? (t.total.pages / t.total.visiteurs).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : '0';
@@ -50,7 +52,7 @@ export function VueStatistiques({ projet, periode, t, temps, probleme, admin }: 
       </div>
 
       {probleme === 'non_branchees' && (
-        <div className="alerte mt-6"><b>Les statistiques ne sont pas encore branchées.</b>{' '}
+        <div className="alerte mt-6"><b>Les chiffres de visite ne sont pas encore branchés.</b>{' '}
           {admin ? 'Range le jeton Vercel en lecture des statistiques (le même que RELECTURE_VERCEL_TOKEN sur le site, dans Bitwarden) dans Vercel, projet simtech-vo-bureau, sous le nom VERCEL_STATS_TOKEN, en type Sensitive.' : 'Un administrateur doit ranger le jeton Vercel dans les réglages du projet.'}
         </div>
       )}

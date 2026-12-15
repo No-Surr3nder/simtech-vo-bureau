@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculerTemps, duree, estFiche, estPeriode, estProjet, evolution, joursComplets, lesPlusVus, nomAppareil, nomEcranOpsflow, nomFiche, nomSource, parJour, resume, variation } from './calcul';
+import { calculerTemps, duree, estFiche, titreDePage, estPeriode, estProjet, evolution, joursComplets, lesPlusVus, nomAppareil, nomEcranOpsflow, nomFiche, nomSource, parJour, resume, variation } from './calcul';
 import type { Tableau } from './types';
 
 const Z = { visiteurs: 0, pages: 0 };
@@ -43,11 +43,15 @@ describe('statistiques', () => {
     expect(estFiche('/ressources/ventilation-en-parking')).toBe(true);
     expect(estFiche('/ressources/')).toBe(false);
     expect(nomFiche('/ressources/ventilation-en-parking')).toBe('Ventilation en parking');
+    expect(estFiche('/ressources/glossaire')).toBe(false);
+    expect(titreDePage('<html><title>VPP en parking : l&#39;essai · SimTech-VO</title>')).toBe('VPP en parking : l’essai');
+    expect(titreDePage('<p>rien</p>')).toBeNull();
   });
 
   it('garde les fiches pour le site, les écrans pour OpsFlow', () => {
     const pages = [{ cle: '/', visiteurs: 9, pages: 20 }, { cle: '/ressources/vpp-parking', visiteurs: 3, pages: 5 }];
     expect(lesPlusVus(tab({ pages }), 'site')).toEqual([{ nom: 'Vpp parking', n: 5, chemin: '/ressources/vpp-parking' }]);
+    expect(lesPlusVus(tab({ pages }), 'site', { '/ressources/vpp-parking': 'VPP en parking' })[0].nom).toBe('VPP en parking');
     expect(lesPlusVus(tab({ pages: [{ cle: '/mousse', visiteurs: 1, pages: 2 }] }), 'opsflow')[0].nom).toBe('Mousse');
   });
 

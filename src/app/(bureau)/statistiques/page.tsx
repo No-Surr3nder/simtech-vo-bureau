@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { VueStatistiques, type Probleme } from '@/components/statistiques/VueStatistiques';
 import { exigerBureau } from '@/lib/membres/courant';
 import { estPeriode, estProjet } from '@/lib/statistiques/calcul';
-import { StatsNonBranchees, tableau, tempsSimflow } from '@/lib/statistiques/source';
+import { StatsNonBranchees, tableau, tempsSimflow, titresDesFiches } from '@/lib/statistiques/source';
 import type { Periode, Projet, Tableau, TempsSimflow } from '@/lib/statistiques/types';
 
 export const metadata: Metadata = { title: 'Statistiques' };
@@ -26,5 +26,6 @@ export default async function Statistiques({ searchParams }: PageProps<'/statist
   const p = Number(q.p);
   const periode: Periode = estPeriode(p) ? p : 30;
   const { t, temps, probleme } = await lire(projet, periode);
-  return <VueStatistiques projet={projet} periode={periode} t={t} temps={temps} probleme={probleme} admin={moi.estAdmin} />;
+  const titres = t && projet === 'site' ? await titresDesFiches(t.pages.map((p) => p.cle)) : {};
+  return <VueStatistiques projet={projet} periode={periode} t={t} temps={temps} probleme={probleme} admin={moi.estAdmin} titres={titres} />;
 }
