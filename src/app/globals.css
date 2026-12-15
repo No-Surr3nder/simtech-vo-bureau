@@ -665,6 +665,11 @@
   .message-invitation { padding: 10px 12px; border-radius: 10px; background: var(--carte); color: var(--texte); font-size: 14px; line-height: 1.5; user-select: all; }
   .pied-testeur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; width: 100%; padding-left: 44px; }
   .pied-testeur .actions-support { margin-left: auto; }
+  .choix-sdis { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .select-discret { max-width: 15rem; border-radius: 9px; background-color: var(--carte); box-shadow: inset 0 0 0 1px var(--champ); padding: 5px 9px; font-size: 14px; color: var(--encre); text-overflow: ellipsis; }
+  .select-discret:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--encre); }
+  .texte-testeur { flex: 1 1 0; min-width: 0; }
+  .pied-invitation { padding-left: 0; }
   .retour-beta { display: grid; gap: 4px; margin-top: 10px; font-size: 14px; }
   .retour-beta > div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
   .retour-beta dt { color: var(--doux); }

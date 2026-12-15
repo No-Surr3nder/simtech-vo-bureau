@@ -3,10 +3,11 @@
 import { useActionState, useState } from 'react';
 import { inviterTesteurAction, type ResultatInvitation } from '@/lib/beta/actions';
 import { messageInvitation } from '@/lib/beta/format';
+import type { SdisAccole } from '@/lib/beta/sdis';
 import { DUREES } from '@/lib/beta/types';
 
-/** Inviter un testeur : son nom, son adresse, la durée ; puis le message prêt à envoyer. */
-export function InviterTesteur() {
+/** Inviter un testeur : son nom, son adresse, son SDIS (facultatif), la durée ; puis le message prêt à envoyer. */
+export function InviterTesteur({ clients }: { clients: SdisAccole[] }) {
   const [etat, inviter, enCours] = useActionState<ResultatInvitation, FormData>(inviterTesteurAction, {});
   const [copie, setCopie] = useState(false);
   const message = etat.invitation ? messageInvitation(etat.invitation) : null;
@@ -32,6 +33,14 @@ export function InviterTesteur() {
             <label className="etiquette" htmlFor="email">Adresse</label>
             <input id="email" name="email" type="email" required className="champ" placeholder="paul@exemple.fr" />
           </div>
+        </div>
+        <div>
+          <label className="etiquette" htmlFor="client">SDIS <span className="font-normal text-doux">(facultatif)</span></label>
+          <select id="client" name="client" className="champ" defaultValue="">
+            <option value="">Sans SDIS</option>
+            {clients.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+          </select>
+          {clients.length === 0 && <p className="mt-1 text-sm text-doux">Ajoute d’abord le SDIS dans Clients pour l’accoler ici.</p>}
         </div>
         <fieldset className="m-0 border-0 p-0">
           <legend className="etiquette">Durée</legend>

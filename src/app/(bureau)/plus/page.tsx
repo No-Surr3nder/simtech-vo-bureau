@@ -15,7 +15,7 @@ export default async function Plus() {
       </Liste>
       <TitreSection>Outils</TitreSection>
       <Liste>
-        <Ligne titre="Bêta SimFlow" detail="Inviter, prolonger, lire les retours" href="/simflow" />
+        <Ligne titre="Testeurs SimFlow" detail="Inviter, suivre par SDIS, lire les retours" href="/simflow" />
       </Liste>
     </div>
   );

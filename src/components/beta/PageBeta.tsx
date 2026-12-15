@@ -1,14 +1,22 @@
 import { Avatar, TitreSection } from '@/components/Elements';
 import { etatInvitation, joursRestants } from '@/lib/beta/format';
+import type { SdisAccole, SdisParAdresse } from '@/lib/beta/sdis';
 import { LIBELLES, QUESTIONS, type Invitation, type Retour, type Testeur } from '@/lib/beta/types';
+import { ChoixSdis } from './ChoixSdis';
 import { GestesTesteur, SupprimerInvitation } from './Gestes';
 import { InviterTesteur } from './InviterTesteur';
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 const date = (iso: string) => DATE.format(new Date(iso));
 
-/** La Bêta de SimFlow : inviter, suivre les testeurs, lire leurs retours. */
-export function PageBeta({ invitations, testeurs, retours, maintenant }: { invitations: Invitation[]; testeurs: Testeur[]; retours: Retour[]; maintenant: Date }) {
+interface Props {
+  invitations: Invitation[]; testeurs: Testeur[]; retours: Retour[]; maintenant: Date;
+  /** Le SDIS (client du Bureau) accolé à chaque adresse, et la liste des clients pour en choisir un. */
+  sdis: SdisParAdresse; clients: SdisAccole[];
+}
+
+/** Les testeurs SimFlow : inviter, suivre chacun (et son SDIS), lire leurs retours. */
+export function PageBeta({ invitations, testeurs, retours, maintenant, sdis, clients }: Props) {
   const actifs = testeurs.filter((t) => joursRestants(t.beta_until, maintenant) > 0);
   const finis = testeurs.filter((t) => joursRestants(t.beta_until, maintenant) <= 0);
   const enAttente = invitations.filter((i) => etatInvitation(i, maintenant) === 'attente');
@@ -16,13 +24,15 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
   const moyenne = notes.length ? (notes.reduce((a, b) => a + b, 0) / notes.length).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : null;
   const parId = new Map(testeurs.map((t) => [t.id, t]));
   const nom = (t?: Testeur) => (t ? t.nom || t.email : 'Un testeur');
+  /** Le SDIS (client) accolé à une adresse : il se lit et se change dans le menu de la ligne. */
+  const sdisDe = (email: string) => sdis[email.toLowerCase()]?.id ?? null;
 
   const ligneTesteur = (t: Testeur) => {
     const jours = joursRestants(t.beta_until, maintenant);
     return (
       <li key={t.id} className="ligne ligne-support">
         <Avatar prenom={t.nom || t.email || '?'} taille="size-8" />
-        <span className="min-w-0">
+        <span className="texte-testeur">
           <span className="block truncate font-semibold">{nom(t)}</span>
           <span className="block truncate text-sm text-doux">{[t.sdis, t.cis].filter(Boolean).join(' · ') || t.email}</span>
         </span>
@@ -30,6 +40,7 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
           <span className={`etat ${jours > 3 ? 'etat-fini' : jours > 0 ? 'etat-attente' : 'etat-neutre'}`}>
             {jours > 0 ? `encore ${jours} jour${jours > 1 ? 's' : ''}` : `fini le ${date(t.beta_until)}`}
           </span>
+          <ChoixSdis email={t.email} actuel={sdisDe(t.email)} clients={clients} />
           <GestesTesteur testeur={t.id} actif={jours > 0} />
         </div>
       </li>
@@ -44,7 +55,7 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
       </p>
 
       <TitreSection>Inviter un testeur</TitreSection>
-      <InviterTesteur />
+      <InviterTesteur clients={clients} />
 
       {enAttente.length > 0 && (
         <>
@@ -52,11 +63,14 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
           <ul className="liste">
             {enAttente.map((i) => (
               <li key={i.id} className="ligne ligne-support">
-                <span className="min-w-0">
+                <span className="texte-testeur">
                   <span className="block truncate font-semibold">{i.label}</span>
-                  <span className="block truncate text-sm text-doux">{i.email || 'sans adresse'} · {i.duration_days} jours · le lien expire le {date(i.expires_at)}</span>
+                  <span className="block truncate text-sm text-doux">{i.email || 'sans adresse'} · {i.duration_days} jours · expire le {date(i.expires_at)}</span>
                 </span>
-                <SupprimerInvitation invitation={i.id} />
+                <div className="pied-testeur pied-invitation">
+                  <ChoixSdis email={i.email} actuel={sdisDe(i.email)} clients={clients} />
+                  <SupprimerInvitation invitation={i.id} />
+                </div>
               </li>
             ))}
           </ul>
@@ -94,7 +108,7 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
 
       {finis.length > 0 && (
         <>
-          <TitreSection>Bêta terminée · {finis.length}</TitreSection>
+          <TitreSection>Accès terminé · {finis.length}</TitreSection>
           <ul className="liste">{finis.slice(0, 30).map(ligneTesteur)}</ul>
         </>
       )}
