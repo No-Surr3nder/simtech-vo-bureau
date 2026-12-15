@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lienTelephone, parRayon, telephonePropre } from './format';
+import { lienTelephone, telephonePropre } from '@/lib/membres/telephone';
+import { parRayon } from './format';
 import type { Document } from './types';
 
 const doc = (d: Partial<Document>): Document => ({

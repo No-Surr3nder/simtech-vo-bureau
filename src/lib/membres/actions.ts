@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { envServeur } from '@/lib/env';
 import { envoyerMail, gabarit } from '@/lib/mail';
 import { membreCourant } from '@/lib/membres/courant';
+import { telephonePropre } from '@/lib/membres/telephone';
 import { ROLES } from '@/lib/roles';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 
@@ -69,4 +70,17 @@ export async function changerAccesAction(form: FormData): Promise<void> {
   const { error } = await supabase.rpc('changer_acces_membre', { p_id: id.data, p_actif: form.get('actif') === 'oui' });
   if (error) console.error('Changement d’accès', error);
   refresh();
+}
+
+/** Ton téléphone (facultatif) : l'annuaire du bureau, et ton équipe sur place. La base ne laisse changer que le sien. */
+export async function modifierTelephoneAction(_: { erreur?: string; ok?: boolean }, form: FormData): Promise<{ erreur?: string; ok?: boolean }> {
+  const moi = await membreCourant();
+  if (!moi) return { erreur: 'Connexion requise.' };
+  const telephone = telephonePropre(String(form.get('telephone') ?? ''));
+  if (telephone === undefined) return { erreur: 'Ce numéro ne semble pas valide : 06 12 34 56 78, par exemple.' };
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.from('membres').update({ telephone }).eq('id', moi.id);
+  if (error) return { erreur: 'Le numéro n’a pas été enregistré. Réessaie.' };
+  refresh();
+  return { ok: true };
 }
