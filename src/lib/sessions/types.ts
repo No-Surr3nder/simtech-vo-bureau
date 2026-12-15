@@ -1,5 +1,5 @@
 /** Une personne de l'équipe d'une formation. */
-export interface MembreEquipe { id: string; prenom: string; responsable: boolean }
+export interface MembreEquipe { id: string; prenom: string; responsable: boolean; telephone?: string | null }
 
 /**
  * Une session vue par quelqu'un de son équipe : ce qu'il faut pour y aller et la tenir, rien d'autre

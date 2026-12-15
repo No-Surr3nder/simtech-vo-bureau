@@ -29,6 +29,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Formateurs** : ils ne lisent rien du bureau en direct (ni l'agenda, ni les dossiers, ni les prix). Leurs sessions passent par `mes_sessions()`, qui ne renvoie que ce que l'équipe doit savoir (jamais la note interne, le dossier ni les frais).
 - **Supports et hors-ligne** : les fichiers vont dans le tiroir privé `supports` (50 Mo au plus), déposés depuis l'appareil d'un membre du bureau puis inscrits par `ajouter_support()` (taille et type lus dans le tiroir). Un fichier ne s'ouvre que par un lien de 5 minutes, après vérification par la base. Sur l'appareil, le service de l'appli (`public/sw.js`) ne garde que les pages des sessions et les supports choisis par la personne ; la page de connexion efface tout.
 - **Frais** : chacun dépose ses justificatifs dans son dossier du tiroir `justificatifs` (une photo est réduite sur l'appareil) ; il voit ses frais, le bureau tous. Le trésorier ou un administrateur rembourse ou refuse (avec un motif), jamais ses propres frais. Un frais traité ne se retire plus.
+- **Documents officiels** : dans le tiroir privé `documents` (20 Mo, PDF ou image), lus par le bureau seul ; le bureau ajoute, un administrateur retire. Le téléphone d'un membre est facultatif ; chacun ne change que le sien, le bureau le voit, l'équipe d'une session aussi.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

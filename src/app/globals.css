@@ -634,3 +634,11 @@
   .justificatif { display: block; border-radius: 14px; overflow: hidden; background: var(--menu); }
   .justificatif img { display: block; width: 100%; max-height: 520px; object-fit: contain; }
 }
+
+/* Annuaire : appeler ou écrire d'un geste. */
+@layer components {
+  .contacts-membre { display: flex; gap: 6px; flex: none; }
+  .bouton-rond { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--menu); color: var(--encre); flex: none; }
+  .bouton-rond:hover { background: color-mix(in srgb, var(--menu) 70%, var(--champ)); }
+  .bouton-rond:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+}

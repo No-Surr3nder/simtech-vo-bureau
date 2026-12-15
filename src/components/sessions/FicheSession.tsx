@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Avatar, TitreSection } from '@/components/Elements';
+import { Icone } from '@/components/Icone';
 import { BandeauHorsLigne } from '@/components/HorsLigne';
 import { SupportsSession } from '@/components/supports/SupportsSession';
 import type { Support } from '@/lib/supports/types';
 import { Pastille } from '@/components/agenda/Pastille';
 import { estPasse, quand } from '@/lib/agenda/format';
+import { lienTelephone } from '@/lib/membres/telephone';
 import { surPlace } from '@/lib/sessions/format';
 import type { Session } from '@/lib/sessions/types';
 import { Itineraire } from './Itineraire';
@@ -42,6 +44,9 @@ export function FicheSession({ session: s, moi, aujourdhui, supports }: { sessio
             <Avatar prenom={m.prenom} taille="size-7" />
             <span className="flex-1 font-semibold">{m.id === moi ? 'Toi' : m.prenom}</span>
             {m.responsable && <span className="etat etat-fini">Responsable sur place</span>}
+            {m.id !== moi && lienTelephone(m.telephone ?? null) && (
+              <a href={lienTelephone(m.telephone ?? null)!} className="bouton-rond" aria-label={`Appeler ${m.prenom}`}><Icone nom="telephone" /></a>
+            )}
           </li>
         ))}
       </ul>
