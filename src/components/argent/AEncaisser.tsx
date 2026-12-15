@@ -25,8 +25,10 @@ export function AEncaisser({ factures, rapprochements, aujourdhui }: { factures:
                   <span className="block truncate font-semibold">{euros(f.total)} · {f.client}</span>
                   <span className="block truncate text-sm text-doux">
                     <span className="reference">{f.numero}</span>
-                    {f.envoyeeLe && ` · envoyée le ${jourEtMois(f.envoyeeLe.slice(0, 10), aujourdhui)}`}
-                    {f.echeance && <span className={retard ? 'ton-retard' : ''}> · {retard ? 'échue le' : 'échéance'} {jourEtMois(f.echeance, aujourdhui)}</span>}
+                    {/* L'échéance dit l'essentiel ; sans elle, la date d'envoi. */}
+                    {f.echeance
+                      ? <span className={retard ? 'ton-retard' : ''}> · {retard ? 'échue le' : 'échéance'} {jourEtMois(f.echeance, aujourdhui)}</span>
+                      : f.envoyeeLe && ` · envoyée le ${jourEtMois(f.envoyeeLe.slice(0, 10), aujourdhui)}`}
                   </span>
                 </Link>
                 {r && (

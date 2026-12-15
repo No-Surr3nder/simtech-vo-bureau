@@ -1,10 +1,11 @@
 import { TitreSection } from '@/components/Elements';
+import { heure } from '@/lib/agenda/format';
 import { ibanMasque } from '@/lib/banque/rapprochement';
 import type { Banque as DonneesBanque } from '@/lib/banque/types';
 import { euros } from '@/lib/devis/calcul';
 import { jourEtMois } from '@/lib/taches/dates';
 
-const HEURE = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' });
+const HEURE = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' });
 
 /** Le solde du compte, en haut de la page Argent. */
 export function Solde({ banque, admin }: { banque: DonneesBanque; admin: boolean }) {
@@ -25,7 +26,7 @@ export function Solde({ banque, admin }: { banque: DonneesBanque; admin: boolean
       <div>
         <span className="text-sm text-doux">Solde{banque.comptes.length > 1 ? ` · ${banque.comptes.length} comptes` : ''}</span>
         <b>{euros(total)}</b>
-        <span className="text-sm text-doux">Qonto · lu à {HEURE.format(new Date(banque.luLe))}</span>
+        <span className="text-sm text-doux">Qonto · lu à {heure(HEURE.format(new Date(banque.luLe)))}</span>
       </div>
       {banque.comptes.length > 1 && (
         <ul className="comptes">
