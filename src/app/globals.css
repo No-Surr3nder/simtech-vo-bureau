@@ -681,3 +681,39 @@
   .retour-beta dt { color: var(--doux); }
   .retour-beta dt::after { content: ' :'; }
 }
+
+/* Statistiques : chiffres dits simplement, barres par jour, classements. */
+@layer components {
+  .chiffre-fort { margin-top: 4px; font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--encre); font-variant-numeric: tabular-nums; }
+  .indicateurs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 1024px) { .indicateurs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .evolution { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+  .evolution-haut { background: var(--vert-fond); color: var(--vert); }
+  .evolution-bas { background: var(--rouge-fond); color: var(--rouge); }
+  .evolution-pareil, .evolution-aucune { background: var(--neutre-fond); color: var(--neutre); }
+  .points-cles { display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; color: var(--texte); }
+  .points-cles li { position: relative; padding-left: 16px; }
+  .points-cles li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; border-radius: 99px; background: var(--or); }
+
+  .barres-jours-zone { position: relative; margin-top: 16px; height: 150px; border-bottom: 1px solid var(--trait); }
+  .barres-jours-liste { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+  .barres-jours-liste > li { position: relative; display: flex; align-items: flex-end; flex: 1 1 0; min-width: 0; height: 100%; outline: none; }
+  .barres-jours-liste .barre { width: 100%; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--encre) 72%, transparent); transition: background 0.15s; }
+  .barres-jours-liste .barre-forte { background: #f97316; }
+  .barres-jours-liste > li:hover .barre, .barres-jours-liste > li:focus-visible .barre { background: var(--encre); }
+  .barres-jours-liste > li:hover .barre-forte, .barres-jours-liste > li:focus-visible .barre-forte { background: #ea580c; }
+  .barres-jours-liste .infobulle { position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 2; translate: -50% 0; white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: var(--encre); color: var(--fond); font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
+  .barres-jours-liste > li:first-child .infobulle { left: 0; translate: 0 0; }
+  .barres-jours-liste > li:last-child .infobulle { left: auto; right: 0; translate: 0 0; }
+  .barres-jours-liste > li:hover .infobulle, .barres-jours-liste > li:focus-visible .infobulle { opacity: 1; }
+  .barres-jours-moyenne { position: absolute; left: 0; right: 0; z-index: 1; border-top: 1.5px dashed color-mix(in srgb, var(--doux) 70%, transparent); pointer-events: none; }
+  .barres-jours-moyenne span { position: absolute; right: 0; bottom: 3px; padding: 0 4px; border-radius: 4px; background: var(--carte); color: var(--doux); font-size: 11px; }
+  .tableau-chiffres { width: 100%; max-width: 20rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tableau-chiffres th, .tableau-chiffres td { padding: 4px 8px; border-bottom: 1px solid var(--trait); text-align: left; }
+  .tableau-chiffres td:last-child, .tableau-chiffres th:last-child { text-align: right; }
+
+  .barres-classees { display: grid; gap: 12px; margin-top: 14px; }
+  .barre-classee { margin-top: 5px; height: 6px; border-radius: 99px; background: var(--neutre-fond); overflow: hidden; }
+  .barre-classee > span { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--encre) 72%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .barres-jours-liste .barre, .barres-jours-liste .infobulle { transition: none; } }
+}
