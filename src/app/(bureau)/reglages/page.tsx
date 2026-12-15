@@ -37,6 +37,7 @@ export default async function Reglages() {
           <Liste>
             <Ligne titre="Testeurs SimFlow" detail="Inviter, suivre par SDIS, lire les retours" href="/simflow" />
             <Ligne titre="Notifications OpsFlow" detail="Prévenir les téléphones abonnés" href="/opsflow" />
+            <Ligne titre="Statistiques" detail="Le site, SimFlow et OpsFlow : qui vient, ce qui sert" href="/statistiques" />
           </Liste>
         </>
       )}
