@@ -26,6 +26,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Suppression** : un administrateur seul, pour un essai ou une erreur (client, dossier). Jamais avec une pièce numérotée : elle se garde 10 ans. Le journal garde la trace.
 - **Ma boîte** : un membre du bureau peut brancher son adresse prénom@. Ses mails ne sont visibles que de lui (RLS : ni les autres membres, ni un administrateur), sauf une conversation qu'il partage dans un dossier. Tout geste « sur la conversation » reste dans sa boîte.
 - **Courrier** : la boîte contact@ (et chaque boîte perso) est lue en lecture seule (réception et envoyés) : rien n'y est supprimé, déplacé ni marqué lu. La seule écriture : une réponse envoyée depuis l'appli, rangée dans les envoyés. On garde le texte, jamais le HTML ; les pièces jointes restent dans la boîte.
+- **Formateurs** : ils ne lisent rien du bureau en direct (ni l'agenda, ni les dossiers, ni les prix). Leurs sessions passent par `mes_sessions()`, qui ne renvoie que ce que l'équipe doit savoir (jamais la note interne, le dossier ni les frais).
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation
