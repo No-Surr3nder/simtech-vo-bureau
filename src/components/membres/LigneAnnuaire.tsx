@@ -9,7 +9,8 @@ import { jourEtMois } from '@/lib/taches/dates';
 /** Une personne de l'annuaire : son rôle, si elle est absente, et de quoi l'appeler ou lui écrire. */
 export function LigneAnnuaire({ fiche: m, moi, aujourdhui }: { fiche: FicheAnnuaire; moi: string; aujourdhui: string }) {
   const appel = lienTelephone(m.telephone);
-  const sous = [libelleRole(m.role), m.absentJusquau ? `absent jusqu’au ${jourEtMois(m.absentJusquau, aujourdhui)}` : null].filter(Boolean).join(' · ');
+  // Absent : c'est ce qui compte aujourd'hui, avant le rôle.
+  const sous = m.absentJusquau ? `Absent jusqu’au ${jourEtMois(m.absentJusquau, aujourdhui)}` : libelleRole(m.role);
   return (
     <li className="ligne">
       <Link href={`/membres/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3">

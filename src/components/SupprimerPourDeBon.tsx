@@ -6,15 +6,17 @@ import { useState, useTransition } from 'react';
  * Supprimer pour de bon (les essais, les erreurs de saisie). La seule action de l'appli qui ne
  * s'annule pas : on dit ce qui part, puis on confirme. Réservé aux administrateurs.
  */
-export function SupprimerPourDeBon({ quoi, explication, supprimer }: {
+export function SupprimerPourDeBon({ quoi, explication, supprimer, discret = false }: {
   quoi: string;
   explication: string;
   supprimer: () => Promise<{ erreur?: string } | void>;
+  /** Dans une liste : le lien reste gris, le rouge n'arrive qu'à la confirmation. */
+  discret?: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
-  if (!ouvert) return <button type="button" className="lien-discret lien-danger" onClick={() => setOuvert(true)}>Supprimer {quoi}</button>;
+  if (!ouvert) return <button type="button" className={`lien-discret ${discret ? '' : 'lien-danger'}`} onClick={() => setOuvert(true)}>{discret ? 'Supprimer' : `Supprimer ${quoi}`}</button>;
   const confirmer = () => demarrer(async () => {
     const r = await supprimer();
     if (r?.erreur) setErreur(r.erreur);

@@ -26,7 +26,7 @@ export function ListeDocuments({ documents, aujourdhui, admin }: { documents: Do
             </a>
             {admin && (
               <span className="actions-support">
-                <SupprimerPourDeBon quoi="ce document" explication="Le fichier est effacé du Bureau." supprimer={retirerDocumentAction.bind(null, d.id)} />
+                <SupprimerPourDeBon quoi="ce document" explication="Le fichier est effacé du Bureau." supprimer={retirerDocumentAction.bind(null, d.id)} discret />
               </span>
             )}
           </li>
