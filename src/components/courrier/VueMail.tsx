@@ -20,14 +20,20 @@ interface Props {
   aujourdhui: string;
   /** Les devis et factures numérotés du dossier, à joindre à une réponse. */
   pieces?: PieceAJoindre[];
+  /** Ma boîte (prénom@) : visible par moi seul ; pas de « Je m'en occupe », la réponse part de mon adresse. */
+  perso?: { adresse: string };
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [] }: Props) {
-  const bouton = boutonMail(c, moi.id, mail.sortant);
-  const etat = c.etat === 'en_cours' && c.prisPar
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso }: Props) {
+  const bouton = perso
+    ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
+    : boutonMail(c, moi.id, mail.sortant);
+  const etat = perso
+    ? (c.etat === 'traite' ? 'réglé' : c.etat === 'ignore' ? 'écarté' : 'à traiter')
+    : c.etat === 'en_cours' && c.prisPar
     ? `${c.prisPar.id === moi.id ? 'Tu t’en occupes' : `${c.prisPar.prenom} s’en occupe`}`
     : c.etat === 'a_traiter' ? 'Personne ne s’en occupe encore'
       : c.etat === 'ignore' ? 'Écarté (rien à faire)'
@@ -38,8 +44,8 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
   const sansTexte = (m: Mail) => !m.texte.trim();
   const cible = mailARepondre(fil);
   const a = cible ? destinataire(cible) : null;
-  const autreQuiSOccupe = c.etat === 'en_cours' && c.prisPar && c.prisPar.id !== moi.id ? c.prisPar : null;
-  const signe = (m: Mail) => (m.envoyePar ? `${m.envoyePar.id === moi.id ? 'Toi' : m.envoyePar.prenom} · SimTech-VO` : 'SimTech-VO (contact@)');
+  const autreQuiSOccupe = !perso && c.etat === 'en_cours' && c.prisPar && c.prisPar.id !== moi.id ? c.prisPar : null;
+  const signe = (m: Mail) => (perso ? `Toi (${perso.adresse})` : m.envoyePar ? `${m.envoyePar.id === moi.id ? 'Toi' : m.envoyePar.prenom} · SimTech-VO` : 'SimTech-VO (contact@)');
 
   const carte = (m: Mail, replie = false) => {
     const contenu = (
@@ -49,7 +55,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
           <time className="text-[13px] text-doux" dateTime={m.recuLe}>{quand(m.recuLe, aujourdhui)}</time>
         </div>
         <p className="truncate text-[13px] text-doux">
-          {!m.sortant && m.deNom ? `${m.deAdresse} · ` : ''}à {m.a.length ? m.a.join(', ') : 'contact@'}{m.publicite ? ' · publicité' : ''}
+          {!m.sortant && m.deNom ? `${m.deAdresse} · ` : ''}à {m.a.length ? m.a.join(', ') : perso?.adresse ?? 'contact@'}{m.publicite ? ' · publicité' : ''}
         </p>
       </>
     );
@@ -81,13 +87,21 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
 
   return (
     <div className="contenu detail-tache">
-      <Link href="/courrier" className="retour lg:hidden">‹ Mails de l’asso</Link>
+      <Link href={perso ? '/boite' : '/courrier'} className="retour lg:hidden">‹ {perso ? 'Ma boîte' : 'L’asso'}</Link>
       <div className="entete-detail">
         <div className="min-w-0">
-          <p className="meta">
-            {c.client ? <Link href={`/clients/${c.client.id}`} className="hover:text-encre">{c.client.nom}</Link> : autrePartie(mail)}
-            {' · '}<b className="font-semibold text-encre">{etat}</b>
-          </p>
+          {perso
+            ? (
+              <p className="meta inline-flex items-center gap-1.5">
+                <Icone nom="cadenas" className="size-3.5" /> Ma boîte · visible par toi seul · <b className="font-semibold text-encre">{etat}</b>
+              </p>
+            )
+            : (
+              <p className="meta">
+                {c.client ? <Link href={`/clients/${c.client.id}`} className="hover:text-encre">{c.client.nom}</Link> : autrePartie(mail)}
+                {' · '}<b className="font-semibold text-encre">{etat}</b>
+              </p>
+            )}
           <h1 className="titre-page mt-0.5">{objetPropre(mail.objet)}</h1>
         </div>
         <div className="flex items-center gap-2">
@@ -110,8 +124,9 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
                 a={a}
                 aNom={cible.sortant ? a : expediteur(cible)}
                 objet={objetReponse(cible.objet)}
-                modele={brouillon({ prenom: moi.prenom, nom: moi.nom, fonction: moi.fonction }, adresseAsso)}
+                modele={brouillon({ prenom: moi.prenom, nom: moi.nom, fonction: moi.fonction }, perso?.adresse ?? adresseAsso)}
                 pieces={pieces}
+                de={perso?.adresse}
               />
             )}
           {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail).</p>}
@@ -124,14 +139,18 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
             {c.client && <div><dt>Client</dt><dd><Link href={`/clients/${c.client.id}`} className="lien-detail">{c.client.nom} ›</Link></dd></div>}
             {c.dossier && <div><dt>Dossier</dt><dd className="min-w-0 truncate"><Link href={`/dossiers/${c.dossier.id}`} className="lien-detail">{c.dossier.titre} ›</Link></dd></div>}
             {mail.reference && <div><dt>Pièce citée</dt><dd>{mail.reference}</dd></div>}
-            <div><dt>Reçu</dt><dd>{quand(mail.recuLe, aujourdhui)}</dd></div>
+            <div><dt>Reçu</dt><dd className="whitespace-nowrap">{quand(mail.recuLe, aujourdhui)}</dd></div>
           </dl>
-          <TitreSection>Dossier</TitreSection>
+          <TitreSection>{perso ? 'Partager avec le bureau' : 'Dossier'}</TitreSection>
           <div className="carte">
-            {c.dossier
-              ? <p className="px-4 pt-4 text-sm">Rangé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : il apparaît dans son fil.</p>
-              : <p className="px-4 pt-4 text-sm text-doux">Pas encore rangé. Choisis le dossier de cette affaire.</p>}
-            <RangerMail id={mail.id} dossier={c.dossier?.id ?? null} dossiers={dossiers} />
+            {perso
+              ? c.dossier
+                ? <p className="px-4 pt-4 text-sm">Partagé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : le bureau voit cette conversation, et seulement elle.</p>
+                : <p className="px-4 pt-4 text-sm text-doux">Ce mail ne regarde que toi. S’il concerne une affaire, partage-le dans son dossier : le bureau verra cette conversation, rien d’autre de ta boîte.</p>
+              : c.dossier
+                ? <p className="px-4 pt-4 text-sm">Rangé dans <Link href={`/dossiers/${c.dossier.id}`} className="font-semibold">{c.dossier.titre}</Link> : il apparaît dans son fil.</p>
+                : <p className="px-4 pt-4 text-sm text-doux">Pas encore rangé. Choisis le dossier de cette affaire.</p>}
+            <RangerMail id={mail.id} dossier={c.dossier?.id ?? null} dossiers={dossiers} partager={!!perso} />
           </div>
         </aside>
       </div>

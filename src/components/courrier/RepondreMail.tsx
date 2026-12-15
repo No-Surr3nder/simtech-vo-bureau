@@ -15,6 +15,8 @@ interface Props {
   modele: string;
   /** Les pièces du dossier qu'on peut joindre (devis, factures numérotés). */
   pieces?: PieceAJoindre[];
+  /** D'où part la réponse : contact@ (l'asso) ou ta propre adresse (ma boîte). */
+  de?: string;
 }
 
 type Etat = 'ferme' | 'brouillon' | 'attente' | 'envoi';
@@ -36,7 +38,7 @@ const abonner = (suivre: () => void) => {
  * Répondre sans quitter l'appli. La réponse part de contact@ avec ton nom, 10 secondes après
  * « Envoyer » : le temps de dire « Annuler ». Le brouillon est gardé sur cet appareil.
  */
-export function RepondreMail({ id, a, aNom, objet, modele, pieces = [] }: Props) {
+export function RepondreMail({ id, a, aNom, objet, modele, pieces = [], de }: Props) {
   const annoncer = useAnnonce();
   const [etat, setEtat] = useState<Etat>('ferme');
   const [texte, setTexte] = useState(modele);
@@ -106,6 +108,7 @@ export function RepondreMail({ id, a, aNom, objet, modele, pieces = [] }: Props)
   return (
     <form className="carte repondre" onSubmit={(e) => { e.preventDefault(); envoyer(); }} aria-busy={etat === 'envoi'}>
       <div className="repondre-entete">
+        {de && <p className="truncate"><span className="text-doux">De</span> {de}</p>}
         <p className="truncate"><span className="text-doux">À</span> {a}</p>
         <p className="truncate"><span className="text-doux">Objet</span> {objet}</p>
       </div>
@@ -137,7 +140,7 @@ export function RepondreMail({ id, a, aNom, objet, modele, pieces = [] }: Props)
           {etat === 'attente' ? 'Envoi dans 10 s…' : etat === 'envoi' ? 'Envoi…' : 'Envoyer'}
         </button>
         {!bloque && <button type="button" className="bouton bouton-secondaire" onClick={() => setEtat('ferme')}>Plus tard</button>}
-        <p className="aide m-0 min-w-0 basis-full sm:basis-0 sm:flex-1">Part de contact@ avec ton nom. Le mail cité est ajouté en dessous.</p>
+        <p className="aide m-0 min-w-0 basis-full sm:basis-0 sm:flex-1">{de ? `Part de ${de}.` : 'Part de contact@ avec ton nom.'} Le mail cité est ajouté en dessous.</p>
       </div>
     </form>
   );
