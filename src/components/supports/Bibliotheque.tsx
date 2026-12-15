@@ -24,7 +24,7 @@ export function Bibliotheque({ supports }: { supports: SupportBibliotheque[] }) 
           <span className="actions-support">
             <RemplacerFichier support={s.id} />
             <SupprimerPourDeBon quoi="ce support" explication={`Le fichier est effacé${s.formations > 0 ? `, et il disparaît de ${utilise(s.formations)}` : ''}.`}
-              supprimer={retirerSupportAction.bind(null, s.id)} />
+              supprimer={retirerSupportAction.bind(null, s.id)} discret />
           </span>
         </li>
       ))}

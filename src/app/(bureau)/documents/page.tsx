@@ -1,25 +1,29 @@
 import type { Metadata } from 'next';
 import { TitreSection } from '@/components/Elements';
+import { EnvoyerDocument } from '@/components/documents/EnvoyerDocument';
+import { ListeDocuments } from '@/components/documents/ListeDocuments';
 import { Bibliotheque } from '@/components/supports/Bibliotheque';
 import { EnvoyerSupport } from '@/components/supports/EnvoyerSupport';
+import { lireDocuments } from '@/lib/documents/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { lireBibliotheque } from '@/lib/supports/lecture';
+import { aujourdhuiParis } from '@/lib/taches/dates';
 
 export const metadata: Metadata = { title: 'Documents' };
 
-/** Documents : pour l'instant, la bibliothèque des supports de formation. */
+/** Documents : les papiers officiels de l'asso, puis la bibliothèque des supports de formation. */
 export default async function Documents() {
-  await exigerBureau();
-  const supports = await lireBibliotheque();
+  const moi = await exigerBureau();
+  const [documents, supports] = await Promise.all([lireDocuments(), lireBibliotheque()]);
   return (
     <div className="contenu contenu-etroit">
-      <div className="flex items-end justify-between gap-4">
-        <h1 className="titre-page">Documents</h1>
-      </div>
+      <h1 className="titre-page">Documents</h1>
+      <p className="mt-1 text-doux">Statuts, comptes rendus, attestations : les papiers de l’asso, pour le bureau.</p>
+      <div className="mt-4"><EnvoyerDocument /></div>
+      <ListeDocuments documents={documents} aujourdhui={aujourdhuiParis()} admin={moi.estAdmin} />
       <TitreSection>Supports de formation <span className="sous-titre">50 Mo au plus par fichier</span></TitreSection>
       <Bibliotheque supports={supports} />
       <div className="mt-3"><EnvoyerSupport /></div>
-      <p className="mt-8 text-sm text-doux">Statuts, comptes rendus et attestations arrivent ici à l’étape 5.</p>
     </div>
   );
 }
