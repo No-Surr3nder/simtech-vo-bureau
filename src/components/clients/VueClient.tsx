@@ -3,6 +3,7 @@ import { TitreSection } from '@/components/Elements';
 import { ListeDevis } from '@/components/devis/ListeDevis';
 import { LigneDossier } from '@/components/dossiers/LigneDossier';
 import type { DevisResume } from '@/lib/devis/types';
+import type { TesteurDuClient } from '@/lib/beta/sdis';
 import { ListeFactures } from '@/components/factures/ListeFactures';
 import type { FactureResume } from '@/lib/factures/types';
 import type { Client, Contact, Dossier } from '@/lib/dossiers/types';
@@ -21,9 +22,11 @@ interface Props {
   moi: string; aujourdhui: string;
   /** Un administrateur peut supprimer un client d'essai. */
   admin?: boolean;
+  /** Les testeurs SimFlow accolés à ce SDIS. */
+  testeurs?: TesteurDuClient[];
 }
 
-export function VueClient({ client: c, contacts, dossiers, devis, factures, moi, aujourdhui, admin = false }: Props) {
+export function VueClient({ client: c, contacts, dossiers, devis, factures, moi, aujourdhui, admin = false, testeurs = [] }: Props) {
   const adresse = [c.adresse, [c.codePostal, c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return (
     <div className="contenu contenu-etroit">
@@ -63,10 +66,27 @@ export function VueClient({ client: c, contacts, dossiers, devis, factures, moi,
         ? <ListeFactures factures={factures} aujourdhui={aujourdhui} />
         : <p className="carte p-4 text-doux">Aucune facture pour ce client. Elles se préparent depuis le devis accepté.</p>}
 
+      {testeurs.length > 0 && (
+        <>
+          <TitreSection lien={{ href: '/simflow', libelle: 'Gérer' }}>{`Ses testeurs SimFlow · ${testeurs.length}`}</TitreSection>
+          <ul className="liste">
+            {testeurs.map((t) => (
+              <li key={t.email} className="ligne">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{t.nom ?? t.email}</span>
+                  {t.nom && <span className="block truncate text-sm text-doux">{t.email}</span>}
+                </span>
+                {t.etat && <span className={`etat ${t.actif ? 'etat-fini' : 'etat-neutre'}`}>{t.etat}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       {admin && (
         <div className="mt-10">
           <SupprimerPourDeBon quoi="ce client" supprimer={supprimerClientAction.bind(null, c.id)}
-            explication={`Pour un essai ou une erreur : le client, ses personnes et ses ${dossiers.length > 1 ? `${dossiers.length} dossiers` : 'dossiers'} (devis et factures en brouillon, tâches, formations) sont effacés. Avec une pièce numérotée, c’est refusé.`} />
+            explication={`Pour un essai ou une erreur : le client, ses personnes et ses ${dossiers.length > 1 ? `${dossiers.length} dossiers` : 'dossiers'} (devis et factures en brouillon, tâches, formations) sont effacés, et ses testeurs SimFlow détachés. Avec une pièce numérotée, c’est refusé.`} />
         </div>
       )}
     </div>

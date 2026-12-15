@@ -31,6 +31,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Frais** : chacun dépose ses justificatifs dans son dossier du tiroir `justificatifs` (une photo est réduite sur l'appareil) ; il voit ses frais, le bureau tous. Le trésorier ou un administrateur rembourse ou refuse (avec un motif), jamais ses propres frais. Un frais traité ne se retire plus.
 - **Documents officiels** : dans le tiroir privé `documents` (20 Mo, PDF ou image), lus par le bureau seul ; le bureau ajoute, un administrateur retire. Le téléphone d'un membre est facultatif ; chacun ne change que le sien, le bureau le voit, l'équipe d'une session aussi.
 - **Banque** : Qonto en lecture seule, avec la clé API rangée dans Vercel (`QONTO_LOGIN`, `QONTO_SECRET_KEY`). Le solde et les mouvements sont relus à chaque ouverture de la page Argent (bureau seul) et ne sont jamais gardés dans la base. Un virement qui semble payer une facture est seulement proposé : un membre confirme « payée ».
+- **Testeurs SimFlow** : lus et changés dans la base de SimFlow (autre projet) avec sa clé secrète `SIMFLOW_SUPABASE_SECRET`, côté serveur seulement et toujours après `exigerBureau()` : la base du Bureau ne peut pas protéger ces données, c'est le serveur qui le fait. Le SDIS accolé à un testeur (un client) est rangé dans la base du Bureau (`testeurs_clients`, par adresse, bureau seul).
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

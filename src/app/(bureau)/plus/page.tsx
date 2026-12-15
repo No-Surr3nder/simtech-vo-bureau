@@ -1,4 +1,4 @@
-import { Ligne, Liste } from '@/components/Elements';
+import { Ligne, Liste, TitreSection } from '@/components/Elements';
 import { exigerBureau } from '@/lib/membres/courant';
 
 export default async function Plus() {
@@ -10,8 +10,12 @@ export default async function Plus() {
       <Liste>
         <Ligne titre="Argent" href="/argent" />
         <Ligne titre="Documents" href="/documents" />
-        <Ligne titre="Membres et accès" detail={membre.estAdmin ? 'Tu gères les accès' : undefined} href="/membres" />
+        <Ligne titre="Membres" detail={membre.estAdmin ? 'L’annuaire, et tu gères les accès' : 'L’annuaire'} href="/membres" />
         <Ligne titre="Réglages" href="/reglages" />
+      </Liste>
+      <TitreSection>Outils</TitreSection>
+      <Liste>
+        <Ligne titre="Testeurs SimFlow" detail="Inviter, suivre par SDIS, lire les retours" href="/simflow" />
       </Liste>
     </div>
   );
