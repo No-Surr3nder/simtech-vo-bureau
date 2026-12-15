@@ -34,7 +34,7 @@ export async function proxy(requete: NextRequest) {
   const chemin = requete.nextUrl.pathname;
   // Le flux de calendrier est lu par l'appli du téléphone, sans session : le jeton du lien fait foi.
   // La tâche du soir est appelée par Vercel, avec son propre secret (CRON_SECRET).
-  const libre = chemin === '/connexion' || chemin === '/sortie' || chemin.startsWith('/calendrier/') || chemin.startsWith('/cron/');
+  const libre = chemin === '/connexion' || chemin === '/sortie' || chemin.startsWith('/calendrier/') || chemin.startsWith('/cron/') || chemin.startsWith('/apercu');
   if (!connecte && !libre) {
     const cible = requete.nextUrl.clone();
     cible.pathname = '/connexion';

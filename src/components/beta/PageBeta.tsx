@@ -26,10 +26,12 @@ export function PageBeta({ invitations, testeurs, retours, maintenant }: { invit
           <span className="block truncate font-semibold">{nom(t)}</span>
           <span className="block truncate text-sm text-doux">{[t.sdis, t.cis].filter(Boolean).join(' · ') || t.email}</span>
         </span>
-        <span className={`etat ${jours > 3 ? 'etat-fini' : jours > 0 ? 'etat-attente' : 'etat-neutre'}`}>
-          {jours > 0 ? `encore ${jours} jour${jours > 1 ? 's' : ''}` : `fini le ${date(t.beta_until)}`}
-        </span>
-        <GestesTesteur testeur={t.id} actif={jours > 0} />
+        <div className="pied-testeur">
+          <span className={`etat ${jours > 3 ? 'etat-fini' : jours > 0 ? 'etat-attente' : 'etat-neutre'}`}>
+            {jours > 0 ? `encore ${jours} jour${jours > 1 ? 's' : ''}` : `fini le ${date(t.beta_until)}`}
+          </span>
+          <GestesTesteur testeur={t.id} actif={jours > 0} />
+        </div>
       </li>
     );
   };

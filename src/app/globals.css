@@ -663,6 +663,8 @@
 /* Bêta SimFlow : le message d'invitation, les réponses des testeurs. */
 @layer components {
   .message-invitation { padding: 10px 12px; border-radius: 10px; background: var(--carte); color: var(--texte); font-size: 14px; line-height: 1.5; user-select: all; }
+  .pied-testeur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; width: 100%; padding-left: 44px; }
+  .pied-testeur .actions-support { margin-left: auto; }
   .retour-beta { display: grid; gap: 4px; margin-top: 10px; font-size: 14px; }
   .retour-beta > div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
   .retour-beta dt { color: var(--doux); }
