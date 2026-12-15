@@ -33,6 +33,10 @@ export default async function Reglages() {
             <Ligne titre="Catalogue des prestations" detail="Les prix votés, repris par les devis" href="/reglages/catalogue" />
             <Ligne titre="Frais de déplacement" detail="Forfaits votés, taux au km" href="/reglages/deplacement" />
           </Liste>
+          <TitreSection>Outils</TitreSection>
+          <Liste>
+            <Ligne titre="Bêta SimFlow" detail="Inviter, prolonger, lire les retours" href="/simflow" />
+          </Liste>
         </>
       )}
       <TitreSection>Face ID ou empreinte</TitreSection>

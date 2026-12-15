@@ -659,3 +659,12 @@
   .montant { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
   .montant.entree { color: var(--vert); }
 }
+
+/* Bêta SimFlow : le message d'invitation, les réponses des testeurs. */
+@layer components {
+  .message-invitation { padding: 10px 12px; border-radius: 10px; background: var(--carte); color: var(--texte); font-size: 14px; line-height: 1.5; user-select: all; }
+  .retour-beta { display: grid; gap: 4px; margin-top: 10px; font-size: 14px; }
+  .retour-beta > div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  .retour-beta dt { color: var(--doux); }
+  .retour-beta dt::after { content: ' :'; }
+}
