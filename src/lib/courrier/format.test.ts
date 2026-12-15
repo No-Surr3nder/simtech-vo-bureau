@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apercu, attente, boutonMail, compteurs, conversations, conversationsDeLaVue, evenementsDesMails, objetPropre, pointsDuCourrier, taillePiece } from './format';
+import { apercu, attente, boutonMail, compteurs, conversations, conversationsDeLaVue, evenementsDesMails, objetPropre, pointsDeMaBoite, pointsDuCourrier, quandReleve, taillePiece } from './format';
 import type { Mail } from './types';
 
 const MOI = 'moi';
@@ -9,7 +9,7 @@ function mail(p: Partial<Mail> = {}): Mail {
   return {
     id: `m${n}`, messageId: `<m${n}@exemple.fr>`, fil: `<m${n}@exemple.fr>`, sortant: false, deNom: 'Paul Exemple', deAdresse: 'paul@sdis.exemple.fr',
     a: ['contact@exemple.fr'], objet: 'Demande de formation', recuLe: '2027-01-20T09:00:00Z', texte: 'Bonjour, nous voudrions…', pieces: [],
-    publicite: false, reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, ...p,
+    publicite: false, reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, boite: null, ...p,
   };
 }
 
@@ -103,3 +103,24 @@ describe('courrier : écriture', () => {
     expect([toi!.titre, loic!.titre]).toEqual(['Tu as répondu à paul@sdis.exemple.fr', 'Loïc a répondu à paul@sdis.exemple.fr']);
   });
 });
+
+describe('ma boîte', () => {
+  it('chaque mail à traiter devient un point pour moi ; au-delà de trois, une seule ligne', () => {
+    const deux = conversations([
+      mail({ deNom: 'Edouard', objet: 'Relecture', recuLe: '2027-01-22T07:00:00Z' }),
+      mail({ deNom: 'Lt Marie Essai', objet: 'Formation formateurs', recuLe: '2027-01-20T09:00:00Z' }),
+      mail({ etat: 'traite' }),
+    ]);
+    expect(pointsDeMaBoite(deux, '2027-01-22').map((p) => [p.titre, p.detail, p.pour])).toEqual([
+      ['Edouard t’a écrit', 'Relecture', 'moi'], ['Lt Marie Essai t’a écrit', 'Formation formateurs · depuis 2 jours', 'moi'],
+    ]);
+    const beaucoup = conversations([1, 2, 3, 4].map((i) => mail({ deNom: `Expéditeur ${i}`, recuLe: `2027-01-2${i}T07:00:00Z` })));
+    expect(pointsDeMaBoite(beaucoup, '2027-01-25')).toEqual([{ id: 'boite:tous', titre: '4 mails t’attendent dans ta boîte', detail: 'Le plus récent : Expéditeur 4', pour: 'moi', lien: '/boite' }]);
+  });
+
+  it('dit quand la boîte a été relevée', () => {
+    expect(quandReleve('2027-01-22T08:05:00Z', '2027-01-22')).toBe('à 9 h 05');
+    expect(quandReleve('2027-01-21T08:05:00Z', '2027-01-22')).toBe('hier à 9 h 05');
+  });
+});
+

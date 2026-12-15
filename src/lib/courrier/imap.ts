@@ -44,6 +44,14 @@ export async function deposerDansEnvoyes(p: AccesImap, brut: Buffer, le = new Da
   }
 }
 
+/** Essaie la connexion (adresse et mot de passe) sans rien lire : pour brancher une boîte. */
+export async function testerConnexion(p: AccesImap): Promise<void> {
+  const c = connexion(p);
+  await c.connect();
+  if (c.usable) await c.logout();
+  else c.close();
+}
+
 export function boiteImap(p: AccesImap & { dossier?: 'INBOX' | 'ENVOYES' }): Boite {
   const c = connexion(p);
   let verrou: MailboxLockObject | null = null;

@@ -24,7 +24,8 @@ const VIDES: Record<VueCourrier, string> = {
 
 const initiales = (nom: string) => nom.replace(/[<>"@.].*$/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((m) => m[0]!.toUpperCase()).join('') || '@';
 
-export function ListeCourrier({ conversations, moi, aujourdhui }: { conversations: Conversation[]; moi: string; aujourdhui: string }) {
+/** `perso` : ma boîte (prénom@) ; personne d'autre ne s'en occupe, donc pas de vue « En cours ». */
+export function ListeCourrier({ conversations, moi, aujourdhui, base = '/courrier', perso = false }: { conversations: Conversation[]; moi: string; aujourdhui: string; base?: string; perso?: boolean }) {
   const [vue, setVue] = useState<VueCourrier>('a_traiter');
   const chemin = usePathname();
   const nombres = compteurs(conversations, moi);
@@ -32,23 +33,23 @@ export function ListeCourrier({ conversations, moi, aujourdhui }: { conversation
   return (
     <>
       <div className="segment segment-defilant mt-3" role="group" aria-label="Quels mails">
-        {VUES.map((v) => (
+        {VUES.filter((v) => !perso || v.cle !== 'en_cours').map((v) => (
           <button key={v.cle} type="button" aria-pressed={vue === v.cle} onClick={() => setVue(v.cle)}>
             {v.libelle}{(v.cle === 'a_traiter' || v.cle === 'en_cours') && nombres[v.cle] > 0 && <span className="compte">{nombres[v.cle]}</span>}
           </button>
         ))}
       </div>
       {liste.length === 0
-        ? <p className="carte mt-4 p-4 text-doux">{VIDES[vue]}</p>
+        ? <p className="carte mt-4 p-4 text-doux">{perso && vue === 'a_traiter' ? 'Rien à traiter dans ta boîte.' : VIDES[vue]}</p>
         : (
           <ul className="liste mt-4">
             {liste.map((c) => {
-              const ouvert = chemin === `/courrier/${c.id}`;
+              const ouvert = chemin === `${base}/${c.id}`;
               const attend = c.etat === 'a_traiter' ? attente(c.attendDepuis, aujourdhui) : null;
               const qui = c.client?.nom ?? c.correspondant;
               return (
                 <li key={c.fil} className={`ligne-fil ${ouvert ? 'selectionnee' : ''} ${c.etat === 'a_traiter' ? 'non-lu' : ''}`}>
-                  <Link href={`/courrier/${c.id}`} className="flex min-w-0 flex-1 items-start gap-3" aria-current={ouvert ? 'page' : undefined}>
+                  <Link href={`${base}/${c.id}`} className="flex min-w-0 flex-1 items-start gap-3" aria-current={ouvert ? 'page' : undefined}>
                     <span className={`pastille-fil ${c.etat === 'a_traiter' ? 'a-traiter' : ''}`} aria-hidden="true">{initiales(qui)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">

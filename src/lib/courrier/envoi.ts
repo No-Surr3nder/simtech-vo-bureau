@@ -8,6 +8,7 @@ import { deposerDansEnvoyes } from './imap';
 export interface Reponse {
   /** « Julien Decarreaux · SimTech-VO » */
   nomExpediteur: string;
+  /** D'où part la réponse : contact@, ou l'adresse d'une boîte perso. */
   adresseAsso: string;
   a: string;
   objet: string;
@@ -18,6 +19,8 @@ export interface Reponse {
   references: string[];
   /** Les pièces du dossier jointes (PDF archivés). */
   pieces?: { nom: string; contenu: Buffer; type: string }[];
+  /** Une boîte perso : son compte (sinon, celui de contact@). */
+  compte?: { utilisateur: string; motDePasse: string };
 }
 
 /** Le mail tel qu'il part : les mêmes octets sont envoyés et rangés dans les envoyés. */
@@ -50,10 +53,12 @@ export async function envoyerReponse(r: Reponse): Promise<{ rangee: boolean }> {
     await fs.appendFile(env.mailsLocaux, `${JSON.stringify({ a: r.a, sujet: r.objet, texte: r.texte, messageId: r.messageId, inReplyTo: r.inReplyTo, pieces: r.pieces?.map((p) => ({ nom: p.nom, octets: p.contenu.length })), le: le.toISOString() })}\n`);
     return { rangee: false };
   }
-  await transportSmtp().sendMail({ envelope: { from: r.adresseAsso, to: [r.a] }, raw: brut });
-  if (!env.smtpUtilisateur || !env.smtpMotDePasse) return { rangee: false };
+  await transportSmtp(r.compte).sendMail({ envelope: { from: r.adresseAsso, to: [r.a] }, raw: brut });
+  const utilisateur = r.compte?.utilisateur ?? env.smtpUtilisateur;
+  const motDePasse = r.compte?.motDePasse ?? env.smtpMotDePasse;
+  if (!utilisateur || !motDePasse) return { rangee: false };
   try {
-    await deposerDansEnvoyes({ hote: env.imapHote, port: env.imapPort, utilisateur: env.smtpUtilisateur, motDePasse: env.smtpMotDePasse }, brut, le);
+    await deposerDansEnvoyes({ hote: env.imapHote, port: env.imapPort, utilisateur, motDePasse }, brut, le);
     return { rangee: true };
   } catch (erreur) {
     console.error('Réponse partie, mais pas rangée dans les envoyés', erreur);

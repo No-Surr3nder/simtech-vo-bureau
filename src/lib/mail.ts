@@ -15,15 +15,18 @@ export interface Mail {
   pieces?: { nom: string; contenu: Buffer; type: string }[];
 }
 
-/** Le serveur d'envoi d'Infomaniak, avec le compte de la boîte de l'asso. */
-export function transportSmtp() {
+/** Le serveur d'envoi d'Infomaniak, avec le compte de la boîte de l'asso, ou celui d'une boîte perso. */
+export function transportSmtp(compte?: { utilisateur: string; motDePasse: string }) {
   const env = envServeur();
-  if (!env.smtpUtilisateur || !env.smtpMotDePasse) throw new Error('SMTP_USER ou SMTP_PASS manquant');
+  const utilisateur = compte?.utilisateur ?? env.smtpUtilisateur;
+  const motDePasse = compte?.motDePasse ?? env.smtpMotDePasse;
+  if (!utilisateur || !motDePasse) throw new Error('SMTP_USER ou SMTP_PASS manquant');
   return nodemailer.createTransport({
     host: env.smtpHote,
     port: env.smtpPort,
     secure: env.smtpPort === 465,
-    auth: { user: env.smtpUtilisateur, pass: env.smtpMotDePasse },
+    auth: { user: utilisateur, pass: motDePasse },
+    connectionTimeout: 15_000, greetingTimeout: 10_000, socketTimeout: 45_000,
   });
 }
 

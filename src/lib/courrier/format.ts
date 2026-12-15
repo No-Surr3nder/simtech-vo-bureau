@@ -1,6 +1,7 @@
 import type { PointARegler } from '@/lib/accueil/phrase';
 import { ecartJours } from '@/lib/taches/dates';
 import type { EvenementFil } from '@/lib/taches/fil';
+import { heureCourte, quandDansLaListe } from '@/lib/messages/format';
 import type { Conversation, EtatMail, Mail, VueCourrier } from './types';
 
 const JOUR_ISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -165,4 +166,25 @@ export function boutonMail(c: Pick<Conversation, 'etat' | 'prisPar'>, moi: strin
   if (c.etat === 'a_traiter') return { sorte: 'prendre', libelle: 'Je m’en occupe' };
   if (c.etat === 'en_cours') return c.prisPar?.id === moi ? { sorte: 'regler', libelle: 'C’est réglé' } : null;
   return sortant ? null : { sorte: 'rouvrir', libelle: 'Rouvrir' };
+}
+
+/** « à 9 h 05 » aujourd'hui, sinon « hier à 9 h 05 », « lundi à… », « 12 déc. à… ». */
+export function quandReleve(iso: string, aujourdhui: string): string {
+  const jour = jourParis(iso) === aujourdhui ? '' : `${quandDansLaListe(iso, aujourdhui).toLowerCase()} `;
+  return `${jour}à ${heureCourte(iso)}`;
+}
+
+/**
+ * Les points de ma boîte pour l'accueil (moi seul les vois) : chaque mail à traiter, regroupés
+ * au-delà de trois.
+ */
+export function pointsDeMaBoite(liste: Conversation[], aujourdhui: string): PointARegler[] {
+  const aTraiter = liste.filter((c) => c.etat === 'a_traiter');
+  if (aTraiter.length > 3) {
+    return [{ id: 'boite:tous', titre: `${aTraiter.length} mails t’attendent dans ta boîte`, detail: `Le plus récent : ${aTraiter[0]!.correspondant}`, pour: 'moi', lien: '/boite' }];
+  }
+  return aTraiter.map((c) => ({
+    id: `boite:${c.fil}`, titre: `${c.correspondant} t’a écrit`, pour: 'moi' as const, lien: `/boite/${c.id}`,
+    detail: [c.objet, attente(c.attendDepuis, aujourdhui)].filter(Boolean).join(' · '),
+  }));
 }
