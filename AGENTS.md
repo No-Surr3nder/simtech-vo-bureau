@@ -27,6 +27,7 @@ Tout en français : interface, code métier (noms de fonctions et de variables),
 - **Ma boîte** : un membre du bureau peut brancher son adresse prénom@. Ses mails ne sont visibles que de lui (RLS : ni les autres membres, ni un administrateur), sauf une conversation qu'il partage dans un dossier. Tout geste « sur la conversation » reste dans sa boîte.
 - **Courrier** : la boîte contact@ (et chaque boîte perso) est lue en lecture seule (réception et envoyés) : rien n'y est supprimé, déplacé ni marqué lu. La seule écriture : une réponse envoyée depuis l'appli, rangée dans les envoyés. On garde le texte, jamais le HTML ; les pièces jointes restent dans la boîte.
 - **Formateurs** : ils ne lisent rien du bureau en direct (ni l'agenda, ni les dossiers, ni les prix). Leurs sessions passent par `mes_sessions()`, qui ne renvoie que ce que l'équipe doit savoir (jamais la note interne, le dossier ni les frais).
+- **Supports et hors-ligne** : les fichiers vont dans le tiroir privé `supports` (50 Mo au plus), déposés depuis l'appareil d'un membre du bureau puis inscrits par `ajouter_support()` (taille et type lus dans le tiroir). Un fichier ne s'ouvre que par un lien de 5 minutes, après vérification par la base. Sur l'appareil, le service de l'appli (`public/sw.js`) ne garde que les pages des sessions et les supports choisis par la personne ; la page de connexion efface tout.
 - **Données personnelles** : le strict nécessaire. Aucune adresse ni contact réel dans le code, les tests ou les migrations (données d'exemple : `exemple.fr`).
 
 # Organisation

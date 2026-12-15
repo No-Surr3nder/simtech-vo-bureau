@@ -594,3 +594,15 @@
   .prochaine-session { padding: 16px; }
   .equipe-session { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait); font-size: 14.5px; color: var(--texte); }
 }
+
+/* Supports de formation : bibliothèque (bureau), supports d'une session et hors-ligne (équipe). */
+@layer components {
+  .icone-support { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 9px; background: var(--neutre-fond); color: var(--neutre); }
+  .icone-support svg { width: 18px; height: 18px; }
+  .ligne-support { flex-wrap: wrap; }
+  /* Sur téléphone, les gestes passent sous le titre plutôt que de l'écraser. */
+  .ligne-support > a { flex: 1 1 220px; }
+  .actions-support { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin-left: auto; }
+  .sur-telephone { color: var(--vert); font-weight: 600; }
+  .bandeau-hors-ligne { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--ambre-fond); color: var(--ambre); font-size: 14px; font-weight: 600; }
+}

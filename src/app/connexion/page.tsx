@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { ConnexionAvecCle } from '@/components/cles/ConnexionAvecCle';
+import { OublierHorsLigne } from '@/components/HorsLigne';
 
 export const metadata: Metadata = { title: 'Connexion' };
 
@@ -21,6 +22,7 @@ export default function PageConnexion({ searchParams }: PageProps<'/connexion'>)
           <Raison searchParams={searchParams} />
         </Suspense>
         <ConnexionAvecCle />
+        <OublierHorsLigne />
       </div>
     </main>
   );

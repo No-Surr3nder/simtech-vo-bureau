@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { Avatar, TitreSection } from '@/components/Elements';
+import { BandeauHorsLigne } from '@/components/HorsLigne';
+import { SupportsSession } from '@/components/supports/SupportsSession';
+import type { Support } from '@/lib/supports/types';
 import { Pastille } from '@/components/agenda/Pastille';
 import { estPasse, quand } from '@/lib/agenda/format';
 import { surPlace } from '@/lib/sessions/format';
@@ -7,12 +10,13 @@ import type { Session } from '@/lib/sessions/types';
 import { Itineraire } from './Itineraire';
 
 /** Une session ouverte, pour quelqu'un de l'équipe : quand, où, avec qui, et ce qu'il faut savoir. */
-export function FicheSession({ session: s, moi, aujourdhui }: { session: Session; moi: string; aujourdhui: string }) {
+export function FicheSession({ session: s, moi, aujourdhui, supports }: { session: Session; moi: string; aujourdhui: string; supports: Support[] }) {
   const passe = estPasse(s, aujourdhui);
   const visio = s.lieu && /^https?:\/\//i.test(s.lieu) ? s.lieu : null;
   const public_ = [s.client, s.stagiaires ? `${s.stagiaires} stagiaire${s.stagiaires > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ');
   return (
     <div className="contenu contenu-etroit">
+      <BandeauHorsLigne />
       <Link href="/sessions" className="retour">‹ Sessions</Link>
       <p className="meta mt-3 flex items-center gap-2"><Pastille sorte="formation" aConfirmer={s.aConfirmer} />{s.responsable && <span>tu es responsable sur place</span>}</p>
       <h1 className={`titre-page mt-1.5 ${s.annule ? 'barre' : ''}`}>{s.titre}</h1>
@@ -42,6 +46,12 @@ export function FicheSession({ session: s, moi, aujourdhui }: { session: Session
         ))}
       </ul>
       <p className="mt-2 text-doux">{surPlace(s.equipe, moi)}</p>
+
+      <TitreSection>Supports</TitreSection>
+      <div id="supports">
+        {supports.length > 0 ? <SupportsSession supports={supports} />
+          : <p className="carte p-4 text-doux">Pas de support pour cette session. Le bureau te préviendra s’il en ajoute.</p>}
+      </div>
 
       {s.consignes && (
         <>

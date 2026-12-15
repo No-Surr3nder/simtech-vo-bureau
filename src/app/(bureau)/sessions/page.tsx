@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TitreSection } from '@/components/Elements';
+import { BandeauHorsLigne } from '@/components/HorsLigne';
 import { LigneSession } from '@/components/sessions/LigneSession';
 import { exigerMembre } from '@/lib/membres/courant';
 import { sessionsAVenir, sessionsPassees } from '@/lib/sessions/format';
@@ -17,6 +18,7 @@ export default async function Sessions() {
   const passees = sessionsPassees(sessions, aujourdhui).slice(0, 10);
   return (
     <div className="contenu contenu-etroit">
+      <BandeauHorsLigne />
       <h1 className="titre-page">Sessions</h1>
       {aVenir.length > 0 ? (
         <>
