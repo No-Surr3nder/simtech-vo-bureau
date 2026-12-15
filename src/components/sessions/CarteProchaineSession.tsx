@@ -6,7 +6,7 @@ import { debutSession, equipeEnPhrase, surPlace } from '@/lib/sessions/format';
 import type { Session } from '@/lib/sessions/types';
 
 /** Sur l'accueil d'un formateur : la prochaine session, en grand, avec de quoi y aller. */
-export function CarteProchaineSession({ session: s, moi, aujourdhui }: { session: Session; moi: string; aujourdhui: string }) {
+export function CarteProchaineSession({ session: s, moi, aujourdhui, supports = 0 }: { session: Session; moi: string; aujourdhui: string; supports?: number }) {
   const jour = blocJour(s.jour < aujourdhui ? aujourdhui : s.jour);
   const itineraire = s.point ? liensItineraire(s.point.lat, s.point.lon).google
     : s.lieu && !/^https?:\/\//i.test(s.lieu) ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lieu)}` : null;
@@ -26,6 +26,7 @@ export function CarteProchaineSession({ session: s, moi, aujourdhui }: { session
         <p className="equipe-session">{equipeEnPhrase(s.equipe, moi)}. {surPlace(s.equipe, moi)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {itineraire && <a href={itineraire} target="_blank" rel="noopener noreferrer" className="bouton bouton-principal">Itinéraire</a>}
+          {supports > 0 && <Link href={`/sessions/${s.id}#supports`} className="bouton bouton-secondaire">Supports · {supports}</Link>}
           <Link href={`/sessions/${s.id}`} className="bouton bouton-secondaire">Voir la session</Link>
         </div>
       </div>

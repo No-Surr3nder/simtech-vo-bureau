@@ -7,6 +7,7 @@ import { lireReglesDeplacement } from '@/lib/deplacement/lecture';
 import { lireNomDossier } from '@/lib/dossiers/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { lireEquipe } from '@/lib/sessions/lecture';
+import { lireBibliotheque, lireSupportsDeFormation } from '@/lib/supports/lecture';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { lireMembresActifs } from '@/lib/taches/lecture';
 
@@ -18,13 +19,16 @@ export default async function PageEvenement({ params }: PageProps<'/agenda/[id]'
   const moi = await exigerBureau();
   const [evenement, presences, membres, regles] = await Promise.all([lireEvenement(id), lirePresences([id]), lireMembresActifs(), lireReglesDeplacement()]);
   if (!evenement) notFound();
-  const [dossier, equipe] = await Promise.all([
+  const formation = evenement.sorte === 'formation';
+  const [dossier, equipe, choisis, bibliotheque] = await Promise.all([
     evenement.dossier ? lireNomDossier(evenement.dossier) : null,
-    evenement.sorte === 'formation' ? lireEquipe(id) : null,
+    formation ? lireEquipe(id) : null,
+    formation ? lireSupportsDeFormation(id) : [],
+    formation ? lireBibliotheque() : [],
   ]);
   return (
     <VueEvenement evenement={evenement} presences={presences} bureau={membres.filter((m) => !m.formateur)}
       moi={{ id: moi.id, prenom: moi.prenom }} aujourdhui={aujourdhuiParis()} regles={regles} dossier={dossier}
-      equipe={equipe} membres={membres} />
+      equipe={equipe} membres={membres} supports={formation ? { choisis, bibliotheque } : null} />
   );
 }

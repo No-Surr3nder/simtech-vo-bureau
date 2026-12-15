@@ -6,6 +6,8 @@ import { LIBELLES_SORTE, type Evenement, type Presence } from '@/lib/agenda/type
 import type { ReglesDeplacement } from '@/lib/deplacement/types';
 import { BlocDeplacement } from '@/components/deplacement/BlocDeplacement';
 import { BlocEquipe } from '@/components/sessions/BlocEquipe';
+import { BlocSupportsFormation } from '@/components/supports/BlocSupportsFormation';
+import type { Support } from '@/lib/supports/types';
 import { composerEquipeAction } from '@/lib/sessions/actions';
 import type { EquipeFormation } from '@/lib/sessions/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
@@ -17,10 +19,12 @@ interface Props {
   dossier?: { id: string; nom: string } | null;
   /** Une formation : son équipe, et tous les membres actifs (bureau et formateurs) pour la composer. */
   equipe?: EquipeFormation | null; membres?: MembreChoix[];
+  /** Une formation : ses supports, et la bibliothèque où en choisir d'autres. */
+  supports?: { choisis: Support[]; bibliotheque: Support[] } | null;
 }
 
 /** Un événement ouvert : quand, où, qui vient ; un seul geste principal : dire si tu viens. */
-export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles, dossier = null, equipe = null, membres = [] }: Props) {
+export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui, regles, dossier = null, equipe = null, membres = [], supports = null }: Props) {
   const passe = estPasse(e, aujourdhui);
   // Une réunion : chacun dit s'il vient. Une formation : on compose son équipe.
   const avecPresence = e.sorte === 'reunion';
@@ -67,6 +71,9 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui,
       <div className="colonnes-detail">
         <div className="min-w-0">
           {e.sorte === 'formation' && equipe && <BlocEquipe evenement={e.id} equipe={equipe} membres={membres} moi={moi.id} modifiable={!e.annule && !passe} />}
+          {e.sorte === 'formation' && supports && (
+            <BlocSupportsFormation evenement={e.id} choisis={supports.choisis} bibliotheque={supports.bibliotheque} modifiable={!e.annule && !passe} />
+          )}
           {e.sorte === 'formation' && regles && !e.annule && <BlocDeplacement evenement={e} regles={regles} />}
           {e.note && (
             <>

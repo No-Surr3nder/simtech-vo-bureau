@@ -12,6 +12,8 @@ import { LignePointDevis } from '@/components/devis/LignePointDevis';
 import { CarteProchaineSession } from '@/components/sessions/CarteProchaineSession';
 import { phraseFormateur, prochaineSession } from '@/lib/sessions/format';
 import { lireMesSessions } from '@/lib/sessions/lecture';
+import { lireMesSupports } from '@/lib/supports/lecture';
+import type { SupportSession } from '@/lib/supports/types';
 import type { Session } from '@/lib/sessions/types';
 import { pointsDesAvoirs } from '@/lib/avoirs/format';
 import { lireAvoirsEnCours } from '@/lib/avoirs/lecture';
@@ -48,7 +50,7 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau ; un formateur voit ses sessions.
-  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails, sessions] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails, sessions, mesSupports] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
     bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
@@ -57,6 +59,7 @@ export default async function Accueil() {
     bureau ? lireCourrierEnCours() : Promise.resolve<Mail[]>([]),
     bureau ? lireCourrierEnCours(membre.id) : Promise.resolve<Mail[]>([]),
     bureau ? Promise.resolve<Session[]>([]) : lireMesSessions(),
+    bureau ? Promise.resolve<SupportSession[]>([]) : lireMesSupports(),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
@@ -116,7 +119,7 @@ export default async function Accueil() {
 
       <ProposerCle />
 
-      {prochaine && <CarteProchaineSession session={prochaine} moi={membre.id} aujourdhui={aujourdhui} />}
+      {prochaine && <CarteProchaineSession session={prochaine} moi={membre.id} aujourdhui={aujourdhui} supports={mesSupports.filter((s) => s.evenement === prochaine.id).length} />}
 
       {groupe('Pour toi', groupes.pourToi, reponses)}
       {groupe('À prendre', groupes.aPrendre, aPrendreAvant.length > 0 ? aPrendreAvant : null)}

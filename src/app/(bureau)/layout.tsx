@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { BarreLaterale, BarreOnglets } from '@/components/Navigation';
 import { Annonces } from '@/components/Annonces';
+import { EnregistrerService } from '@/components/HorsLigne';
 import { Avatar } from '@/components/Elements';
 import { EcouteMessages } from '@/components/messages/EcouteMessages';
 import { PastilleAppli } from '@/components/notifications/PastilleAppli';
@@ -32,6 +33,7 @@ async function Menus() {
   return (
     <>
       <EcouteMessages moi={membre.id} />
+      <EnregistrerService />
       <PastilleAppli nombre={nouveautes} />
       <Recherche raccourcis={raccourcisPour(membre.role)} />
       <BarreLaterale
