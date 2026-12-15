@@ -1,0 +1,58 @@
+import Link from 'next/link';
+import { TitreSection } from '@/components/Elements';
+import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
+import { euros } from '@/lib/devis/calcul';
+import { annulerFraisAction, rouvrirFraisAction } from '@/lib/frais/actions';
+import { etatFrais } from '@/lib/frais/format';
+import { LIBELLES_FRAIS, type Frais } from '@/lib/frais/types';
+import { jourEtMois } from '@/lib/taches/dates';
+import { TraiterFrais } from './TraiterFrais';
+
+const TON = { envoye: 'etat-attente', rembourse: 'etat-fini', refuse: 'etat-retard' } as const;
+
+interface Props { frais: Frais; moi: string; aujourdhui: string; traite: boolean; justificatif: string | null; bureau: boolean; envoye: boolean }
+
+/** Un frais ouvert : le montant, le ticket, où il en est ; le geste qui va avec la personne. */
+export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, bureau, envoye }: Props) {
+  const mien = f.membre.id === moi;
+  const peutTraiter = traite && !mien;
+  const pdf = f.justificatif.endsWith('.pdf');
+  return (
+    <div className="contenu contenu-etroit">
+      <Link href={bureau && !mien ? '/argent' : '/frais'} className="retour">‹ {bureau && !mien ? 'Argent' : 'Mes frais'}</Link>
+      {envoye && <p className="bandeau-succes mt-3" role="status">Envoyé. Le trésorier est prévenu ; tu le seras quand ce sera remboursé.</p>}
+      <p className="meta mt-3 flex items-center gap-2"><span className={`etat ${TON[f.etat]}`}>{etatFrais(f)}</span>{!mien && <span>frais de {f.membre.prenom}</span>}</p>
+      <h1 className="titre-page mt-1.5">{euros(f.montant)}</h1>
+      <p className="mt-1 text-[15.5px]">{LIBELLES_FRAIS[f.categorie]} · {jourEtMois(f.le, aujourdhui)}</p>
+      {f.session && <p className="mt-0.5 text-doux">{f.session.titre}</p>}
+      {f.note && <p className="mt-2">{f.note}</p>}
+      {f.etat === 'refuse' && f.motifRefus && <p className="alerte mt-4">Non remboursé : {f.motifRefus}</p>}
+
+      {f.etat === 'envoye' && peutTraiter && <div className="mt-5"><TraiterFrais frais={f.id} prenom={f.membre.prenom} /></div>}
+      {f.etat !== 'envoye' && peutTraiter && (
+        <form action={rouvrirFraisAction.bind(null, f.id)} className="mt-3">
+          <button type="submit" className="lien-discret">Annuler : remettre en attente</button>
+        </form>
+      )}
+      {f.etat === 'envoye' && mien && traite && <p className="mt-4 text-sm text-doux">Tes propres frais : un autre administrateur ou le trésorier les rembourse.</p>}
+
+      <TitreSection>Justificatif</TitreSection>
+      {justificatif ? (
+        pdf ? <a href={justificatif} target="_blank" rel="noopener noreferrer" className="bouton bouton-secondaire">Ouvrir le PDF</a>
+          : (
+            <a href={justificatif} target="_blank" rel="noopener noreferrer" className="justificatif">
+              {/* eslint-disable-next-line @next/next/no-img-element -- lien signé de 5 minutes, pas d'optimisation d'image */}
+              <img src={justificatif} alt={`Ticket : ${LIBELLES_FRAIS[f.categorie]}, ${euros(f.montant)}`} />
+            </a>
+          )
+      ) : <p className="carte p-4 text-doux">Le justificatif ne répond pas. Réessaie dans un instant.</p>}
+
+      {f.etat === 'envoye' && mien && (
+        <div className="mt-8">
+          <SupprimerPourDeBon quoi="ce frais" explication="Une erreur, un doublon ? Le frais et sa photo sont retirés ; le trésorier ne le verra plus."
+            supprimer={annulerFraisAction.bind(null, f.id)} />
+        </div>
+      )}
+    </div>
+  );
+}

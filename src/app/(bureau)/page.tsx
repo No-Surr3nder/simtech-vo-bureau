@@ -13,6 +13,9 @@ import { CarteProchaineSession } from '@/components/sessions/CarteProchaineSessi
 import { phraseFormateur, prochaineSession } from '@/lib/sessions/format';
 import { lireMesSessions } from '@/lib/sessions/lecture';
 import { lireMesSupports } from '@/lib/supports/lecture';
+import { euros } from '@/lib/devis/calcul';
+import { pointsDesFrais, totauxAnnee } from '@/lib/frais/format';
+import { lireFrais, traiteLesFrais } from '@/lib/frais/lecture';
 import type { SupportSession } from '@/lib/supports/types';
 import type { Session } from '@/lib/sessions/types';
 import { pointsDesAvoirs } from '@/lib/avoirs/format';
@@ -50,7 +53,7 @@ export default async function Accueil() {
   const membre = await exigerMembre();
   const bureau = estDuBureau(membre.role);
   // L'agenda est au bureau ; un formateur voit ses sessions.
-  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails, sessions, mesSupports] = await Promise.all([
+  const [taches, evenements, nouveautes, dossiers, devisEnCours, facturesEnCours, avoirsEnCours, mails, mesMails, sessions, mesSupports, frais, traite] = await Promise.all([
     lireTaches(), bureau ? lireEvenementsAVenir() : Promise.resolve<Evenement[]>([]), nombreNonLues(),
     bureau ? lireDossiers() : Promise.resolve<Dossier[]>([]),
     bureau ? lireDevisEnCours() : Promise.resolve<DevisEnCours[]>([]),
@@ -60,6 +63,7 @@ export default async function Accueil() {
     bureau ? lireCourrierEnCours(membre.id) : Promise.resolve<Mail[]>([]),
     bureau ? Promise.resolve<Session[]>([]) : lireMesSessions(),
     bureau ? Promise.resolve<SupportSession[]>([]) : lireMesSupports(),
+    lireFrais(), traiteLesFrais(),
   ]);
   const presences: Presence[] = await lirePresences(evenements.map((e) => e.id));
   const aujourdhui = aujourdhuiParis();
@@ -71,6 +75,7 @@ export default async function Accueil() {
     ...pointsDesFactures(facturesEnCours, membre.id, aujourdhui), ...pointsDesAvoirs(avoirsEnCours, membre.id),
     ...pointsDuCourrier(conversations(mails), membre.id, suiveurs(dossiers), aujourdhui),
     ...pointsDeMaBoite(conversations(mesMails), aujourdhui),
+    ...pointsDesFrais(frais, membre.id, traite),
   ];
   const phrase = bureau ? phraseAccueil([...pointsDeLAgenda(attendues, aujourdhui), ...pointsDossiers, ...pointsDesTaches(groupes)])
     : phraseFormateur(sessions, aujourdhui);
@@ -125,6 +130,8 @@ export default async function Accueil() {
       {groupe('À prendre', groupes.aPrendre, aPrendreAvant.length > 0 ? aPrendreAvant : null)}
       {groupe('En attente des autres', groupes.enAttente, enAttenteAvant.length > 0 ? enAttenteAvant : null)}
 
+      {!bureau && <TesFrais totaux={totauxAnnee(frais, membre.id, aujourdhui.slice(0, 4))} annee={aujourdhui.slice(0, 4)} />}
+
       {semaine.length > 0 && (
         <>
           <TitreSection lien={{ href: '/agenda', libelle: 'Agenda' }}>Cette semaine</TitreSection>
@@ -164,4 +171,18 @@ export default async function Accueil() {
 /** Pour chaque dossier ouvert, les membres qui le suivent : un mail de leur dossier est pour eux. */
 function suiveurs(dossiers: Dossier[]): Map<string, string[]> {
   return new Map(dossiers.filter((d) => !d.closLe).map((d) => [d.id, [d.responsable?.id, d.binome?.id].filter((x): x is string => !!x)]));
+}
+
+/** Pour un formateur : ses frais de l'année, et le geste pour en envoyer un. */
+function TesFrais({ totaux, annee }: { totaux: { rembourse: number; enAttente: number }; annee: string }) {
+  return (
+    <>
+      <TitreSection lien={{ href: '/frais', libelle: 'Mes frais' }}>{`Tes frais ${annee}`}</TitreSection>
+      <Link href="/frais/nouveau" className="carte chiffres-frais">
+        <div><b>{euros(totaux.rembourse)}</b><span>remboursés</span></div>
+        <div><b>{euros(totaux.enAttente)}</b><span>en attente</span></div>
+        <div className="ajout-frais"><b>+</b><span>Un ticket</span></div>
+      </Link>
+    </>
+  );
 }
