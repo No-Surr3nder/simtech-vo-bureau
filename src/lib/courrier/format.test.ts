@@ -8,7 +8,7 @@ function mail(p: Partial<Mail> = {}): Mail {
   n += 1;
   return {
     id: `m${n}`, messageId: `<m${n}@exemple.fr>`, fil: `<m${n}@exemple.fr>`, sortant: false, deNom: 'Paul Exemple', deAdresse: 'paul@sdis.exemple.fr',
-    a: ['contact@exemple.fr'], objet: 'Demande de formation', recuLe: '2027-01-20T09:00:00Z', texte: 'Bonjour, nous voudrions…', pieces: [],
+    a: ['contact@exemple.fr'], cc: [], cci: [], objet: 'Demande de formation', recuLe: '2027-01-20T09:00:00Z', texte: 'Bonjour, nous voudrions…', pieces: [],
     publicite: false, reference: null, dossier: null, client: null, etat: 'a_traiter', prisPar: null, traitePar: null, traiteLe: null, tache: null, envoyePar: null, boite: null, ...p,
   };
 }

@@ -57,7 +57,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
           <time className="text-[13px] text-doux" dateTime={m.recuLe}>{quand(m.recuLe, aujourdhui)}</time>
         </div>
         <p className="truncate text-[13px] text-doux">
-          {!m.sortant && m.deNom ? `${m.deAdresse} · ` : ''}à {m.a.length ? m.a.join(', ') : perso?.adresse ?? 'contact@'}{m.publicite ? ' · publicité' : ''}
+          {!m.sortant && m.deNom ? `${m.deAdresse} · ` : ''}à {m.a.length ? m.a.join(', ') : perso?.adresse ?? 'contact@'}{m.cc.length ? ` · Cc ${m.cc.join(', ')}` : ''}{m.cci.length ? ` · Cci ${m.cci.join(', ')}` : ''}{m.publicite ? ' · publicité' : ''}
         </p>
       </>
     );

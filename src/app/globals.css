@@ -737,6 +737,9 @@
   .champ-adresses:focus-within { box-shadow: inset 2px 0 0 var(--or); }
   .champ-adresses-libelle { width: 44px; flex: none; font-size: 15px; color: var(--doux); }
   .champ-adresses-saisie { width: 100%; min-width: 0; padding: 6px 0; background: transparent; font-size: 16px; color: var(--encre); outline: none; }
+  .champ-adresses > .champ-adresses-saisie { width: auto; flex: 1 1 0; }
+  .select-de { min-width: 0; max-width: 100%; padding: 4px 24px 4px 0; background-color: transparent; font-size: 15px; font-weight: 500; color: var(--encre); text-overflow: ellipsis; outline: none; }
+  .ligne-entete-mail .champ-adresses-libelle { font-size: 15px; }
   .pastille-adresse { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--neutre-fond); color: var(--encre); font-size: 14px; }
   .pastille-adresse button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; color: var(--doux); font-size: 16px; line-height: 1; }
   .pastille-adresse button:hover { background: var(--carte); color: var(--encre); }

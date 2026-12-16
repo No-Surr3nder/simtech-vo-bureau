@@ -68,14 +68,17 @@ export function NouveauMail({ depuis: depart, adresses, suggestions, dossiers, p
 
   return (
     <form onSubmit={envoyer} className="grid grid-cols-1 gap-4">
-      {adresses.boite && (
-        <div className="segment" role="group" aria-label="Envoyer depuis">
-          <button type="button" aria-pressed={depuis === 'asso'} onClick={() => setDepuis('asso')}>{adresses.asso ?? 'contact@'}</button>
-          <button type="button" aria-pressed={depuis === 'boite'} onClick={() => setDepuis('boite')}>{adresses.boite}</button>
-        </div>
-      )}
       <div className="carte grid grid-cols-1">
-        <p className="ligne-entete-mail"><span className="text-doux">De</span> <b className="min-w-0 truncate font-medium">{adresseDe ?? 'contact@'}</b>
+        <p className="ligne-entete-mail">
+          <label htmlFor="de" className="champ-adresses-libelle">De</label>
+          {adresses.boite
+            ? (
+              <select id="de" className="select-de" value={depuis} onChange={(e) => setDepuis(e.target.value as 'asso' | 'boite')}>
+                <option value="asso">{adresses.asso ?? 'contact@'} · l’asso</option>
+                <option value="boite">{adresses.boite} · ma boîte</option>
+              </select>
+            )
+            : <b id="de" className="min-w-0 truncate font-medium">{adresseDe ?? 'contact@'}</b>}
           {!copies && <button type="button" className="lien-discret ml-auto shrink-0" onClick={() => setCopies(true)}>Cc · Cci</button>}
         </p>
         <ChampAdresses libelle="À" adresses={a} changer={setA} suggestions={suggestions} autoFocus={!initial.a?.length} />
