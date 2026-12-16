@@ -26,3 +26,20 @@ describe('le mail d’une réponse, tel qu’il part', () => {
     expect(Buffer.compare(m.attachments[0]!.content, pdf)).toBe(0);
   });
 });
+
+describe('nouveau mail', () => {
+  it('cache la copie cachée aux destinataires, la garde dans les envoyés', async () => {
+    const { fabriquerNouveau } = await import('./envoi');
+    const { part, garde } = await fabriquerNouveau({
+      nomExpediteur: 'Paul Exemple · SimTech-VO', adresse: 'contact@exemple.fr', a: ['a@exemple.fr'], cc: ['b@exemple.fr'], cci: ['secret@exemple.fr'],
+      objet: 'Formation', texte: 'Bonjour', html: '<p>Bonjour</p>', messageId: '<id1@exemple.fr>',
+    }, new Date('2026-12-16T10:00:00Z'));
+    const p = part.toString(), g = garde.toString();
+    expect(p).toMatch(/^To: a@exemple\.fr/m);
+    expect(p).toMatch(/^Cc: b@exemple\.fr/m);
+    expect(p).not.toContain('secret@exemple.fr');
+    expect(g).toMatch(/^Bcc: secret@exemple\.fr/m);
+    expect(p).toMatch(/^Message-ID: <id1@exemple\.fr>/m);
+    expect(g).toMatch(/^Message-ID: <id1@exemple\.fr>/m);
+  });
+});

@@ -9,6 +9,7 @@ const CHOIX = [
   { href: '/dossiers/nouveau', titre: 'Un dossier', detail: 'Une demande d’un client, ou un projet du bureau', icone: 'dossier' as const },
   { href: '/agenda/nouveau', titre: 'Un événement', detail: 'Réunion, formation, absence', icone: 'agenda' as const },
   { href: '/messages/nouveau', titre: 'Un message', detail: 'À quelques membres ; pour tous, « Général »', icone: 'message' as const },
+  { href: '/courrier/nouveau', titre: 'Un mail', detail: 'À un SDIS, un partenaire : de contact@ ou de ta boîte', icone: 'message' as const },
 ];
 
 /** Le bouton « + » du milieu, sur téléphone : il ouvre le choix de ce qu'on crée. */

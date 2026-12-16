@@ -14,6 +14,8 @@ const BUREAU: Raccourci[] = [
   { titre: 'Nouvel événement', lien: '/agenda/nouveau', mots: 'creer reunion formation absence' },
   { titre: 'Dans mon calendrier', lien: '/agenda/calendrier', mots: 'iphone google abonnement' },
   { titre: 'Messages', lien: '/messages', mots: 'discussion general chat' },
+  { titre: 'Nouveau mail', lien: '/courrier/nouveau', mots: 'ecrire courriel email envoyer sdis demarcher prospecter' },
+  { titre: 'Ma signature', lien: '/reglages/signature', mots: 'mail courriel signature' },
   { titre: 'Nouvelle discussion', lien: '/messages/nouveau', mots: 'creer message' },
   { titre: 'Activité', lien: '/activite', mots: 'notifications nouveautes cloche' },
   { titre: 'Membres et accès', lien: '/membres', mots: 'inviter ajouter bureau formateur annuaire telephone' },

@@ -63,8 +63,8 @@ export function identifiantMessage(adresseAsso: string, aleatoire: string): stri
   return `<${aleatoire}@${domaine}>`;
 }
 
-const echapper = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const paragraphes = (t: string) => t.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${echapper(p).replace(/\n/g, '<br>')}</p>`).join('');
+export const echapper = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const paragraphes = (t: string) => t.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${echapper(p).replace(/\n/g, '<br>')}</p>`).join('');
 
 /** La même réponse en HTML sobre : lisible partout, la citation en retrait comme dans une messagerie. */
 export function htmlEnvoye(reponse: string, cite: Pick<Mail, 'recuLe' | 'deNom' | 'deAdresse' | 'texte' | 'sortant'> | null): string {

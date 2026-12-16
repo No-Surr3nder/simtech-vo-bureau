@@ -3,10 +3,10 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import type { Personne } from '@/lib/taches/types';
 import type { EtatMail, Mail, PieceMail } from './types';
 
-const CHAMPS = 'id, message_id, fil, sortant, de_nom, de_adresse, a, objet, recu_le, texte, pieces, publicite, reference, dossier, client, etat, pris_par, traite_par, traite_le, tache, envoye_par, boite';
+const CHAMPS = 'id, message_id, fil, sortant, de_nom, de_adresse, a, cc, cci, objet, recu_le, texte, pieces, publicite, reference, dossier, client, etat, pris_par, traite_par, traite_le, tache, envoye_par, boite';
 
 interface Ligne {
-  id: string; message_id: string; fil: string; sortant: boolean; de_nom: string | null; de_adresse: string; a: string[]; objet: string;
+  id: string; message_id: string; fil: string; sortant: boolean; de_nom: string | null; de_adresse: string; a: string[]; cc: string[] | null; cci: string[] | null; objet: string;
   recu_le: string; texte: string; pieces: PieceMail[]; publicite: boolean; reference: string | null; dossier: string | null; client: string | null;
   etat: EtatMail; pris_par: string | null; traite_par: string | null; traite_le: string | null; tache: string | null; envoye_par: string | null; boite: string | null;
 }
@@ -27,7 +27,7 @@ async function assembler(lignes: Ligne[], { texteCourt = false } = {}): Promise<
   const noms = new Map(((c.data ?? []) as { id: string; nom: string }[]).map((x) => [x.id, x.nom]));
   const personne = (id: string | null): Personne | null => (id ? { id, prenom: prenoms.get(id) ?? 'Un ancien membre' } : null);
   return lignes.map((l) => ({
-    id: l.id, messageId: l.message_id, fil: l.fil, sortant: l.sortant, deNom: l.de_nom, deAdresse: l.de_adresse, a: l.a ?? [], objet: l.objet,
+    id: l.id, messageId: l.message_id, fil: l.fil, sortant: l.sortant, deNom: l.de_nom, deAdresse: l.de_adresse, a: l.a ?? [], cc: l.cc ?? [], cci: l.cci ?? [], objet: l.objet,
     recuLe: l.recu_le, texte: texteCourt ? l.texte.slice(0, 300) : l.texte, pieces: Array.isArray(l.pieces) ? l.pieces : [], publicite: l.publicite,
     reference: l.reference, dossier: l.dossier && titres.has(l.dossier) ? { id: l.dossier, titre: titres.get(l.dossier)! } : null,
     client: l.client && noms.has(l.client) ? { id: l.client, nom: noms.get(l.client)! } : null,

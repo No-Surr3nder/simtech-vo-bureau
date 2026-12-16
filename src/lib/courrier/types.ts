@@ -14,6 +14,9 @@ export interface Mail {
   deNom: string | null;
   deAdresse: string;
   a: string[];
+  /** Copie et copie cachée (la copie cachée : seulement pour un mail parti de l'appli). */
+  cc: string[];
+  cci: string[];
   objet: string;
   recuLe: string;
   texte: string;
