@@ -9,6 +9,9 @@ import { extrait, motsCherches } from '@/lib/recherche/texte';
 import { SORTES, TITRES_GROUPE, type Sorte, type Trouvaille } from '@/lib/recherche/types';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { Surligne } from './Surligne';
+import { ConversationAssistant, type Tour } from './ConversationAssistant';
+import { ressembleAUneQuestion } from '@/lib/assistant/detection';
+import type { EvenementAssistant } from '@/lib/assistant/types';
 
 /** Ouvrir la recherche depuis n'importe quel bouton : window.dispatchEvent(new Event(OUVRIR_RECHERCHE)). */
 export const OUVRIR_RECHERCHE = 'bureau:chercher';
@@ -18,7 +21,7 @@ const ICONES: Record<Sorte | 'aller', NomTrace> = {
 };
 const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
 
-interface Option { cle: string; groupe: Sorte | 'aller'; titre: string; detail: string | null; lien: string; quand: string | null }
+interface Option { cle: string; groupe: Sorte | 'aller' | 'assistant'; titre: string; detail: string | null; lien: string; quand: string | null }
 type Etat = 'repos' | 'charge' | 'pret' | 'panne';
 
 /** ⌘ sur Mac, iPhone et iPad ; Ctrl ailleurs. Côté serveur : ⌘. */
@@ -35,9 +38,10 @@ function quand(t: Trouvaille, aujourdhui: string): string | null {
 }
 
 /**
- * La recherche de tout le Bureau : ⌘K (ou Ctrl K, ou « / »), ou le bouton « Chercher ».
+ * La barre « Chercher ou demander » de tout le Bureau : ⌘K (ou Ctrl K, ou « / »), ou le bouton.
  * Les trouvailles viennent de la base, avec les droits de la personne : chacun ne trouve que
- * ce qu'il voit déjà. « Aller à » mène aux pages, sans attendre le réseau.
+ * ce qu'il voit déjà. « Aller à » mène aux pages, sans attendre le réseau. Une question passe à
+ * l'assistant (en tête des propositions si la saisie ressemble à une question), qui répond ici même.
  */
 export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
   const router = useRouter();
@@ -51,6 +55,10 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
   const [active, setActive] = useState(0);
   const mac = useMac();
   const idListe = useId();
+  // La conversation avec l'assistant : elle reste tant qu'on ne la recommence pas.
+  const [tours, setTours] = useState<Tour[]>([]);
+  const enCours = useRef<AbortController | null>(null);
+  const conversation = tours.length > 0;
 
   const texte = q.trim();
   const recherche = motsCherches(texte).length > 0;
@@ -130,8 +138,15 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
       cle: `${t.sorte}:${t.id}`, groupe: t.sorte, titre: t.titre,
       detail: t.extrait ? extrait(t.extrait, q) : null, lien: t.lien, quand: quand(t, aujourdhui),
     })));
-    // Avec une vraie recherche, les trouvailles d'abord, les pages ensuite.
-    return recherche ? [...trouvees, ...pages] : pages;
+    // Avec une vraie recherche, les trouvailles d'abord, les pages ensuite. « Demander à l'assistant »
+    // passe en tête quand la saisie ressemble à une question, sinon il reste en bas.
+    const texteQ = q.trim();
+    const demander: Option[] = texteQ.length >= 3 ? [{
+      cle: 'assistant', groupe: 'assistant', titre: `Demander : « ${texteQ.length > 70 ? `${texteQ.slice(0, 69)}…` : texteQ} »`,
+      detail: 'L’assistant répond, avec ses sources', lien: '', quand: null,
+    }] : [];
+    const liste = recherche ? [...trouvees, ...pages] : pages;
+    return ressembleAUneQuestion(texteQ) ? [...demander, ...liste] : [...liste, ...demander];
   }, [raccourcis, trouvailles, q, recherche]);
 
   const groupes = useMemo(() => {
@@ -149,14 +164,79 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
     liste.current?.querySelector<HTMLElement>(`[data-index="${indexActif}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [indexActif]);
 
+  // Poser une question à l'assistant : la réponse arrive par morceaux (une ligne JSON par évènement).
+  const demander = useCallback(async (question: string) => {
+    const texteQ = question.trim();
+    if (texteQ.length < 2) return;
+    const historique = tours.filter((t) => t.etat === 'fini' && t.reponse).slice(-6).map((t) => ({ question: t.question, reponse: t.reponse.slice(0, 6000) }));
+    const modifier = (f: (t: Tour) => Tour) => setTours((avant) => [...avant.slice(0, -1), f(avant[avant.length - 1])]);
+    setTours((avant) => [...avant, { question: texteQ, reponse: '', sources: [], etape: 'Je réfléchis…', etat: 'en_cours' }]);
+    setQ('');
+    enCours.current?.abort();
+    const abandon = new AbortController();
+    enCours.current = abandon;
+    try {
+      const retour = await fetch('/assistant', {
+        method: 'POST', signal: abandon.signal, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: texteQ.slice(0, 1000), historique }),
+      });
+      if (!retour.body) throw new Error('Pas de réponse');
+      const lecteur = retour.body.getReader();
+      const decodeur = new TextDecoder();
+      let reste = '';
+      let fini = false;
+      for (;;) {
+        const { value, done } = await lecteur.read();
+        if (done) break;
+        reste += decodeur.decode(value, { stream: true });
+        const lignes = reste.split('\n');
+        reste = lignes.pop() ?? '';
+        for (const ligne of lignes) {
+          if (!ligne.trim()) continue;
+          const ev = JSON.parse(ligne) as EvenementAssistant;
+          if (ev.type === 'texte') modifier((t) => ({ ...t, reponse: t.reponse + ev.texte, etape: null }));
+          else if (ev.type === 'etape') modifier((t) => ({ ...t, etape: ev.texte }));
+          else if (ev.type === 'sources') modifier((t) => ({ ...t, sources: ev.sources }));
+          else if (ev.type === 'erreur') { fini = true; modifier((t) => ({ ...t, etat: 'erreur', erreur: ev.texte, etape: null })); }
+          else if (ev.type === 'fin') { fini = true; modifier((t) => ({ ...t, etat: 'fini', etape: null })); }
+        }
+      }
+      if (!fini) modifier((t) => ({ ...t, etat: t.reponse ? 'fini' : 'erreur', erreur: t.reponse ? undefined : 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', etape: null }));
+    } catch (erreur) {
+      if ((erreur as Error).name === 'AbortError') return;
+      modifier((t) => ({ ...t, etat: 'erreur', erreur: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', etape: null }));
+    }
+  }, [tours]);
+
+  function recommencer() {
+    enCours.current?.abort();
+    setTours([]);
+    setQ('');
+    champ.current?.focus();
+  }
+
+  function ouvrirSource(lien: string) {
+    fermer();
+    router.push(lien);
+  }
+
   function aller(option: Option | undefined) {
     if (!option) return;
+    if (option.groupe === 'assistant') {
+      void demander(q);
+      return;
+    }
     fermer();
     setQ('');
     router.push(option.lien);
   }
 
   function clavier(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (conversation && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      if (e.key === 'Enter' && tours.at(-1)?.etat !== 'en_cours') void demander(q);
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive(options.length ? (indexActif + 1) % options.length : 0);
@@ -180,38 +260,43 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
     <dialog
       ref={boite}
       className="recherche"
-      aria-label="Chercher dans le Bureau"
+      aria-label="Chercher ou demander"
       onClose={() => document.documentElement.classList.remove('sans-defilement')}
       onClick={(e) => { if (e.target === boite.current) fermer(); }}
     >
       <div className="recherche-boite">
         <div className="recherche-saisie">
-          <Icone nom="chercher" className="size-5 flex-none text-doux" />
+          {conversation ? <span className="ia flex-none">IA</span> : <Icone nom="chercher" className="size-5 flex-none text-doux" />}
           <input
             ref={champ}
             type="search"
             role="combobox"
-            aria-expanded={options.length > 0}
+            aria-expanded={!conversation && options.length > 0}
             aria-controls={idListe}
             aria-activedescendant={options.length ? idOption(indexActif) : undefined}
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="Chercher une tâche, une réunion, un message…"
+            placeholder={conversation ? 'Pose une autre question…' : 'Chercher ou demander…'}
             value={q}
             onChange={(e) => { setQ(e.target.value); setActive(0); }}
             onKeyDown={clavier}
           />
-          {etat === 'charge' && <span className="recherche-roue" aria-hidden="true" />}
+          {!conversation && etat === 'charge' && <span className="recherche-roue" aria-hidden="true" />}
           <kbd className="touche hidden lg:inline-flex">Échap</kbd>
           <button type="button" className="recherche-annuler lg:hidden" onClick={fermer}>Annuler</button>
         </div>
 
+        {conversation ? (
+          <div className="recherche-resultats">
+            <ConversationAssistant tours={tours} ouvrir={ouvrirSource} />
+          </div>
+        ) : (
         <div ref={liste} id={idListe} role="listbox" aria-label="Résultats" className="recherche-resultats" aria-busy={etat === 'charge'}>
           {groupes.map(({ groupe, options: lignes }) => (
             <div key={groupe} role="group" aria-labelledby={`${idListe}-${groupe}`} className="recherche-groupe">
-              <p id={`${idListe}-${groupe}`} className="recherche-titre-groupe">{TITRES_GROUPE[groupe]}</p>
+              <p id={`${idListe}-${groupe}`} className="recherche-titre-groupe">{groupe === 'assistant' ? 'Assistant' : TITRES_GROUPE[groupe]}</p>
               {lignes.map(({ option, index }) => (
                 <div
                   key={option.cle}
@@ -223,7 +308,9 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
                   onMouseMove={() => index !== indexActif && setActive(index)}
                   onClick={() => aller(option)}
                 >
-                  <span className={`recherche-icone sorte-${option.groupe}`}><Icone nom={ICONES[option.groupe]} className="size-4" /></span>
+                  <span className={`recherche-icone sorte-${option.groupe}`}>
+                    {option.groupe === 'assistant' ? <span className="ia ia-icone">IA</span> : <Icone nom={ICONES[option.groupe]} className="size-4" />}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium"><Surligne texte={option.titre} q={q} /></span>
                     {option.detail && <span className="recherche-detail"><Surligne texte={option.detail} q={q} /></span>}
@@ -243,13 +330,23 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
           )}
           {etat === 'panne' && <p className="recherche-vide" role="alert">La recherche ne répond pas. Réessaie dans un instant.</p>}
           {!recherche && (
-            <p className="recherche-astuce">Dossiers, clients, tâches, agenda, messages et membres : tape deux lettres, sans te soucier des accents.</p>
+            <p className="recherche-astuce">Tape deux lettres pour chercher partout, sans te soucier des accents. Ou pose une question : « Où en est le SDIS… ? », « Qu’est-ce qui m’attend cette semaine ? »</p>
           )}
         </div>
+        )}
 
         <div className="recherche-pied">
-          <span className="hidden lg:inline"><kbd className="touche">↑</kbd><kbd className="touche">↓</kbd> choisir <kbd className="touche">↵</kbd> ouvrir <kbd className="touche">{mac ? '⌘' : 'Ctrl'} K</kbd> fermer</span>
-          <span>Bientôt : les devis et les mails de l’asso</span>
+          {conversation ? (
+            <>
+              <button type="button" className="lien-discret" onClick={recommencer}>‹ Nouvelle recherche</button>
+              <span>L’assistant voit ce que tu vois, rien de plus. Vérifie ce qui compte.</span>
+            </>
+          ) : (
+            <>
+              <span className="hidden lg:inline"><kbd className="touche">↑</kbd><kbd className="touche">↓</kbd> choisir <kbd className="touche">↵</kbd> ouvrir <kbd className="touche">{mac ? '⌘' : 'Ctrl'} K</kbd> fermer</span>
+              <span>Une question ? L’assistant répond, avec ses sources.</span>
+            </>
+          )}
         </div>
       </div>
     </dialog>
@@ -257,7 +354,7 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
 }
 
 /** Le bouton « Chercher » du menu (ordinateur) et de l'accueil (téléphone). */
-export function BoutonChercher({ className = '', libelle = 'Chercher' }: { className?: string; libelle?: string }) {
+export function BoutonChercher({ className = '', libelle = 'Chercher ou demander' }: { className?: string; libelle?: string }) {
   const mac = useMac();
   return (
     <button type="button" className={`bouton-chercher ${className}`} onClick={() => window.dispatchEvent(new Event(OUVRIR_RECHERCHE))} aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>

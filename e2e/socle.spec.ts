@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const UUID = '00000000-0000-4000-8000-000000000001';
 
 test('sans connexion, toute page renvoie vers la connexion', async ({ page }) => {
-  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau', '/reglages/asso', '/reglages/asso/decharge', '/reglages/catalogue', `/devis/${UUID}`, `/factures/${UUID}`, `/avoirs/${UUID}`, '/courrier', `/courrier/${UUID}`, '/boite', `/boite/${UUID}`, '/reglages/boite', '/sessions', `/sessions/${UUID}`, '/documents', `/supports/${UUID}`, `/hors-ligne/supports/${UUID}`, '/frais', '/frais/nouveau', `/frais/${UUID}`, '/argent', `/membres/${UUID}`, `/documents/${UUID}`, '/simflow', '/opsflow', '/statistiques?projet=simflow&p=7', '/courrier/nouveau', '/boite/nouveau', '/reglages/signature', '/repertoire', '/repertoire/nouveau', `/repertoire/${UUID}`, `/repertoire/${UUID}/modifier`, `/repertoire/${UUID}/vcard`]) {
+  for (const chemin of ['/', '/dossiers', '/membres', '/reglages', '/taches', '/taches/nouvelle', '/agenda', '/agenda/calendrier', '/reglages/deplacement', '/lieux?q=Tours', '/messages', '/messages/nouveau', '/dossiers/nouveau', '/clients', '/clients/nouveau', '/reglages/asso', '/reglages/asso/decharge', '/reglages/catalogue', `/devis/${UUID}`, `/factures/${UUID}`, `/avoirs/${UUID}`, '/courrier', `/courrier/${UUID}`, '/boite', `/boite/${UUID}`, '/reglages/boite', '/sessions', `/sessions/${UUID}`, '/documents', `/supports/${UUID}`, `/hors-ligne/supports/${UUID}`, '/frais', '/frais/nouveau', `/frais/${UUID}`, '/argent', `/membres/${UUID}`, `/documents/${UUID}`, '/simflow', '/opsflow', '/statistiques?projet=simflow&p=7', '/courrier/nouveau', '/boite/nouveau', '/reglages/signature', '/repertoire', '/repertoire/nouveau', `/repertoire/${UUID}`, `/repertoire/${UUID}/modifier`, `/repertoire/${UUID}/vcard`, '/reglages/assistant']) {
     await page.goto(chemin);
     await expect(page).toHaveURL(/\/connexion$/);
   }
@@ -45,4 +45,10 @@ test('le flux de calendrier s’ouvre sans session, mais seulement avec un jeton
   const forme = await request.get(`/calendrier/${'a'.repeat(48)}.ics`, { maxRedirects: 0 });
   expect(forme.status()).toBe(503);
   expect(forme.headers()['location']).toBeUndefined();
+});
+
+test('l’assistant ne répond à personne sans connexion', async ({ request }) => {
+  const reponse = await request.post('/assistant', { data: { question: 'Où en est le SDIS Exemple ?', historique: [] }, maxRedirects: 0 });
+  expect([307, 401]).toContain(reponse.status());
+  expect(await reponse.text()).not.toMatch(/SDIS Exemple/);
 });

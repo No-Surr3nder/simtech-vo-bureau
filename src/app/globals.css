@@ -833,3 +833,28 @@
   .sens-echange.envoye svg { transform: rotate(-45deg); }
   .formulaire-personne fieldset { min-width: 0; }
 }
+
+/* L'assistant, dans la barre « Chercher ou demander ». */
+@layer components {
+  .ia { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; color: var(--doux); box-shadow: inset 0 0 0 1px var(--champ); }
+  .ia-icone { padding: 0 4px; font-size: 9.5px; }
+  .fil-ia { display: flex; flex-direction: column; gap: 22px; padding: 12px 8px 8px; }
+  .tour-ia { display: flex; flex-direction: column; gap: 12px; }
+  .bulle-question { align-self: flex-end; max-width: 85%; padding: 8px 14px; border-radius: 16px 16px 4px 16px; background: var(--encre); color: var(--fond); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+  .reponse-ia { display: grid; gap: 8px; padding: 0 4px; font-size: 15.5px; line-height: 1.6; color: var(--texte); overflow-wrap: anywhere; }
+  .reponse-ia b { color: var(--encre); font-weight: 600; }
+  .reponse-ia ul { padding-left: 1.2em; list-style: disc; }
+  .reponse-ia li + li { margin-top: 2px; }
+  .renvoi { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin: 0 1px; padding: 0 4px; border-radius: 5px; background: var(--neutre-fond); color: var(--neutre); font-size: 11px; font-weight: 650; line-height: 1; vertical-align: 2px; cursor: pointer; }
+  .renvoi:hover { background: color-mix(in srgb, var(--neutre-fond) 70%, var(--champ)); }
+  .etape-ia { display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 13.5px; color: var(--doux); }
+  .erreur-ia { padding: 10px 12px; border-radius: 10px; background: var(--ambre-fond); color: var(--ambre); font-size: 14px; }
+  .sources-ia { display: grid; gap: 4px; }
+  .source-ia { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 10px; background: var(--menu); font-size: 13.5px; color: var(--encre); cursor: pointer; }
+  .source-ia:hover { background: color-mix(in srgb, var(--menu) 70%, var(--champ)); }
+  .source-ia .renvoi { vertical-align: 0; }
+  .source-ia small { max-width: 40%; color: var(--doux); }
+  .jauge-ia { height: 8px; border-radius: 99px; background: var(--neutre-fond); overflow: hidden; }
+  .jauge-ia > span { display: block; height: 100%; border-radius: 99px; background: var(--encre); }
+  @media (prefers-reduced-motion: reduce) { .etape-ia .recherche-roue { animation: none; } }
+}
