@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import './globals.css';
+import { COULEUR_BARRE, SCRIPT_APPARENCE } from '@/lib/apparence/apparence';
 
 export const metadata: Metadata = {
   title: { default: 'Bureau SimTech-VO', template: '%s · Bureau SimTech-VO' },
@@ -13,15 +14,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f5f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: light)', color: COULEUR_BARRE.clair },
+    { media: '(prefers-color-scheme: dark)', color: COULEUR_BARRE.sombre },
   ],
   viewportFit: 'cover',
 };
 
 export default function RacineLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    // Le thème choisi (Réglages › Apparence) est posé par le script avant l'affichage.
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APPARENCE }} />
+      </head>
       <body>{children}</body>
     </html>
   );

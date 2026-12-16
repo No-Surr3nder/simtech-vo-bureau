@@ -1,3 +1,5 @@
+import { texteDepuisHtml } from './html';
+
 /**
  * Un mail relevé dans la boîte de l'asso, réduit à ce que le bureau lit : qui, à qui, quoi, le
  * texte (sans l'historique cité ni le HTML), les noms des pièces jointes. Sans réseau : testé seul.
@@ -33,6 +35,8 @@ export interface MailDecode {
   subject?: string;
   date?: Date;
   text?: string;
+  /** Le HTML du mail (mailparser : false s'il n'y en a pas). On en tire le texte, on ne le garde pas. */
+  html?: string | false;
   attachments: { filename?: string; contentType: string; size: number; related?: boolean; contentDisposition?: string }[];
   headers: Map<string, unknown>;
 }
@@ -85,7 +89,9 @@ export function analyserMail(m: MailDecode, ctx: { uid: number; uidValidite: num
   const maintenant = ctx.maintenant ?? new Date();
   // Une date d'en-tête absente ou dans le futur : la date d'arrivée dans la boîte fait foi.
   const date = m.date && !Number.isNaN(m.date.getTime()) && m.date.getTime() < maintenant.getTime() + 86_400_000 ? m.date : ctx.dateInterne ?? maintenant;
-  const brut = (m.text ?? '').trim();
+  // Le HTML donne un texte plus propre que la version « texte » des lettres d'information (aperçu
+  // caché, liens entre crochets, lignes collées) ; sans HTML, ou s'il ne donne rien, le texte fourni.
+  const brut = ((m.html ? texteDepuisHtml(m.html) : '') || (m.text ?? '')).trim();
   const texte = (sansCitation(brut) || brut).slice(0, LIMITE_TEXTE);
   const objet = (m.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);
   const destinataires = [...new Set([...liste(m.to), ...liste(m.cc)].map((x) => x.address?.trim().toLowerCase()).filter((x): x is string => !!x))].slice(0, 50);
