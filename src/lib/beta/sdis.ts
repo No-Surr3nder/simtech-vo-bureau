@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseServeur } from '@/lib/supabase/serveur';
-import type { Invitation, Testeur } from './types';
+import type { Invitation, Testeur, UsageTesteur } from './types';
 
 /** Un SDIS (client du Bureau) accolé à l'adresse d'un testeur ou d'une invitation. */
 export interface SdisAccole { id: string; nom: string }
@@ -29,7 +29,7 @@ export async function lireChoixSdis(): Promise<SdisAccole[]> {
 }
 
 /** Un testeur vu depuis la fiche de son SDIS. */
-export interface TesteurDuClient { email: string; nom: string | null; etat: string | null; actif: boolean }
+export interface TesteurDuClient { email: string; nom: string | null; etat: string | null; actif: boolean; usage: string | null }
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
 
@@ -37,23 +37,28 @@ const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', t
 export async function lireTesteursDuClient(client: string, maintenant = new Date()): Promise<TesteurDuClient[]> {
   const adresses = Object.keys(await lireSdisDesTesteurs(client));
   if (adresses.length === 0) return [];
-  const { joursRestants, etatInvitation } = await import('./format');
+  const { joursRestants, etatInvitation, calculerUsage, texteUsage } = await import('./format');
   let testeurs: Testeur[] = [];
   let invitations: Invitation[] = [];
+  let usage: Record<string, UsageTesteur> = {};
   try {
     const { sourceBeta } = await import('./source');
     const source = sourceBeta();
-    [testeurs, invitations] = await Promise.all([source.testeurs(), source.invitations()]);
+    const depuis = new Date(maintenant.getTime() - 365 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    let lignes;
+    [testeurs, invitations, lignes] = await Promise.all([source.testeurs(), source.invitations(), source.usage(depuis).catch(() => [])]);
+    usage = calculerUsage(lignes);
   } catch {
-    return adresses.sort().map((email) => ({ email, nom: null, etat: null, actif: false }));
+    return adresses.sort().map((email) => ({ email, nom: null, etat: null, actif: false, usage: null }));
   }
+  const aujourdhui = maintenant.toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
   return adresses.map((email) => {
     const t = testeurs.find((x) => x.email.toLowerCase() === email);
     if (t) {
       const jours = joursRestants(t.beta_until, maintenant);
-      return { email, nom: t.nom || null, actif: jours > 0, etat: jours > 0 ? `encore ${jours} jour${jours > 1 ? 's' : ''}` : `fini le ${DATE.format(new Date(t.beta_until))}` };
+      return { email, nom: t.nom || null, actif: jours > 0, etat: jours > 0 ? `encore ${jours} jour${jours > 1 ? 's' : ''}` : `fini le ${DATE.format(new Date(t.beta_until))}`, usage: texteUsage(usage[t.id], aujourdhui) };
     }
     const i = invitations.find((x) => x.email.toLowerCase() === email && etatInvitation(x, maintenant) === 'attente');
-    return { email, nom: i?.label ?? null, actif: false, etat: i ? 'invité' : 'pas inscrit' };
+    return { email, nom: i?.label ?? null, actif: false, etat: i ? 'invité' : 'pas inscrit', usage: null };
   }).sort((a, b) => Number(b.actif) - Number(a.actif) || (a.nom ?? a.email).localeCompare(b.nom ?? b.email, 'fr'));
 }

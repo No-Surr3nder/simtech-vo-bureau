@@ -46,6 +46,6 @@ describe('raccourcis', () => {
     expect(raccourcisPour('formateur').map((r) => r.lien)).not.toContain('/membres');
   });
   it('une seule lettre : les pages qui commencent par elle', () => {
-    expect(filtrerRaccourcis(raccourcisPour('president'), 'a').map((r) => r.titre)).toEqual(['Accueil', 'Agenda', 'Activité']);
+    expect(filtrerRaccourcis(raccourcisPour('president'), 'a').map((r) => r.titre)).toEqual(['Accueil', 'Agenda', 'Activité', 'Argent']);
   });
 });

@@ -10,6 +10,7 @@ import { euros } from '@/lib/devis/calcul';
 import { lireFrais, traiteLesFrais } from '@/lib/frais/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { aujourdhuiParis } from '@/lib/taches/dates';
+import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Argent' };
 
@@ -24,6 +25,7 @@ export default async function Argent() {
   const traites = frais.filter((f) => f.etat !== 'envoye').slice(0, 10);
   return (
     <div className="contenu contenu-etroit">
+      <RetourPlus />
       <div className="flex items-end justify-between gap-4">
         <h1 className="titre-page">Argent</h1>
         <Link href="/frais" className="bouton bouton-secondaire">Mes frais</Link>

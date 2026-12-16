@@ -14,7 +14,7 @@ import { estActive, type Entree } from '@/lib/roles';
 type Pastilles = Partial<Record<string, number>>;
 const libellePastille = (n: number) => (n > 99 ? '99+' : String(n));
 
-export function BarreLaterale({ entrees, pied, pastilles = {}, nouveautes = 0 }: { entrees: Entree[]; pied: React.ReactNode; pastilles?: Pastilles; nouveautes?: number }) {
+export function BarreLaterale({ entrees, outils = [], pied, pastilles = {}, nouveautes = 0 }: { entrees: Entree[]; outils?: Entree[]; pied: React.ReactNode; pastilles?: Pastilles; nouveautes?: number }) {
   const chemin = usePathname();
   return (
     <aside className="barre-laterale">
@@ -38,7 +38,18 @@ export function BarreLaterale({ entrees, pied, pastilles = {}, nouveautes = 0 }:
           </Link>
         ))}
       </nav>
-      <div className="mt-auto">{pied}</div>
+      {outils.length > 0 && (
+        <nav aria-label="Outils" className="mt-5 flex flex-col gap-0.5">
+          <p className="titre-menu">Outils</p>
+          {outils.map((e) => (
+            <Link key={e.href} href={e.href} className="lien-menu" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>
+              <Icone nom={e.icone} />
+              {e.libelle}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="mt-auto pt-4">{pied}</div>
     </aside>
   );
 }

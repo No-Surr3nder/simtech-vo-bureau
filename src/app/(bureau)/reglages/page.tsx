@@ -6,6 +6,7 @@ import { supabaseServeur } from '@/lib/supabase/serveur';
 import { deconnexionAction } from '@/app/connexion/actions';
 import { exigerMembre } from '@/lib/membres/courant';
 import { estDuBureau, libelleRole } from '@/lib/roles';
+import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Réglages' };
 
@@ -15,6 +16,7 @@ export default async function Reglages() {
   const { data: fiche } = await supabase.from('membres').select('telephone').eq('id', membre.id).maybeSingle();
   return (
     <div className="contenu contenu-etroit">
+      {estDuBureau(membre.role) && <RetourPlus />}
       <h1 className="titre-page">Réglages</h1>
       <TitreSection>Toi</TitreSection>
       <Liste>

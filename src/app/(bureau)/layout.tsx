@@ -11,7 +11,7 @@ import { exigerMembre } from '@/lib/membres/courant';
 import { totalNonLus } from '@/lib/messages/lecture';
 import { nombreNonLues } from '@/lib/notifications/lecture';
 import { raccourcisPour } from '@/lib/recherche/raccourcis';
-import { entreesPour, libelleRole, ongletsPour } from '@/lib/roles';
+import { entreesPour, libelleRole, ongletsPour, outilsPour } from '@/lib/roles';
 
 export default function LayoutBureau({ children }: { children: React.ReactNode }) {
   return (
@@ -38,6 +38,7 @@ async function Menus() {
       <Recherche raccourcis={raccourcisPour(membre.role)} />
       <BarreLaterale
         entrees={entreesPour(membre.role)}
+        outils={outilsPour(membre.role)}
         pastilles={pastilles}
         nouveautes={nouveautes}
         pied={

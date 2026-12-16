@@ -75,6 +75,7 @@ export function VueClient({ client: c, contacts, dossiers, devis, factures, moi,
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{t.nom ?? t.email}</span>
                   {t.nom && <span className="block truncate text-sm text-doux">{t.email}</span>}
+                  {t.usage && <span className="block truncate text-sm">{t.usage}</span>}
                 </span>
                 {t.etat && <span className={`etat ${t.actif ? 'etat-fini' : 'etat-neutre'}`}>{t.etat}</span>}
               </li>

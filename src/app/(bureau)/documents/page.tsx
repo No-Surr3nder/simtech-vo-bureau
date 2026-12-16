@@ -8,6 +8,7 @@ import { lireDocuments } from '@/lib/documents/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { lireBibliotheque } from '@/lib/supports/lecture';
 import { aujourdhuiParis } from '@/lib/taches/dates';
+import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Documents' };
 
@@ -17,6 +18,7 @@ export default async function Documents() {
   const [documents, supports] = await Promise.all([lireDocuments(), lireBibliotheque()]);
   return (
     <div className="contenu contenu-etroit">
+      <RetourPlus />
       <h1 className="titre-page">Documents</h1>
       <p className="mt-1 text-doux">Statuts, comptes rendus, attestations : les papiers de l’asso, pour le bureau.</p>
       <div className="mt-4"><EnvoyerDocument /></div>

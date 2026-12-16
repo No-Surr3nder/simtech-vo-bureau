@@ -29,3 +29,25 @@ describe('Bêta SimFlow', () => {
     expect(nomSdis('SDIS_33')).toBe('SDIS 33');
   });
 });
+
+describe('usage des testeurs', () => {
+  it('additionne le temps, garde l’écran le plus utilisé et le dernier jour', async () => {
+    const { calculerUsage } = await import('./format');
+    const u = calculerUsage([
+      { user_id: 'a', day: '2026-12-10', screen: 'labo', minutes: 30, visits: 1 },
+      { user_id: 'a', day: '2026-12-14', screen: 'atelier', minutes: 10, visits: 1 },
+      { user_id: 'a', day: '2026-12-15', screen: 'labo', minutes: 0, visits: 1 },
+      { user_id: 'b', day: '2026-12-01', screen: 'accueil', minutes: 0, visits: 1 },
+    ]);
+    expect(u.a).toEqual({ minutes: 40, ecran: 'labo', dernierJour: '2026-12-14' });
+    expect(u.b).toEqual({ minutes: 0, ecran: null, dernierJour: null });
+  });
+
+  it('le dit en une ligne', async () => {
+    const { texteUsage } = await import('./format');
+    expect(texteUsage({ minutes: 130, ecran: 'labo', dernierJour: '2026-12-15' }, '2026-12-16')).toBe('2 h 10 sur SimFlow · surtout Laboratoire · dernière fois hier');
+    expect(texteUsage({ minutes: 12, ecran: null, dernierJour: '2026-12-16' }, '2026-12-16')).toBe('12 min sur SimFlow · dernière fois aujourd’hui');
+    expect(texteUsage({ minutes: 50, ecran: 'atelier', dernierJour: '2026-11-20' }, '2026-12-16')).toBe('50 min sur SimFlow · surtout Atelier · dernière fois le 20 novembre');
+    expect(texteUsage(undefined, '2026-12-16')).toBe('Pas encore utilisé SimFlow');
+  });
+});
