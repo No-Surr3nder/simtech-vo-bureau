@@ -109,11 +109,14 @@ export async function changerEtatTacheAction(tache: string, etat: EtatTache): Pr
   return { avant: data as EtatTache };
 }
 
-/** Même chose depuis un formulaire de la page d'une tâche, qui se rafraîchit aussitôt. */
-export async function changerEtatFormAction(tache: string, etat: EtatTache): Promise<void> {
+/**
+ * Même chose depuis la page d'une tâche, qui se met à jour dans la même réponse : l'état affiché
+ * tout de suite à l'écran est remplacé par le vrai, sans clignoter.
+ */
+export async function changerEtatEtRafraichirAction(tache: string, etat: EtatTache): Promise<Resultat> {
   const resultat = await changerEtatTacheAction(tache, etat);
-  if (resultat.erreur) console.error('Changement d’état depuis la page', resultat.erreur);
   refresh();
+  return resultat;
 }
 
 export async function ajouterMotAction(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {

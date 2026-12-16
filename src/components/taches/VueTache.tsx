@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { Avatar, TitreSection } from '@/components/Elements';
-import { changerEtatFormAction } from '@/lib/taches/actions';
+import { TitreSection } from '@/components/Elements';
 import { jourEtMois, libelleEcheance } from '@/lib/taches/dates';
 import type { EvenementFil } from '@/lib/taches/fil';
-import { ETATS_TACHE, LIBELLES_ETAT, type Personne, type Tache } from '@/lib/taches/types';
+import { LIBELLES_ETAT, type Personne, type Tache } from '@/lib/taches/types';
 import { FilEvenements } from '@/components/FilEvenements';
 import { BoutonPrendre } from './BoutonPrendre';
+import { EtatTacheDirect } from './EtatTacheDirect';
 import { FormulaireMot } from './FormulaireMot';
 
 interface Props { tache: Tache; evenements: EvenementFil[]; moi: Personne; bureau: boolean; aujourdhui: string; dossier?: { id: string; nom: string } | null }
@@ -22,11 +22,7 @@ export function VueTache({ tache, evenements, moi, bureau, aujourdhui, dossier =
 
   let principal: React.ReactNode = null;
   if (!tache.responsable && bureau) principal = <BoutonPrendre id={tache.id} principal />;
-  else if (peutAgir && tache.etat !== 'fini') {
-    principal = <form action={changerEtatFormAction.bind(null, tache.id, 'fini')}><button type="submit" className="bouton bouton-principal">C’est fait</button></form>;
-  } else if (peutAgir) {
-    principal = <form action={changerEtatFormAction.bind(null, tache.id, 'a_faire')}><button type="submit" className="bouton bouton-secondaire">Rouvrir</button></form>;
-  }
+  else if (peutAgir) principal = <EtatTacheDirect key={`p:${tache.etat}`} id={tache.id} etat={tache.etat} responsable={tache.responsable} moi={moi.id} partie="principal" />;
 
   return (
     <div className="contenu detail-tache">
@@ -40,14 +36,7 @@ export function VueTache({ tache, evenements, moi, bureau, aujourdhui, dossier =
       </div>
 
       {peutAgir && tache.responsable && (
-        <form className="segment mt-4" aria-label="État de la tâche">
-          {ETATS_TACHE.map((e) => (
-            <button key={e} type="submit" formAction={changerEtatFormAction.bind(null, tache.id, e)} aria-pressed={tache.etat === e}>
-              {e === 'en_cours' && tache.etat === e && <Avatar prenom={tache.responsable!.prenom} taille="size-[18px]" />}
-              {LIBELLES_ETAT[e]}{e === 'en_cours' && tache.etat === e ? ` · ${tache.responsable!.id === moi.id ? 'toi' : tache.responsable!.prenom}` : ''}
-            </button>
-          ))}
-        </form>
+        <EtatTacheDirect key={`s:${tache.etat}`} id={tache.id} etat={tache.etat} responsable={tache.responsable} moi={moi.id} partie="segment" />
       )}
 
       <div className="colonnes-detail">

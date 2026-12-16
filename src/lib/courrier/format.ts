@@ -168,6 +168,13 @@ export function boutonMail(c: Pick<Conversation, 'etat' | 'prisPar'>, moi: strin
   return sortant ? null : { sorte: 'rouvrir', libelle: 'Rouvrir' };
 }
 
+/** Le bouton tel qu'il sera après le geste : on l'affiche tout de suite, sans attendre le serveur. */
+export function boutonSuivant(b: BoutonMail): BoutonMail {
+  if (b.sorte === 'prendre') return { sorte: 'regler', libelle: 'C’est réglé' };
+  if (b.sorte === 'regler') return { sorte: 'rouvrir', libelle: 'Rouvrir' };
+  return { sorte: 'prendre', libelle: 'Je m’en occupe' };
+}
+
 /** « à 9 h 05 » aujourd'hui, sinon « hier à 9 h 05 », « lundi à… », « 12 déc. à… ». */
 export function quandReleve(iso: string, aujourdhui: string): string {
   const jour = jourParis(iso) === aujourdhui ? '' : `${quandDansLaListe(iso, aujourdhui).toLowerCase()} `;

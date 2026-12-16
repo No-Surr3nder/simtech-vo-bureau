@@ -1,21 +1,26 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useOptimistic, useTransition } from 'react';
 import { useAnnonce } from '@/components/Annonces';
 import { prendreTacheAction } from '@/lib/taches/actions';
 
-/** « Je prends » : la tâche passe chez toi ; si quelqu'un a été plus rapide, on le dit. */
+/**
+ * « Je prends » : la tâche passe chez toi tout de suite à l'écran ; si quelqu'un a été plus rapide,
+ * le bouton revient et on le dit.
+ */
 export function BoutonPrendre({ id, principal = false }: { id: string; principal?: boolean }) {
   const annoncer = useAnnonce();
-  const [enCours, demarrer] = useTransition();
+  const [prise, prendre] = useOptimistic(false, () => true);
+  const [, demarrer] = useTransition();
   return (
-    <button type="button" disabled={enCours}
+    <button type="button" disabled={prise} aria-live="polite"
       className={`bouton ${principal ? 'bouton-principal' : 'bouton-principal bouton-petit'}`}
       onClick={() => demarrer(async () => {
+        prendre(null);
         const { erreur } = await prendreTacheAction(id);
         annoncer(erreur ? { texte: erreur, erreur: true } : { texte: 'C’est pour toi.' });
       })}>
-      {enCours ? 'Un instant…' : 'Je prends'}
+      {prise ? '✓ Pour toi' : 'Je prends'}
     </button>
   );
 }

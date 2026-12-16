@@ -94,12 +94,16 @@ export async function annulerEvenementAction(evenement: string, annule: boolean)
   refresh();
 }
 
-export async function repondrePresenceAction(evenement: string, vient: boolean): Promise<void> {
-  if (!id.safeParse(evenement).success) return;
+export async function repondrePresenceAction(evenement: string, vient: boolean): Promise<{ erreur?: string }> {
+  if (!id.safeParse(evenement).success) return { erreur: 'Cet événement n’existe plus.' };
   const supabase = await supabaseServeur();
   const { error } = await supabase.rpc('repondre_presence', { p_id: evenement, p_vient: vient });
-  if (error) console.error('Réponse de présence', error);
   refresh();
+  if (error) {
+    console.error('Réponse de présence', error);
+    return { erreur: 'Ta réponse n’est pas passée. Réessaie dans un instant.' };
+  }
+  return {};
 }
 
 export async function creerLienCalendrierAction(): Promise<void> {
