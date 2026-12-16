@@ -15,12 +15,15 @@ interface Props {
   dossier?: Dossier;
   /** Client choisi d'avance (depuis la fiche d'un client). */
   clientInitial?: string;
+  /** Titre et note proposés (depuis « Lire ce mail ») : à relire avant d'enregistrer. */
+  titreInitial?: string;
+  noteInitiale?: string;
 }
 
 type Pour = 'moi' | 'membre' | 'personne';
 
 /** Un dossier en quatre questions : quoi, pour qui, de quoi il s'agit, qui s'en occupe. */
-export function FormulaireDossier({ clients, membres, moi, dossier, clientInitial }: Props) {
+export function FormulaireDossier({ clients, membres, moi, dossier, clientInitial, titreInitial, noteInitiale }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(dossier ? modifierDossierAction : creerDossierAction, {});
   const [sorte, setSorte] = useState<'affaire' | 'projet'>(dossier?.sorte ?? 'affaire');
   const [client, setClient] = useState<string>(dossier?.client?.id ?? clientInitial ?? (clients.length ? '' : 'nouveau'));
@@ -85,7 +88,7 @@ export function FormulaireDossier({ clients, membres, moi, dossier, clientInitia
 
       <label className="grid gap-1.5">
         <span className="etiquette">{sorte === 'affaire' ? 'Ce qu’ils demandent' : 'Le projet'}</span>
-        <input name="titre" required maxLength={160} defaultValue={dossier?.titre} autoFocus={!!dossier}
+        <input name="titre" required maxLength={160} defaultValue={dossier?.titre ?? titreInitial} autoFocus={!!dossier}
           placeholder={sorte === 'affaire' ? 'Formation chef d’agrès, 12 stagiaires' : 'Assemblée générale 2027'} className="champ" autoComplete="off" />
       </label>
 
@@ -109,7 +112,7 @@ export function FormulaireDossier({ clients, membres, moi, dossier, clientInitia
 
       <label className="grid gap-1.5">
         <span className="etiquette">Description <span className="font-normal text-doux">(facultatif)</span></span>
-        <textarea name="note" rows={4} maxLength={4000} defaultValue={dossier?.note ?? ''} className="champ"
+        <textarea name="note" rows={4} maxLength={4000} defaultValue={dossier?.note ?? noteInitiale ?? ''} className="champ"
           placeholder={sorte === 'affaire' ? 'La demande telle qu’elle est arrivée : public, nombre de stagiaires, dates souhaitées…' : 'Ce qu’il faut faire, pour quand'} />
       </label>
 

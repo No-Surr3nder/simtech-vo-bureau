@@ -11,7 +11,7 @@ import type { Echange, EvenementAssistant } from './types';
 
 /** Le modèle, choisi par le bureau : Claude Sonnet 5.5, rapide et deux fois moins cher qu'Opus ; effort bas (réponses courtes). */
 export const MODELE = 'claude-sonnet-5-5';
-const EFFORT = 'low' as const;
+export const EFFORT = 'low' as const;
 const MAX_TOURS = 8;
 
 const CONSIGNES = `Tu es l'assistant de l'appli Bureau de SimTech-VO, une association qui forme les sapeurs-pompiers à la ventilation opérationnelle. Tu réponds aux membres du bureau (et aux formateurs) dans la barre « Chercher ou demander ».
