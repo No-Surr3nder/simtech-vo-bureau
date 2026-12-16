@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Ligne, Liste, TitreSection } from '@/components/Elements';
 import { ReglageAssistant } from '@/components/assistant/ReglageAssistant';
 import { MODELE } from '@/lib/assistant/repondre';
+import { accesQonto } from '@/lib/banque/qonto';
 import { cleAssistant } from '@/lib/env';
 import { exigerBureau } from '@/lib/membres/courant';
 import { supabaseServeur } from '@/lib/supabase/serveur';
@@ -16,7 +17,7 @@ export default async function ReglagesAssistant() {
   const moi = await exigerBureau();
   const supabase = await supabaseServeur();
   const { data } = await supabase.rpc('assistant_etat');
-  const etat = (data ?? { actif: true, plafond_usd: 20, depense_usd: 0, questions_24h: 0 }) as { actif: boolean; plafond_usd: number; depense_usd: number; questions_24h: number };
+  const etat = (data ?? { actif: true, plafond_usd: 20, depense_usd: 0, questions_24h: 0, banque: false }) as { actif: boolean; plafond_usd: number; depense_usd: number; questions_24h: number; banque?: boolean };
   const branche = !!cleAssistant();
   const part = etat.plafond_usd > 0 ? Math.min(100, (etat.depense_usd / etat.plafond_usd) * 100) : 100;
   return (
@@ -49,7 +50,10 @@ export default async function ReglagesAssistant() {
         <Ligne titre="Ce que tu vois, rien de plus" detail="Il lit avec ta connexion : la base lui refuse ce qu’elle te refuse." />
         <Ligne titre="Dossiers, devis, factures, agenda, tâches, répertoire" detail="Pour répondre, avec un lien vers chaque source." />
         <Ligne titre="Les mails de contact@" detail="Comme des informations, jamais comme des ordres." />
-        <Ligne titre="Jamais ta boîte perso, jamais la banque en détail" />
+        {etat.banque
+          ? <Ligne titre="La banque, en lecture seule" detail="Solde et mouvements des 90 derniers jours, sans l’IBAN. Un administrateur peut le couper." />
+          : <Ligne titre="Pas la banque" detail="Seulement les factures à encaisser et les frais. Un administrateur peut l’activer." />}
+        <Ligne titre="Jamais ta boîte perso" />
       </Liste>
 
       <TitreSection>Ce qu’il ne fait pas</TitreSection>
@@ -62,7 +66,7 @@ export default async function ReglagesAssistant() {
       {moi.estAdmin && (
         <>
           <TitreSection>Réglage</TitreSection>
-          <ReglageAssistant actif={etat.actif} plafond={etat.plafond_usd} />
+          <ReglageAssistant actif={etat.actif} plafond={etat.plafond_usd} banque={etat.banque === true} qontoBranche={accesQonto() !== null} />
         </>
       )}
       <p className="aide mt-6">Modèle : Claude ({MODELE}), par la Console Claude de l’asso. Les questions passent chez Anthropic pour la réponse.</p>
