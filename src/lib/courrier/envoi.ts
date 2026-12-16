@@ -65,3 +65,53 @@ export async function envoyerReponse(r: Reponse): Promise<{ rangee: boolean }> {
     return { rangee: false };
   }
 }
+
+export interface NouveauMail {
+  nomExpediteur: string;
+  /** contact@, ou l'adresse de ma boîte. */
+  adresse: string;
+  a: string[]; cc: string[]; cci: string[];
+  objet: string; texte: string; html: string; messageId: string;
+  pieces?: { nom: string; contenu: Buffer; type: string }[];
+  compte?: { utilisateur: string; motDePasse: string };
+}
+
+/**
+ * Le nouveau mail en deux versions : celle qui part (sans la copie cachée : les destinataires ne la voient pas)
+ * et celle rangée dans les envoyés (avec, pour l'envoyeur). Mêmes identifiant et date.
+ */
+export async function fabriquerNouveau(n: NouveauMail, le = new Date()): Promise<{ part: Buffer; garde: Buffer }> {
+  const mail = {
+    from: { name: n.nomExpediteur, address: n.adresse },
+    replyTo: n.adresse,
+    to: n.a, cc: n.cc.length ? n.cc : undefined, bcc: n.cci.length ? n.cci : undefined,
+    subject: n.objet, text: n.texte, html: n.html, messageId: n.messageId, date: le,
+    attachments: n.pieces?.map((p) => ({ filename: p.nom, content: p.contenu, contentType: p.type })),
+  };
+  const part = await new MailComposer(mail).compile().build();
+  const racine = new MailComposer(mail).compile();
+  racine.keepBcc = true;
+  return { part, garde: await racine.build() };
+}
+
+/** Envoie le nouveau mail (À, Cc et Cci dans l'enveloppe), puis le range dans les envoyés de la boîte. */
+export async function envoyerNouveau(n: NouveauMail): Promise<{ rangee: boolean }> {
+  const env = envServeur();
+  const le = new Date();
+  const { part, garde } = await fabriquerNouveau(n, le);
+  if (env.mailsLocaux) {
+    await fs.appendFile(env.mailsLocaux, `${JSON.stringify({ a: n.a, cc: n.cc, cci: n.cci, sujet: n.objet, texte: n.texte, messageId: n.messageId, pieces: n.pieces?.map((p) => ({ nom: p.nom, octets: p.contenu.length })), le: le.toISOString() })}\n`);
+    return { rangee: false };
+  }
+  await transportSmtp(n.compte).sendMail({ envelope: { from: n.adresse, to: [...n.a, ...n.cc, ...n.cci] }, raw: part });
+  const utilisateur = n.compte?.utilisateur ?? env.smtpUtilisateur;
+  const motDePasse = n.compte?.motDePasse ?? env.smtpMotDePasse;
+  if (!utilisateur || !motDePasse) return { rangee: false };
+  try {
+    await deposerDansEnvoyes({ hote: env.imapHote, port: env.imapPort, utilisateur, motDePasse }, garde, le);
+    return { rangee: true };
+  } catch (erreur) {
+    console.error('Mail parti, mais pas rangé dans les envoyés', erreur);
+    return { rangee: false };
+  }
+}

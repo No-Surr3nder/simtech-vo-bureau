@@ -24,7 +24,10 @@ async function Liste() {
   const liste = boite ? conversations(await lireCourrier(moi.id)) : [];
   return (
     <>
-      <h1 className="titre-page">Messages</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titre-page">Messages</h1>
+        <Link href="/boite/nouveau" className="bouton bouton-secondaire bouton-petit">Nouveau mail</Link>
+      </div>
       <OngletsMessages actif="boite" aTraiter={aTraiter} mesATraiter={compteurs(liste, moi.id).a_traiter} />
       {!boite
         ? (

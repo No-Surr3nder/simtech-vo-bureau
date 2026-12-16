@@ -729,3 +729,24 @@
   .barre-classee > span { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--encre) 72%, transparent); }
   @media (prefers-reduced-motion: reduce) { .barres-jours-liste .barre, .barres-jours-liste .infobulle { transition: none; } }
 }
+
+/* Nouveau mail : destinataires en pastilles, propositions, message, signature. */
+@layer components {
+  .ligne-entete-mail { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--trait); font-size: 15px; }
+  .champ-adresses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 16px; border-bottom: 1px solid var(--trait); min-height: 46px; cursor: text; }
+  .champ-adresses:focus-within { box-shadow: inset 2px 0 0 var(--or); }
+  .champ-adresses-libelle { width: 44px; flex: none; font-size: 15px; color: var(--doux); }
+  .champ-adresses-saisie { width: 100%; min-width: 0; padding: 6px 0; background: transparent; font-size: 16px; color: var(--encre); outline: none; }
+  .pastille-adresse { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--neutre-fond); color: var(--encre); font-size: 14px; }
+  .pastille-adresse button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; color: var(--doux); font-size: 16px; line-height: 1; }
+  .pastille-adresse button:hover { background: var(--carte); color: var(--encre); }
+  .pastille-faute { background: var(--rouge-fond); color: var(--rouge); }
+  .propositions-adresses { position: absolute; left: -8px; right: -8px; top: calc(100% + 6px); z-index: 30; max-height: 320px; overflow-y: auto; border-radius: 12px; background: var(--carte); box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.25), 0 0 0 1px var(--trait); padding: 4px; }
+  .propositions-adresses li { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  .propositions-adresses li[aria-selected='true'] { background: var(--neutre-fond); }
+  .zone-mail { width: 100%; min-height: 240px; padding: 14px 16px; background: transparent; font-size: 16px; line-height: 1.55; color: var(--encre); resize: vertical; outline: none; }
+  .apercu-signature { margin: 0 16px 14px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--trait); }
+  .apercu-signature iframe { display: block; width: 100%; height: 132px; border: 0; }
+  .apercu-signature-grand { margin: 0; }
+  .apercu-signature-grand iframe { height: 150px; }
+}

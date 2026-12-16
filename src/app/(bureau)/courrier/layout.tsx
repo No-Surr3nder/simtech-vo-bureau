@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { ListeCourrier } from '@/components/courrier/ListeCourrier';
 import { OngletsMessages } from '@/components/courrier/OngletsMessages';
 import { Panneaux } from '@/components/Panneaux';
@@ -22,7 +23,10 @@ async function Liste() {
   const liste = conversations(mails);
   return (
     <>
-      <h1 className="titre-page">Messages</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titre-page">Messages</h1>
+        <Link href="/courrier/nouveau" className="bouton bouton-secondaire bouton-petit">Nouveau mail</Link>
+      </div>
       <OngletsMessages actif="courrier" aTraiter={compteurs(liste, moi.id).a_traiter} mesATraiter={mesATraiter} />
       <p className="meta mt-3">
         {!releve

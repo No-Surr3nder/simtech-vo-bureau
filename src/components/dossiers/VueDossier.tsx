@@ -82,6 +82,7 @@ export function VueDossier({ dossier: d, devis, factures, evenements, taches, me
           <TitreSection>En bref</TitreSection>
           <dl className="liste details">
             {d.client && <div><dt>Client</dt><dd><Link href={`/clients/${d.client.id}`} className="lien-detail">{d.client.service ?? d.client.nom} ›</Link></dd></div>}
+            {!d.closLe && <div><dt>Courrier</dt><dd><Link href={`/courrier/nouveau?dossier=${d.id}`} className="lien-detail">Écrire un mail ›</Link></dd></div>}
             {d.client && <div><dt>Facturation</dt><dd>{d.client.personnePublique ? 'Chorus Pro' : 'Facture par mail'}</dd></div>}
             {d.client && (
               <div>

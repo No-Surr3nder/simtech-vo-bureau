@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { enregistrerContactAction, retirerContactAction, type EtatFormulaire } from '@/lib/dossiers/actions';
 import type { Contact } from '@/lib/dossiers/types';
@@ -19,7 +20,7 @@ export function Contacts({ client, contacts }: { client: string; contacts: Conta
               <b className="block font-semibold">{[c.grade, c.prenom, c.nom].filter(Boolean).join(' ')}</b>
               {c.fonction && <span className="block text-sm text-doux">{c.fonction}</span>}
               <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
-                {c.email && <a href={`mailto:${c.email}`} className="lien-detail">{c.email}</a>}
+                {c.email && <Link href={`/courrier/nouveau?a=${encodeURIComponent(c.email)}`} className="lien-detail" title="Lui écrire depuis l’appli">{c.email}</Link>}
                 {c.telephone && <a href={`tel:${c.telephone.replace(/[^0-9+]/g, '')}`} className="lien-detail">{c.telephone}</a>}
               </span>
             </span>
