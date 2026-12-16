@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { fichierRange, lirePieceJointe } from '@/lib/courrier/piece-jointe';
-import { dispositionFichier, sOuvreDansLAppli } from '@/lib/courrier/piece-format';
+import { dispositionFichier, sOuvreDansLAppli, TAILLE_MAX_DIRECTE } from '@/lib/courrier/piece-format';
 import { membreCourant } from '@/lib/membres/courant';
 import { estDuBureau } from '@/lib/roles';
 
@@ -30,6 +30,10 @@ export async function GET(requete: NextRequest, ctx: RouteContext<'/courrier/[id
     }
     const piece = await lirePieceJointe(moi, id, index, 'ouvrir');
     if ('erreur' in piece) return new NextResponse(piece.erreur, { status: piece.statut, headers: { ...SANS_CACHE, 'Content-Type': 'text/plain; charset=utf-8' } });
+    // Plus lourde qu'annoncé (un mail lu en partie au relevé) : la page ne la renverrait pas.
+    if (piece.contenu.length > TAILLE_MAX_DIRECTE) {
+      return new NextResponse('Pièce lourde : range-la dans le dossier pour l’ouvrir.', { status: 413, headers: { ...SANS_CACHE, 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
     const ouvrir = sOuvreDansLAppli(piece.type) && !requete.nextUrl.searchParams.has('telecharger');
     return new NextResponse(new Uint8Array(piece.contenu), {
       headers: {

@@ -7,6 +7,7 @@ import { Icone } from '@/components/Icone';
 import { ApercuPdf, useGrandEcran } from '@/components/devis/ApercuPdf';
 import { euros, lirePrix, montant, quantite, totalDevis } from '@/lib/devis/calcul';
 import { LIBELLES_UNITE, type Unite } from '@/lib/devis/types';
+import { useEnregistrementAuto } from '@/components/useEnregistrementAuto';
 import { donnerAvisFactureAction, enregistrerFactureAction, retirerAvisFactureAction, type DonneesFacture } from '@/lib/factures/actions';
 import { verifierFacture } from '@/lib/factures/format';
 import { LIBELLES_STATUT_FACTURE, type Facture } from '@/lib/factures/types';
@@ -116,6 +117,11 @@ export function EditeurFacture({ facture: f, dossier, clientNom, contexte, peutM
     window.addEventListener('beforeunload', avant);
     return () => window.removeEventListener('beforeunload', avant);
   }, [modifie]);
+  // Un brouillon s'enregistre tout seul ; une saisie en cours s'enregistre en quittant l'écran.
+  useEnregistrementAuto({
+    modifie: peutModifier && modifie, auto: f.statut === 'brouillon', enCours, empreinte, enregistrer,
+    quitter: () => { void enregistrerFactureAction(f.id, donnees); },
+  });
 
   const pdf = `/factures/${f.id}/pdf?v=${encodeURIComponent(f.majLe)}`;
   const quandAvis = avis1 ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(avis1.le)) : '';

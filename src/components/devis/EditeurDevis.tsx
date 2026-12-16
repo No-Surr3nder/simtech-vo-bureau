@@ -6,6 +6,7 @@ import { useAnnonce } from '@/components/Annonces';
 import { Icone } from '@/components/Icone';
 import { ApercuPdf, useGrandEcran } from './ApercuPdf';
 import { ChampLieuDevis, type IdeeLieu, type LieuChoisi } from './ChampLieuDevis';
+import { useEnregistrementAuto } from '@/components/useEnregistrementAuto';
 import { choisirLieuDevisAction, donnerAvisAction, enregistrerDevisAction, retirerAvisAction, type DonneesDevis } from '@/lib/devis/actions';
 import { avecDeplacement, forfaitDeplacement, resumeTrajet } from '@/lib/devis/deplacement';
 import type { Zone } from '@/lib/deplacement/types';
@@ -237,6 +238,11 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
     window.addEventListener('beforeunload', avant);
     return () => window.removeEventListener('beforeunload', avant);
   }, [modifie]);
+  // Un brouillon s'enregistre tout seul ; une saisie en cours s'enregistre en quittant l'écran.
+  useEnregistrementAuto({
+    modifie: peutModifier && modifie, auto: devis.statut === 'brouillon', enCours, empreinte, enregistrer,
+    quitter: () => { void enregistrerDevisAction(devis.id, donnees); },
+  });
 
   const tousVerts = points.every((p) => p.ok);
   const jeSuisResponsable = suiveurs.includes(moi);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { reglerIdentiteAction, type EtatFormulaire } from '@/lib/asso/actions';
 import type { Identite } from '@/lib/pdf/types';
 
@@ -15,9 +15,9 @@ function Champ({ nom, libelle, valeur, aide, mono = false, ...autres }: { nom: s
 
 /** Ce qui sort sur les devis et les factures. Un champ vide sort en jaune « [à compléter] ». */
 export function FormulaireIdentite({ identite: i }: { identite: Identite | null }) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(reglerIdentiteAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(reglerIdentiteAction, {});
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       <fieldset className="grid gap-4">
         <legend className="titre-groupe">L’association</legend>
         <div className="deux-champs">

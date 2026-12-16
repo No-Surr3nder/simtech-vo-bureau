@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { TitreSection } from '@/components/Elements';
 import { Icone } from '@/components/Icone';
 import { brancherBoiteAction, debrancherBoiteAction, type EtatBoite } from '@/lib/courrier/boite-actions';
@@ -13,14 +14,14 @@ export function ReglageBoite({ branchee, domaine }: { branchee: Branchee | null;
   const [debrancher, setDebrancher] = useState(false);
   const [erreurDebranchement, setErreurDebranchement] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
-  const [etat, envoyer, envoi] = useActionState<EtatBoite, FormData>(async (avant, form) => {
+  const [etat, envoyer, envoi] = useFormulaire<EtatBoite>(async (avant, form) => {
     const r = await brancherBoiteAction(avant, form);
     if (r.branchee) setChanger(false);
     return r;
   }, {});
 
   const formulaire = (
-    <form action={envoyer} className="carte grid gap-4 p-4">
+    <form onSubmit={envoyer} className="carte grid gap-4 p-4">
       {!branchee && <p className="text-[15px]">Tes mails arrivent dans Messages › Ma boîte, et tu réponds depuis l’appli, avec ton adresse. Toi seul les vois.</p>}
       <div>
         <label className="etiquette" htmlFor="boite-adresse">Ton adresse de l’asso</label>

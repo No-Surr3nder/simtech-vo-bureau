@@ -38,11 +38,12 @@ export function BoutonDossier({ id, bouton, petit = false }: { id: string; bouto
       if (erreur) annoncer({ texte: erreur, erreur: true });
       else annoncer({ texte: `Étape ${LIBELLES_ETAPE[bouton.etape]}.`, annuler: avant ? async () => { await changerEtapeAction(id, avant); } : undefined });
     } else if (bouton.sorte === 'clore') {
-      await cloreDossierAction(id, 'termine');
-      annoncer({ texte: 'Dossier clos.', annuler: async () => { await rouvrirDossierAction(id); } });
+      const { erreur } = await cloreDossierAction(id, 'termine');
+      if (erreur) annoncer({ texte: erreur, erreur: true });
+      else annoncer({ texte: 'Dossier clos.', annuler: async () => { await rouvrirDossierAction(id); } });
     } else {
-      await rouvrirDossierAction(id);
-      annoncer({ texte: 'Dossier rouvert.' });
+      const { erreur } = await rouvrirDossierAction(id);
+      annoncer(erreur ? { texte: erreur, erreur: true } : { texte: 'Dossier rouvert.' });
     }
   });
   return (

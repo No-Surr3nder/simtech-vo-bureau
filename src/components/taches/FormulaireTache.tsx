@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import Link from 'next/link';
 import { Puce } from '@/components/Puce';
 import { creerTacheAction, modifierTacheAction, type EtatFormulaire } from '@/lib/taches/actions';
@@ -26,7 +27,7 @@ type Pour = 'moi' | 'membre' | 'personne';
 
 /** Une tâche en trois questions : quoi, pour qui, pour quand. */
 export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossier = null, titreInitial, noteInitiale }: Props) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(tache ? modifierTacheAction : creerTacheAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(tache ? modifierTacheAction : creerTacheAction, {});
   const rapides = datesRapides(aujourdhui);
   const autres = membres.filter((m) => m.id !== moi);
 
@@ -37,7 +38,7 @@ export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossi
   const annuler = tache ? `/taches/${tache.id}` : dossier ? `/dossiers/${dossier.id}` : retour;
 
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       {tache && <input type="hidden" name="id" value={tache.id} />}
       <input type="hidden" name="retour" value={retour} />
       {dossier && <input type="hidden" name="dossier" value={dossier.id} />}

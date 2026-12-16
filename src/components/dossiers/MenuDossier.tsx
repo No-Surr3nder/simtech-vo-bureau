@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { changerEtapeAction, cloreDossierAction, passerDossierAction } from '@/lib/dossiers/actions';
+import { useAnnonce } from '@/components/Annonces';
+import { changerEtapeAction, cloreDossierAction, passerDossierAction, rouvrirDossierAction } from '@/lib/dossiers/actions';
 import { etapeSuivante } from '@/lib/dossiers/format';
 import { ETAPES, LIBELLES_ETAPE, type Dossier } from '@/lib/dossiers/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
@@ -16,6 +17,14 @@ interface Props {
 /** « ⋯ » : tout ce qui n'est pas la prochaine chose à faire. */
 export function MenuDossier({ dossier: d, peutAgir, membres, moi, etapeDansMenu = false }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
+  const annoncer = useAnnonce();
+  // Un geste du menu : le menu se ferme, et un refus de la base se dit (jamais un succès affiché à tort).
+  const agir = async (geste: Promise<{ erreur?: string }>, reussite?: string) => {
+    if (menu.current) menu.current.open = false;
+    const { erreur } = await geste;
+    if (erreur) annoncer({ texte: erreur, erreur: true });
+    else if (reussite) annoncer({ texte: reussite, annuler: async () => { await rouvrirDossierAction(d.id); } });
+  };
   useEffect(() => {
     const fermer = (e: MouseEvent | KeyboardEvent) => {
       if (!menu.current?.open) return;
@@ -55,15 +64,15 @@ export function MenuDossier({ dossier: d, peutAgir, membres, moi, etapeDansMenu 
           </form>
         )}
         {peutAgir && ouvert && etapeDansMenu && suivante && d.sorte === 'affaire' && (
-          <button role="menuitem" type="button" onClick={() => changerEtapeAction(d.id, suivante)}>Passer à l’étape {LIBELLES_ETAPE[suivante]}</button>
+          <button role="menuitem" type="button" onClick={() => agir(changerEtapeAction(d.id, suivante))}>Passer à l’étape {LIBELLES_ETAPE[suivante]}</button>
         )}
         {peutAgir && ouvert && precedente && d.sorte === 'affaire' && (
-          <button role="menuitem" type="button" onClick={() => changerEtapeAction(d.id, precedente)}>Revenir à l’étape {LIBELLES_ETAPE[precedente]}</button>
+          <button role="menuitem" type="button" onClick={() => agir(changerEtapeAction(d.id, precedente))}>Revenir à l’étape {LIBELLES_ETAPE[precedente]}</button>
         )}
         {peutAgir && ouvert && (
           <>
-            <button role="menuitem" type="button" onClick={() => cloreDossierAction(d.id, 'termine')}>Clore : affaire terminée</button>
-            <button role="menuitem" type="button" onClick={() => cloreDossierAction(d.id, 'sans_suite')}>Clore : sans suite</button>
+            <button role="menuitem" type="button" onClick={() => agir(cloreDossierAction(d.id, 'termine'), 'Dossier clos.')}>Clore : affaire terminée</button>
+            <button role="menuitem" type="button" onClick={() => agir(cloreDossierAction(d.id, 'sans_suite'), 'Dossier clos : sans suite.')}>Clore : sans suite</button>
           </>
         )}
       </div>

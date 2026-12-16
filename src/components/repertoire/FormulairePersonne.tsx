@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { ListeGrades } from '@/components/clients/Contacts';
 import { enregistrerPersonneAction, type EtatPersonne } from '@/lib/repertoire/actions';
 import { CATEGORIES, LIBELLES_CATEGORIE, LONGUEURS, type Categorie, type Personne } from '@/lib/repertoire/types';
@@ -15,11 +16,11 @@ export function FormulairePersonne({ personne, clients, structures, preRempli = 
   structures: string[];
   preRempli?: PreRempli;
 }) {
-  const [etat, envoyer, enCours] = useActionState<EtatPersonne, FormData>(enregistrerPersonneAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatPersonne>(enregistrerPersonneAction, {});
   const [categorie, setCategorie] = useState<Categorie>(personne?.categorie ?? preRempli.categorie ?? (preRempli.client ? 'client' : 'pompier'));
   const retour = personne ? `/repertoire/${personne.id}` : '/repertoire';
   return (
-    <form action={envoyer} className="formulaire-personne grid gap-5">
+    <form onSubmit={envoyer} className="formulaire-personne grid gap-5">
       {personne && <input type="hidden" name="id" value={personne.id} />}
 
       <fieldset>

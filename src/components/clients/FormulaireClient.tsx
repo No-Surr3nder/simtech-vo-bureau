@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import Link from 'next/link';
 import { ChoixVo } from '@/components/dossiers/FormulaireDossier';
 import { ListeGrades } from './Contacts';
@@ -13,9 +13,9 @@ export interface ClientPreRempli { nom?: string; ville?: string; contact?: { pre
 /** La fiche d'un client : ce qu'il faut pour un devis et une facture, rien de plus. */
 export function FormulaireClient({ client, preRempli = {} }: { client?: Client; preRempli?: ClientPreRempli }) {
   const c = preRempli.contact ?? {};
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerClientAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(enregistrerClientAction, {});
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       {client && <input type="hidden" name="id" value={client.id} />}
       <label className="grid gap-1.5">
         <span className="etiquette">Nom</span>

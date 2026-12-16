@@ -23,8 +23,9 @@ export async function fichierRange(mailId: string, index: number): Promise<{ fic
   const piece = mail?.pieces[index];
   if (!mail || !piece) return null;
   const supabase = await supabaseServeur();
-  const { data } = await supabase.from('fichiers_dossier').select('id, dossier, nom_fichier').eq('mail', mailId);
-  const trouve = ((data ?? []) as { id: string; dossier: string; nom_fichier: string }[]).find((f) => f.nom_fichier === nomDeFichierSur(piece.nom));
+  const { data } = await supabase.from('fichiers_dossier').select('id, dossier, piece, nom_fichier').eq('mail', mailId);
+  const fichiers = (data ?? []) as { id: string; dossier: string; piece: number | null; nom_fichier: string }[];
+  const trouve = fichiers.find((f) => f.piece === index) ?? fichiers.find((f) => f.piece === null && f.nom_fichier === nomDeFichierSur(piece.nom));
   return trouve ? { fichier: trouve.id, dossier: trouve.dossier } : null;
 }
 
@@ -56,7 +57,10 @@ export async function lirePieceJointe(moi: Membre, mailId: string, index: number
   const source = await lireMailEntier({ hote: env.imapHote, port: env.imapPort, ...compte }, mail.messageId, mail.sortant);
   if (!source) return { erreur: 'Le mail n’est plus dans la boîte : il a peut-être été supprimé.', statut: 404 };
   const decode = await simpleParser(source, { skipTextToHtml: true, skipImageLinks: true });
-  const trouvee = piecesVisibles(decode.attachments as unknown as PieceDecodee[])[index];
+  // La pièce à ce rang, si son nom concorde ; sinon celle qui porte ce nom (un mail lu en partie au relevé).
+  const visibles = piecesVisibles(decode.attachments as unknown as PieceDecodee[]);
+  const memeNom = (p?: PieceDecodee) => !!p && nomDeFichierSur(p.filename) === nomDeFichierSur(piece.nom);
+  const trouvee = memeNom(visibles[index]) ? visibles[index] : visibles.find(memeNom) ?? visibles[index];
   if (!trouvee) return { erreur: 'Cette pièce jointe n’est plus dans le mail.', statut: 404 };
   return { mail, nom: piece.nom, type: trouvee.contentType || piece.type || 'application/octet-stream', contenu: trouvee.content };
 }

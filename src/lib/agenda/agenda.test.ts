@@ -64,7 +64,7 @@ describe('fichier de calendrier', () => {
   });
 
   it('échappe et plie les lignes', () => {
-    expect(echapper('a, b; c\\d\ne')).toBe('a\\, b\; c\\\\d\\ne');
+    expect(echapper('a, b; c\\d\ne')).toBe('a\\, b\\; c\\\\d\\ne');
     const longue = 'DESCRIPTION:' + 'é'.repeat(60);
     const pliee = plier(longue);
     expect(pliee.split('\r\n ').every((m) => new TextEncoder().encode(m).length <= 75)).toBe(true);

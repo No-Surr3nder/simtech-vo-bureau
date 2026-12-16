@@ -136,20 +136,28 @@ export async function passerDossierAction(dossier: string, form: FormData): Prom
   refresh();
 }
 
-export async function cloreDossierAction(dossier: string, issue: 'termine' | 'sans_suite'): Promise<void> {
-  if (!id.safeParse(dossier).success || !['termine', 'sans_suite'].includes(issue)) return;
+export async function cloreDossierAction(dossier: string, issue: 'termine' | 'sans_suite'): Promise<Resultat> {
+  if (!id.safeParse(dossier).success || !['termine', 'sans_suite'].includes(issue)) return { erreur: messageErreur('P0002') };
   const supabase = await supabaseServeur();
   const { error } = await supabase.rpc('clore_dossier', { p_id: dossier, p_issue: issue });
-  if (error) console.error('Clore un dossier', error);
+  if (error) {
+    console.error('Clore un dossier', error);
+    return { erreur: messageErreur(error.code) };
+  }
   refresh();
+  return {};
 }
 
-export async function rouvrirDossierAction(dossier: string): Promise<void> {
-  if (!id.safeParse(dossier).success) return;
+export async function rouvrirDossierAction(dossier: string): Promise<Resultat> {
+  if (!id.safeParse(dossier).success) return { erreur: messageErreur('P0002') };
   const supabase = await supabaseServeur();
   const { error } = await supabase.rpc('rouvrir_dossier', { p_id: dossier });
-  if (error) console.error('Rouvrir un dossier', error);
+  if (error) {
+    console.error('Rouvrir un dossier', error);
+    return { erreur: messageErreur(error.code) };
+  }
   refresh();
+  return {};
 }
 
 export async function ajouterNoteDossierAction(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
@@ -230,12 +238,16 @@ export async function enregistrerContactAction(_: EtatFormulaire, form: FormData
   return {};
 }
 
-export async function retirerContactAction(contact: string): Promise<void> {
-  if (!id.safeParse(contact).success) return;
+export async function retirerContactAction(contact: string): Promise<{ erreur?: string; fiche?: Record<string, unknown> }> {
+  if (!id.safeParse(contact).success) return { erreur: 'Cette personne n’est plus là.' };
   const supabase = await supabaseServeur();
-  const { error } = await supabase.rpc('retirer_contact', { p_id: contact });
-  if (error) console.error('Retrait d’un contact', error);
+  const { data, error } = await supabase.rpc('retirer_contact', { p_id: contact });
+  if (error) {
+    console.error('Retrait d’un contact', error);
+    return { erreur: error.code === 'P0002' ? 'Cette personne n’est plus là.' : messageErreur(error.code) };
+  }
   refresh();
+  return { fiche: data as Record<string, unknown> };
 }
 
 /** Le second membre du dossier (ou personne) : mêmes droits que le responsable, mêmes alertes. */

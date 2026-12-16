@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useAnnonce } from '@/components/Annonces';
+import { useFormulaire } from '@/components/useFormulaire';
+import { restaurerFicheAction } from '@/lib/repertoire/actions';
 import { enregistrerContactAction, retirerContactAction, type EtatFormulaire } from '@/lib/dossiers/actions';
 import type { Contact } from '@/lib/dossiers/types';
 
@@ -41,13 +44,31 @@ export function ListeGrades() {
 }
 
 function FormulaireContact({ client, contact, fermer }: { client: string; contact?: Contact; fermer: () => void }) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(async (avant, form) => {
+  const annoncer = useAnnonce();
+  // Retirer d'un geste : « Annuler » remet la personne telle quelle.
+  const retirer = async (c: Contact) => {
+    const r = await retirerContactAction(c.id);
+    if (r.erreur || !r.fiche) {
+      annoncer({ texte: r.erreur ?? 'Ça n’a pas marché. Réessaie dans un instant.', erreur: true });
+      return;
+    }
+    const fiche = r.fiche;
+    fermer();
+    annoncer({
+      texte: `Fiche de ${[c.prenom, c.nom].filter(Boolean).join(' ') || 'la personne'} retirée.`,
+      annuler: async () => {
+        const remise = await restaurerFicheAction(fiche);
+        if (remise.erreur) annoncer({ texte: remise.erreur, erreur: true });
+      },
+    });
+  };
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(async (avant, form) => {
     const resultat = await enregistrerContactAction(avant, form);
     if (!resultat.erreur) fermer();
     return resultat;
-  }, {});
+  }, {}, { vider: true });
   return (
-    <form action={envoyer} className="grid gap-3">
+    <form onSubmit={envoyer} className="grid gap-3">
       <input type="hidden" name="client" value={client} />
       {contact && <input type="hidden" name="id" value={contact.id} />}
       <div className="deux-champs">
@@ -66,7 +87,7 @@ function FormulaireContact({ client, contact, fermer }: { client: string; contac
         <button type="submit" className="bouton bouton-principal bouton-petit" disabled={enCours}>{enCours ? '…' : contact ? 'Enregistrer' : 'Ajouter'}</button>
         <button type="button" className="lien-discret" onClick={fermer}>Annuler</button>
         {contact && (
-          <button type="button" className="lien-discret ml-auto text-[var(--rouge)]" onClick={async () => { await retirerContactAction(contact.id); fermer(); }}>
+          <button type="button" className="lien-discret ml-auto text-[var(--rouge)]" onClick={() => retirer(contact)}>
             Retirer cette personne
           </button>
         )}

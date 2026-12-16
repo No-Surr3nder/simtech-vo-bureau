@@ -46,9 +46,24 @@ const LIMITE_TEXTE = 20_000;
 const REFERENCE = /\b([DFA]-\d{4}-\d{3,})\b/;
 const ADRESSE_AUTOMATE = /^(no-?reply|ne-?pas-?repondre|newsletter|mailer-daemon|postmaster|bounce)[^@]*@/i;
 
+/**
+ * Un texte que la base accepte : sans caractère nul ni moitié d'émoji isolée (un mail mal encodé, ou
+ * coupé en plein émoji), sinon tout le lot serait refusé et le relevé bloqué sur ce mail.
+ */
+export function texteSur(texte: string): string {
+  return texte.replace(/\u0000/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+}
+
+/** Coupe à `max` caractères sans casser un émoji en deux. */
+export function couper(texte: string, max: number): string {
+  if (texte.length <= max) return texte;
+  const coupe = texte.slice(0, max);
+  return /[\uD800-\uDBFF]$/.test(coupe) ? coupe.slice(0, -1) : coupe;
+}
+
 const nettoyerId = (id: string | undefined) => {
-  const t = id?.trim();
-  return t ? t.slice(0, 998) : null;
+  const t = id ? texteSur(id).trim() : '';
+  return t ? couper(t, 998) : null;
 };
 const liste = (a?: Adresses | Adresses[]) => (Array.isArray(a) ? a : a ? [a] : []).flatMap((x) => x.value);
 
@@ -100,17 +115,17 @@ export function analyserMail(m: MailDecode, ctx: { uid: number; uidValidite: num
   const date = m.date && !Number.isNaN(m.date.getTime()) && m.date.getTime() < maintenant.getTime() + 86_400_000 ? m.date : ctx.dateInterne ?? maintenant;
   // Le HTML donne un texte plus propre que la version « texte » des lettres d'information (aperçu
   // caché, liens entre crochets, lignes collées) ; sans HTML, ou s'il ne donne rien, le texte fourni.
-  const brut = ((m.html ? texteDepuisHtml(m.html) : '') || (m.text ?? '')).trim();
-  const texte = (sansCitation(brut) || brut).slice(0, LIMITE_TEXTE);
-  const objet = (m.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);
-  const destinataires = [...new Set([...liste(m.to), ...liste(m.cc)].map((x) => x.address?.trim().toLowerCase()).filter((x): x is string => !!x))].slice(0, 50);
+  const brut = texteSur(((m.html ? texteDepuisHtml(m.html) : '') || (m.text ?? '')).trim());
+  const texte = couper(sansCitation(brut) || brut, LIMITE_TEXTE);
+  const objet = couper(texteSur(m.subject ?? '').replace(/\s+/g, ' ').trim(), 500);
+  const destinataires = [...new Set([...liste(m.to), ...liste(m.cc)].map((x) => couper(texteSur(x.address ?? '').trim().toLowerCase(), 320)).filter((x) => !!x))].slice(0, 50);
   const pieces = m.attachments
     .filter((p) => !p.related && p.contentDisposition !== 'inline')
     .slice(0, 30)
-    .map((p) => ({ nom: (p.filename ?? 'pièce jointe').slice(0, 200), type: p.contentType.slice(0, 100), taille: p.size }));
+    .map((p) => ({ nom: couper(texteSur(p.filename ?? '') || 'pièce jointe', 200), type: couper(texteSur(p.contentType), 100), taille: p.size }));
   const sortant = adresse === asso;
   return {
-    message_id: messageId, fil, sortant, de_nom: de?.name?.trim().slice(0, 200) || null, de_adresse: adresse.slice(0, 320),
+    message_id: messageId, fil, sortant, de_nom: couper(texteSur(de?.name ?? '').trim(), 200) || null, de_adresse: couper(texteSur(adresse), 320),
     a: destinataires, objet, recu_le: date.toISOString(), texte, pieces,
     publicite: !sortant && estPublicite(m.headers, adresse),
     reference: objet.match(REFERENCE)?.[1] ?? texte.match(REFERENCE)?.[1] ?? null,

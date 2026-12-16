@@ -1,19 +1,19 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { demanderCodeAction, verifierCodeAction, type EtatConnexion } from './actions';
 
 const DEPART: EtatConnexion = { etape: 'email' };
 
 export function FormulaireConnexion({ discret = false }: { discret?: boolean }) {
-  const [etatEmail, demander, envoiEnCours] = useActionState(demanderCodeAction, DEPART);
-  const [etatCode, verifier, verificationEnCours] = useActionState(verifierCodeAction, DEPART);
+  const [etatEmail, demander, envoiEnCours] = useFormulaire(demanderCodeAction, DEPART);
+  const [etatCode, verifier, verificationEnCours] = useFormulaire(verifierCodeAction, DEPART);
   const etape = etatCode.etape === 'code' && etatCode.erreur ? 'code' : etatEmail.etape;
   const email = etatCode.email ?? etatEmail.email ?? '';
 
   if (etape === 'email') {
     return (
-      <form action={demander} className="flex flex-col gap-3" noValidate>
+      <form onSubmit={demander} className="flex flex-col gap-3" noValidate>
         <label htmlFor="email" className="sr-only">Ton adresse e-mail</label>
         <input id="email" name="email" type="email" inputMode="email" autoComplete="email" required autoFocus
           placeholder="prenom@exemple.fr" defaultValue={etatEmail.email} className="champ" />
@@ -27,7 +27,7 @@ export function FormulaireConnexion({ discret = false }: { discret?: boolean }) 
   }
 
   return (
-    <form action={verifier} className="flex flex-col gap-3" noValidate>
+    <form onSubmit={verifier} className="flex flex-col gap-3" noValidate>
       <p className="text-doux">{etatEmail.info ?? 'Entre le code reçu par mail.'}</p>
       <input type="hidden" name="email" value={email} />
       <label htmlFor="code" className="sr-only">Code reçu par mail</label>

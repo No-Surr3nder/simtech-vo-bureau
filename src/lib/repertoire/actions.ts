@@ -1,5 +1,6 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { supabaseServeur } from '@/lib/supabase/serveur';
@@ -56,14 +57,30 @@ export async function enregistrerPersonneAction(_: EtatPersonne, form: FormData)
   redirect(`/repertoire/${data as string}`);
 }
 
-/** Retirer une personne du répertoire (le journal en garde la trace). */
-export async function retirerPersonneAction(id: string): Promise<EtatPersonne> {
+/** Une fiche retirée, telle que la base l'a rendue : de quoi la remettre si on annule. */
+export type FicheRetiree = Record<string, unknown>;
+
+/** Retirer une personne du répertoire (le journal en garde la trace) : « Annuler » la remet. */
+export async function retirerPersonneAction(id: string): Promise<EtatPersonne & { fiche?: FicheRetiree }> {
   if (!z.uuid().safeParse(id).success) return { erreur: messageErreur('P0002') };
   const supabase = await supabaseServeur();
-  const { error } = await supabase.rpc('retirer_contact', { p_id: id });
+  const { data, error } = await supabase.rpc('retirer_contact', { p_id: id });
   if (error) {
     console.error('Retrait d’une personne du répertoire', error);
     return { erreur: messageErreur(error.code) };
   }
-  redirect('/repertoire');
+  refresh();
+  return { fiche: data as FicheRetiree };
+}
+
+/** « Annuler » après un retrait : la fiche revient telle quelle (même identifiant, même note). */
+export async function restaurerFicheAction(fiche: FicheRetiree): Promise<EtatPersonne> {
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('restaurer_contact', { p_fiche: fiche });
+  if (error) {
+    console.error('Remise d’une fiche', error);
+    return { erreur: messageErreur(error.code) };
+  }
+  refresh();
+  return {};
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { reglerAssistantAction, type EtatReglage } from '@/lib/assistant/actions';
 
 /** Pour un administrateur : l'assistant en marche ou arrêté, son plafond du mois, et la lecture de la banque. */
 export function ReglageAssistant({ actif, plafond, banque, qontoBranche }: { actif: boolean; plafond: number; banque: boolean; qontoBranche: boolean }) {
-  const [etat, envoyer, enCours] = useActionState<EtatReglage, FormData>(reglerAssistantAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatReglage>(reglerAssistantAction, {});
   return (
-    <form action={envoyer} className="carte grid gap-4 p-4">
+    <form onSubmit={envoyer} className="carte grid gap-4 p-4">
       <label className="flex items-center justify-between gap-4">
         <span><b className="block font-semibold">En marche</b><span className="text-sm text-doux">Arrêté, la barre ne fait plus que chercher.</span></span>
         <input type="checkbox" name="actif" defaultChecked={actif} className="size-5" />

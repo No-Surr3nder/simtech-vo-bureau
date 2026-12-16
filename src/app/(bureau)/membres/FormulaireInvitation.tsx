@@ -1,13 +1,13 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { inviterAction, type EtatInvitation } from '@/lib/membres/actions';
 import { libelleRole, ROLES } from '@/lib/roles';
 
 export function FormulaireInvitation() {
-  const [etat, inviter, enCours] = useActionState<EtatInvitation, FormData>(inviterAction, {});
+  const [etat, inviter, enCours] = useFormulaire<EtatInvitation>(inviterAction, {}, { vider: true });
   return (
-    <form action={inviter} className="carte grid gap-3 p-4 sm:grid-cols-2">
+    <form onSubmit={inviter} className="carte grid gap-3 p-4 sm:grid-cols-2">
       <label className="grid gap-1 text-sm font-medium">Prénom<input name="prenom" required maxLength={60} className="champ" /></label>
       <label className="grid gap-1 text-sm font-medium">Nom<input name="nom" required maxLength={80} className="champ" /></label>
       <label className="grid gap-1 text-sm font-medium sm:col-span-2">Adresse e-mail<input name="email" type="email" required className="champ" /></label>

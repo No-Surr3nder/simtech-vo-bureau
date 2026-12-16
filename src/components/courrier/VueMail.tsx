@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { Icone } from '@/components/Icone';
 import { apercu, autrePartie, boutonMail, expediteur, objetPropre } from '@/lib/courrier/format';
-import { clePiece, etatPiece } from '@/lib/courrier/piece-format';
+import { etatPiece, pieceRangee } from '@/lib/courrier/piece-format';
 import type { Conversation, Mail } from '@/lib/courrier/types';
 import { heureCourte, separateurDeJour } from '@/lib/messages/format';
 import { brouillon, destinataire, mailARepondre, objetReponse, type PieceAJoindre } from '@/lib/courrier/reponse';
@@ -96,7 +96,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
             dossier={m.dossier}
             pieces={m.pieces.map((p, index) => ({
               index, nom: p.nom, type: p.type, taille: p.taille,
-              etat: etatPiece(p, { rangee: rangees.get(clePiece(m.id, p.nom)) ?? null, dossier: !!m.dossier, boiteDUnAutre: m.boite && m.boite.id !== moi.id ? m.boite.prenom : null }),
+              etat: etatPiece(p, { rangee: pieceRangee(rangees, m.id, index, p.nom), dossier: !!m.dossier, boiteDUnAutre: m.boite && m.boite.id !== moi.id ? m.boite.prenom : null }),
             }))}
           />
         )}
