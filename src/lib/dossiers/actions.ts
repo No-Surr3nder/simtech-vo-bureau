@@ -253,22 +253,42 @@ export async function choisirBinomeAction(dossier: string, form: FormData): Prom
 export async function supprimerDossierAction(dossier: string): Promise<Resultat> {
   if (!id.safeParse(dossier).success) return { erreur: messageErreur('P0002') };
   const supabase = await supabaseServeur();
+  const fichiers = await cheminsDesFichiers(supabase, [dossier]);
   const { error } = await supabase.rpc('supprimer_dossier', { p_id: dossier });
   if (error) {
     console.error('Suppression d’un dossier', error);
     return { erreur: error.code === '42501' ? 'Seul un administrateur supprime un dossier.' : messageErreur(error.code) };
   }
+  await effacerDuTiroir(supabase, fichiers);
   redirect('/dossiers');
+}
+
+type Client = Awaited<ReturnType<typeof supabaseServeur>>;
+
+/** Les fichiers rangés de ces dossiers, à effacer du tiroir une fois les dossiers supprimés. */
+async function cheminsDesFichiers(supabase: Client, dossiers: string[]): Promise<string[]> {
+  if (dossiers.length === 0) return [];
+  const { data } = await supabase.from('fichiers_dossier').select('chemin').in('dossier', dossiers);
+  return (data ?? []).map((f) => f.chemin as string);
+}
+
+async function effacerDuTiroir(supabase: Client, chemins: string[]) {
+  if (chemins.length === 0) return;
+  const { error } = await supabase.storage.from('dossiers').remove(chemins);
+  if (error) console.error('Effacement des fichiers d’un dossier supprimé', error.message);
 }
 
 /** Supprimer un client d'essai, ses contacts et ses dossiers (administrateur ; jamais avec une pièce numérotée). */
 export async function supprimerClientAction(client: string): Promise<Resultat> {
   if (!id.safeParse(client).success) return { erreur: 'Ce client n’existe plus.' };
   const supabase = await supabaseServeur();
+  const { data: sesDossiers } = await supabase.from('dossiers').select('id').eq('client', client);
+  const fichiers = await cheminsDesFichiers(supabase, (sesDossiers ?? []).map((d) => d.id as string));
   const { error } = await supabase.rpc('supprimer_client', { p_id: client });
   if (error) {
     console.error('Suppression d’un client', error);
     return { erreur: error.code === '42501' ? 'Seul un administrateur supprime un client.' : error.code === 'P0002' ? 'Ce client n’existe plus.' : messageErreur(error.code) };
   }
+  await effacerDuTiroir(supabase, fichiers);
   redirect('/clients');
 }

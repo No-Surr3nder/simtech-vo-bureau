@@ -605,9 +605,28 @@
   @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) { .mail { padding: 20px 24px; } }
   .mail-replie > summary { list-style: none; cursor: pointer; }
   .mail-replie > summary::-webkit-details-marker { display: none; }
-  .pieces-mail { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .piece-mail { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 10px; border-radius: 9px; background: var(--menu); font-size: 13.5px; }
-  .piece-mail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Les pièces jointes d'un mail : une tuile par fichier (ouvrir, télécharger, ranger dans le dossier). */
+  .pieces-mail { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 8px; margin-top: 14px; }
+  .piece-mail { display: flex; align-items: center; gap: 2px; min-width: 0; padding: 3px 5px 3px 3px; border: 1px solid var(--trait); border-radius: 13px; background: var(--carte); }
+  .piece-ouvrir { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; padding: 6px; border-radius: 10px; transition: background-color 0.15s; }
+  a.piece-ouvrir:hover { background: var(--menu); }
+  .piece-ouvrir.inactif { cursor: default; }
+  .piece-pastille { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 40px; border-radius: 7px; background: var(--menu); color: var(--doux); font: 700 9.5px/1 var(--font-mono); letter-spacing: 0.06em; }
+  .piece-pastille.pdf { background: var(--rouge-fond); color: var(--rouge); }
+  .piece-pastille.image { background: var(--neutre-fond); color: var(--neutre); }
+  .piece-nom { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: 14px; font-weight: 550; line-height: 1.3; }
+  .piece-meta { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--doux); }
+  .piece-raison { display: block; }
+  .piece-erreur { color: var(--rouge); }
+  .piece-actions { display: flex; flex-shrink: 0; align-items: center; gap: 2px; }
+  .piece-action { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--doux); transition: background-color 0.15s, color 0.15s; }
+  .piece-action:hover { background: var(--menu); color: var(--encre); }
+  .piece-ranger { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-left: 2px; padding: 0 12px; border-radius: 10px; background: var(--menu); font-size: 13.5px; font-weight: 600; transition: background-color 0.15s; }
+  .piece-ranger:hover { background: color-mix(in srgb, var(--encre) 12%, var(--menu)); }
+  .piece-ranger.rangee { background: var(--vert-fond); color: var(--vert); }
+  .piece-ranger.rangee:hover { background: color-mix(in srgb, var(--vert) 16%, var(--vert-fond)); }
+  span.piece-ranger { color: var(--doux); cursor: progress; }
+  .fichiers-dossier { display: grid; gap: 8px; }
 
   /* Répondre depuis l'appli. */
   .repondre-ferme { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; text-align: left; font-size: 15px; color: var(--doux); cursor: text; }
