@@ -7,15 +7,19 @@ import { ListeGrades } from './Contacts';
 import { enregistrerClientAction, type EtatFormulaire } from '@/lib/dossiers/actions';
 import type { Client } from '@/lib/dossiers/types';
 
+/** Ce qu'une demande du site (ou un autre écran) pré-remplit dans une nouvelle fiche. */
+export interface ClientPreRempli { nom?: string; ville?: string; contact?: { prenom?: string; nom?: string; grade?: string; fonction?: string; email?: string; telephone?: string } }
+
 /** La fiche d'un client : ce qu'il faut pour un devis et une facture, rien de plus. */
-export function FormulaireClient({ client }: { client?: Client }) {
+export function FormulaireClient({ client, preRempli = {} }: { client?: Client; preRempli?: ClientPreRempli }) {
+  const c = preRempli.contact ?? {};
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerClientAction, {});
   return (
     <form action={envoyer} className="formulaire-tache">
       {client && <input type="hidden" name="id" value={client.id} />}
       <label className="grid gap-1.5">
         <span className="etiquette">Nom</span>
-        <input name="nom" required maxLength={160} defaultValue={client?.nom} autoFocus={!client} placeholder="SDIS 77" className="champ" autoComplete="organization" />
+        <input name="nom" required maxLength={160} defaultValue={client?.nom ?? preRempli.nom} autoFocus={!client} placeholder="SDIS 77" className="champ" autoComplete="organization" />
       </label>
       <label className="grid gap-1.5">
         <span className="etiquette">Service <span className="font-normal text-doux">(facultatif)</span></span>
@@ -32,7 +36,7 @@ export function FormulaireClient({ client }: { client?: Client }) {
         </label>
         <label className="grid gap-1.5">
           <span className="etiquette">Ville</span>
-          <input name="ville" maxLength={120} defaultValue={client?.ville ?? ''} className="champ" autoComplete="address-level2" />
+          <input name="ville" maxLength={120} defaultValue={client?.ville ?? preRempli.ville ?? ''} className="champ" autoComplete="address-level2" />
         </label>
       </div>
       <label className="grid gap-1.5">
@@ -51,16 +55,16 @@ export function FormulaireClient({ client }: { client?: Client }) {
         <fieldset className="grid gap-3">
           <legend className="etiquette">La personne à contacter <span className="font-normal text-doux">(facultatif)</span></legend>
           <div className="deux-champs">
-            <input name="contact_prenom" maxLength={60} placeholder="Prénom" aria-label="Prénom du contact" className="champ" autoComplete="off" />
-            <input name="contact_nom" maxLength={80} placeholder="Nom" aria-label="Nom du contact" className="champ" autoComplete="off" />
+            <input name="contact_prenom" defaultValue={c.prenom ?? ''} maxLength={60} placeholder="Prénom" aria-label="Prénom du contact" className="champ" autoComplete="off" />
+            <input name="contact_nom" defaultValue={c.nom ?? ''} maxLength={80} placeholder="Nom" aria-label="Nom du contact" className="champ" autoComplete="off" />
           </div>
           <div className="deux-champs">
-            <input name="contact_grade" maxLength={60} placeholder="Grade (Capitaine…)" aria-label="Grade du contact" className="champ" autoComplete="off" list="grades-pompiers" />
-            <input name="contact_fonction" maxLength={120} placeholder="Fonction (chef de groupement…)" aria-label="Fonction du contact" className="champ" autoComplete="off" />
+            <input name="contact_grade" defaultValue={c.grade ?? ''} maxLength={60} placeholder="Grade (Capitaine…)" aria-label="Grade du contact" className="champ" autoComplete="off" list="grades-pompiers" />
+            <input name="contact_fonction" defaultValue={c.fonction ?? ''} maxLength={120} placeholder="Fonction (chef de groupement…)" aria-label="Fonction du contact" className="champ" autoComplete="off" />
           </div>
           <div className="deux-champs">
-            <input name="contact_email" type="email" maxLength={200} placeholder="Adresse e-mail" aria-label="Adresse e-mail du contact" className="champ" autoComplete="off" />
-            <input name="contact_telephone" type="tel" maxLength={30} placeholder="Téléphone" aria-label="Téléphone du contact" className="champ" autoComplete="off" />
+            <input name="contact_email" defaultValue={c.email ?? ''} type="email" maxLength={200} placeholder="Adresse e-mail" aria-label="Adresse e-mail du contact" className="champ" autoComplete="off" />
+            <input name="contact_telephone" defaultValue={c.telephone ?? ''} type="tel" maxLength={30} placeholder="Téléphone" aria-label="Téléphone du contact" className="champ" autoComplete="off" />
           </div>
           <ListeGrades />
           <p className="aide">D’autres personnes s’ajoutent ensuite sur la fiche du client.</p>

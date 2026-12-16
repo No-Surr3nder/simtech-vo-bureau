@@ -6,7 +6,7 @@ import { ListeGrades } from '@/components/clients/Contacts';
 import { enregistrerPersonneAction, type EtatPersonne } from '@/lib/repertoire/actions';
 import { CATEGORIES, LIBELLES_CATEGORIE, LONGUEURS, type Categorie, type Personne } from '@/lib/repertoire/types';
 
-export interface PreRempli { categorie?: Categorie; client?: string; email?: string; nom?: string; prenom?: string }
+export interface PreRempli { categorie?: Categorie; client?: string; email?: string; nom?: string; prenom?: string; grade?: string; fonction?: string; telephone?: string; organisme?: string }
 
 /** Ajouter ou corriger une personne du répertoire. */
 export function FormulairePersonne({ personne, clients, structures, preRempli = {} }: {
@@ -49,7 +49,7 @@ export function FormulairePersonne({ personne, clients, structures, preRempli = 
       <div hidden={categorie === 'client'}>
         <label className="etiquette" htmlFor="organisme">Structure <span className="font-normal text-doux">· facultatif</span></label>
         <input id="organisme" name="organisme" className="champ" maxLength={LONGUEURS.organisme} list="structures-repertoire" autoComplete="off"
-               defaultValue={personne?.organisme ?? ''} placeholder="SDIS 33, ENSOSP, nom de la marque…" />
+               defaultValue={personne?.organisme ?? preRempli.organisme ?? ''} placeholder="SDIS 33, ENSOSP, nom de la marque…" />
         <datalist id="structures-repertoire">{structures.map((s) => <option key={s} value={s} />)}</datalist>
       </div>
 
@@ -63,12 +63,12 @@ export function FormulairePersonne({ personne, clients, structures, preRempli = 
       <div className="champs-adaptes">
         <div>
           <label className="etiquette" htmlFor="grade">Grade <span className="font-normal text-doux">· facultatif</span></label>
-          <input id="grade" name="grade" maxLength={LONGUEURS.grade} defaultValue={personne?.grade ?? ''} placeholder="Capitaine…" className="champ" autoComplete="off" list="grades-pompiers" />
+          <input id="grade" name="grade" maxLength={LONGUEURS.grade} defaultValue={personne?.grade ?? preRempli.grade ?? ''} placeholder="Capitaine…" className="champ" autoComplete="off" list="grades-pompiers" />
           <ListeGrades />
         </div>
         <div>
           <label className="etiquette" htmlFor="fonction">Fonction</label>
-          <input id="fonction" name="fonction" maxLength={LONGUEURS.fonction} defaultValue={personne?.fonction ?? ''} placeholder="Chef de groupement, commercial…" className="champ" autoComplete="off" />
+          <input id="fonction" name="fonction" maxLength={LONGUEURS.fonction} defaultValue={personne?.fonction ?? preRempli.fonction ?? ''} placeholder="Chef de groupement, commercial…" className="champ" autoComplete="off" />
         </div>
       </div>
       <div className="champs-adaptes">
@@ -78,7 +78,7 @@ export function FormulairePersonne({ personne, clients, structures, preRempli = 
         </div>
         <div>
           <label className="etiquette" htmlFor="telephone">Téléphone</label>
-          <input id="telephone" name="telephone" type="tel" maxLength={LONGUEURS.telephone} defaultValue={personne?.telephone ?? ''} placeholder="06 12 34 56 78" className="champ" autoComplete="off" />
+          <input id="telephone" name="telephone" type="tel" maxLength={LONGUEURS.telephone} defaultValue={personne?.telephone ?? preRempli.telephone ?? ''} placeholder="06 12 34 56 78" className="champ" autoComplete="off" />
         </div>
       </div>
       <div>

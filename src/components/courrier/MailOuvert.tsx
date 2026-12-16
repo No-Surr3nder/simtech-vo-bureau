@@ -1,5 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { conversations } from '@/lib/courrier/format';
+import { lireDemandeSite } from '@/lib/courrier/formulaire';
+import { lireClients } from '@/lib/dossiers/lecture';
+import { sansAccent } from '@/lib/recherche/texte';
 import { lireConversation, lireDossiersOuverts, lireMaBoite } from '@/lib/courrier/lecture';
 import { piecesAJoindre } from '@/lib/courrier/reponse';
 import { lireDevisDuDossier } from '@/lib/devis/lecture';
@@ -27,13 +30,18 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
   const [conversation] = conversations(lu.fil);
   const dossier = conversation?.dossier?.id;
   const adresse = lu.mail.sortant ? lu.mail.a[0] : lu.mail.deAdresse;
-  const [dossiers, devis, factures, maBoite, fiche] = await Promise.all([
+  // Une conversation ouverte par le formulaire du site : de quoi enregistrer la personne.
+  const demande = lu.fil.map((m) => lireDemandeSite(m.objet, m.texte)).find((d) => d) ?? null;
+  const [dossiers, devis, factures, maBoite, fiche, clients] = await Promise.all([
     lireDossiersOuverts(),
     dossier ? lireDevisDuDossier(dossier) : Promise.resolve([]),
     dossier ? lireFacturesDuDossier(dossier) : Promise.resolve([]),
     proprietaire?.id === moi.id ? lireMaBoite(moi.id) : Promise.resolve(null),
     lu.mail.publicite ? Promise.resolve(null) : ficheDeLAdresse(adresse),
+    demande?.structure ? lireClients() : Promise.resolve([]),
   ]);
+  const memeNom = (a: string) => sansAccent(a).replace(/[^a-z0-9]+/g, ' ').trim();
+  const client = demande?.structure ? clients.find((c) => memeNom(c.nom) === memeNom(demande.structure!)) : undefined;
   return (
     <VueMail
       key={id}
@@ -48,6 +56,7 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
       perso={maBoite ? { adresse: maBoite.adresse } : undefined}
       partagePar={proprietaire && proprietaire.id !== moi.id ? proprietaire.prenom : undefined}
       repertoire={lu.mail.publicite || !adresse ? undefined : { fiche, adresse, nom: lu.mail.sortant ? null : lu.mail.deNom }}
+      demandeSite={demande ? { demande, client: client ? { id: client.id, nom: client.nom } : null, fiche: demande.email === adresse ? fiche : null } : undefined}
     />
   );
 }
