@@ -17,8 +17,7 @@ const ou = (noms: string[]) => (noms.length <= 1 ? noms.join('') : `${noms.slice
 export default async function PageAvoir({ params }: PageProps<'/avoirs/[id]'>) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const moi = await exigerBureau();
-  const avoir = await lireAvoir(id);
+  const [moi, avoir] = await Promise.all([exigerBureau(), lireAvoir(id)]);
   if (!avoir) notFound();
   const dossier = await lireDossier(avoir.dossier);
   if (!dossier?.client) notFound();
