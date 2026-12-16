@@ -25,21 +25,23 @@ export const metadata: Metadata = { title: 'Devis' };
 export default async function PageDevis({ params }: PageProps<'/devis/[id]'>) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const moi = await exigerBureau();
-  const devis = await lireDevis(id);
+  // En parallèle : le droit et le devis (la base ne le rend qu'au bureau), puis tout ce qui dépend du dossier.
+  const [moi, devis] = await Promise.all([exigerBureau(), lireDevis(id)]);
   if (!devis) notFound();
   const dossier = await lireDossier(devis.dossier);
   if (!dossier?.client) notFound();
-  const [client, prestations, identite, decharge, formation, regles, membres] = await Promise.all([
+  const valide = !estModifiable(devis.statut);
+  const [client, prestations, identite, decharge, formation, regles, membres, tousContacts] = await Promise.all([
     lireClient(dossier.client.id), lirePrestations(), lireIdentite(), lireDecharge(), lireFormationDuDossier(dossier.id), lireReglesDeplacement(), lireMembresActifs(),
+    valide ? lireContacts(dossier.client.id) : Promise.resolve([]),
   ]);
   if (!client) notFound();
   const texteFormation = texteFormationDevis(formation ? datesFormation(formation.jour, formation.jourFin) : null, devis.lieu ?? formation?.lieu ?? null);
   const responsable = suitLeDossier(dossier, moi.id) || moi.estAdmin;
 
   // Validé : figé. On l'envoie depuis l'adresse de l'asso, puis on note la réponse du client.
-  if (!estModifiable(devis.statut)) {
-    const contacts = (await lireContacts(client.id)).filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }));
+  if (valide) {
+    const contacts = tousContacts.filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }));
     return (
       <VueDevisValide
         devis={devis}

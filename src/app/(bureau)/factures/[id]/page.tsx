@@ -23,18 +23,21 @@ const rempli = (v?: string | null) => Boolean(v?.trim());
 export default async function PageFacture({ params }: PageProps<'/factures/[id]'>) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const moi = await exigerBureau();
-  const facture = await lireFacture(id);
+  // En parallèle : le droit et la facture (la base ne la rend qu'au bureau), puis tout ce qui dépend du dossier.
+  const [moi, facture] = await Promise.all([exigerBureau(), lireFacture(id)]);
   if (!facture) notFound();
   const dossier = await lireDossier(facture.dossier);
   if (!dossier?.client) notFound();
-  const [client, identite, membres] = await Promise.all([lireClient(dossier.client.id), lireIdentite(), lireMembresActifs()]);
+  const valide = !estFactureModifiable(facture.statut);
+  const [client, identite, membres, tous, avoir] = await Promise.all([
+    lireClient(dossier.client.id), lireIdentite(), lireMembresActifs(),
+    valide ? lireContacts(dossier.client.id) : Promise.resolve([]), valide ? lireAvoirDeLaFacture(facture.id) : Promise.resolve(null),
+  ]);
   if (!client) notFound();
   const responsable = suitLeDossier(dossier, moi.id) || moi.estAdmin;
   const infosDossier = { id: dossier.id, titre: dossier.titre, responsable: quiSuit(dossier) };
 
-  if (!estFactureModifiable(facture.statut)) {
-    const [tous, avoir] = await Promise.all([lireContacts(client.id), lireAvoirDeLaFacture(facture.id)]);
+  if (valide) {
     const contacts = tous.filter((c) => c.email).map((c) => ({ nom: [c.prenom, c.nom].filter(Boolean).join(' '), email: c.email as string }));
     return (
       <VueFactureValidee
