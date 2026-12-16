@@ -7,6 +7,7 @@ import { lireConversation, lireDossiersOuverts, lireMaBoite } from '@/lib/courri
 import { piecesAJoindre } from '@/lib/courrier/reponse';
 import { lireDevisDuDossier } from '@/lib/devis/lecture';
 import { lireFacturesDuDossier } from '@/lib/factures/lecture';
+import { lirePiecesRangees } from '@/lib/dossiers/fichiers';
 import { cleAssistant } from '@/lib/env';
 import { adresseAsso } from '@/lib/mail';
 import { exigerBureau } from '@/lib/membres/courant';
@@ -33,13 +34,14 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
   const adresse = lu.mail.sortant ? lu.mail.a[0] : lu.mail.deAdresse;
   // Une conversation ouverte par le formulaire du site : de quoi enregistrer la personne.
   const demande = lu.fil.map((m) => lireDemandeSite(m.objet, m.texte)).find((d) => d) ?? null;
-  const [dossiers, devis, factures, maBoite, fiche, clients] = await Promise.all([
+  const [dossiers, devis, factures, maBoite, fiche, clients, rangees] = await Promise.all([
     lireDossiersOuverts(),
     dossier ? lireDevisDuDossier(dossier) : Promise.resolve([]),
     dossier ? lireFacturesDuDossier(dossier) : Promise.resolve([]),
     proprietaire?.id === moi.id ? lireMaBoite(moi.id) : Promise.resolve(null),
     lu.mail.publicite ? Promise.resolve(null) : ficheDeLAdresse(adresse),
     demande?.structure ? lireClients() : Promise.resolve([]),
+    lu.fil.some((m) => m.pieces.length > 0) ? lirePiecesRangees(lu.fil.map((m) => m.id)) : Promise.resolve(new Map<string, string>()),
   ]);
   const memeNom = (a: string) => sansAccent(a).replace(/[^a-z0-9]+/g, ' ').trim();
   const client = demande?.structure ? clients.find((c) => memeNom(c.nom) === memeNom(demande.structure!)) : undefined;
@@ -59,6 +61,7 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
       repertoire={lu.mail.publicite || !adresse ? undefined : { fiche, adresse, nom: lu.mail.sortant ? null : lu.mail.deNom }}
       demandeSite={demande ? { demande, client: client ? { id: client.id, nom: client.nom } : null, fiche: demande.email === adresse ? fiche : null } : undefined}
       assistant={!maBoite && !lu.mail.publicite && !!cleAssistant()}
+      rangees={rangees}
     />
   );
 }

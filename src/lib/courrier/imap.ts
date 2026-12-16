@@ -52,6 +52,38 @@ export async function testerConnexion(p: AccesImap): Promise<void> {
   else c.close();
 }
 
+/** Au-delà, une pièce jointe n'est pas lue : le mail entier est téléchargé pour l'en extraire. */
+export const TAILLE_MAX_MAIL_ENTIER = 35_000_000;
+
+/**
+ * Le mail entier (avec ses pièces jointes), retrouvé par son identifiant, en lecture seule : la boîte
+ * n'est pas touchée. Les envoyés d'abord pour un mail parti, la réception d'abord pour un mail reçu.
+ */
+export async function lireMailEntier(p: AccesImap, messageId: string, sortant: boolean): Promise<Buffer | null> {
+  const c = connexion(p);
+  await c.connect();
+  try {
+    const envoyes = await cheminEnvoyes(c).catch(() => null);
+    const dossiers = (sortant ? [envoyes, 'INBOX'] : ['INBOX', envoyes]).filter((d): d is string => !!d);
+    for (const dossier of dossiers) {
+      const verrou = await c.getMailboxLock(dossier, { readOnly: true });
+      try {
+        const uids = await c.search({ header: { 'message-id': messageId } }, { uid: true });
+        const uid = Array.isArray(uids) ? uids[0] : undefined;
+        if (!uid) continue;
+        const m = await c.fetchOne(String(uid), { source: { maxLength: TAILLE_MAX_MAIL_ENTIER } }, { uid: true });
+        if (m && m.source) return m.source;
+      } finally {
+        verrou.release();
+      }
+    }
+    return null;
+  } finally {
+    if (c.usable) await c.logout();
+    else c.close();
+  }
+}
+
 export function boiteImap(p: AccesImap & { dossier?: 'INBOX' | 'ENVOYES' }): Boite {
   const c = connexion(p);
   let verrou: MailboxLockObject | null = null;

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { Icone } from '@/components/Icone';
-import { apercu, autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
+import { apercu, autrePartie, boutonMail, expediteur, objetPropre } from '@/lib/courrier/format';
+import { clePiece, etatPiece } from '@/lib/courrier/piece-format';
 import type { Conversation, Mail } from '@/lib/courrier/types';
 import { heureCourte, separateurDeJour } from '@/lib/messages/format';
 import { brouillon, destinataire, mailARepondre, objetReponse, type PieceAJoindre } from '@/lib/courrier/reponse';
@@ -10,6 +11,7 @@ import { CorpsMail } from './CorpsMail';
 import { DemandeSite } from './DemandeSite';
 import type { DemandeSite as Demande } from '@/lib/courrier/formulaire';
 import { MenuMail } from './MenuMail';
+import { PiecesDuMail } from './PiecesDuMail';
 import { RangerMail } from './RangerMail';
 import { LireCeMail } from './LireCeMail';
 import { RepondreMail } from './RepondreMail';
@@ -34,12 +36,14 @@ interface Props {
   demandeSite?: { demande: Demande; client: { id: string; nom: string } | null; fiche: string | null };
   /** L'assistant est branché : il peut proposer une réponse (jamais pour une boîte perso). */
   assistant?: boolean;
+  /** Les pièces jointes déjà rangées dans un dossier : « mail:nom » → le fichier. */
+  rangees?: Map<string, string>;
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire, demandeSite, assistant = false }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire, demandeSite, assistant = false, rangees = new Map() }: Props) {
   const bouton = perso
     ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
     : boutonMail(c, moi.id, mail.sortant);
@@ -87,11 +91,14 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
             </>
           )}
         {m.pieces.length > 0 && (
-          <ul className="pieces-mail" aria-label="Pièces jointes">
-            {m.pieces.map((p, i) => (
-              <li key={`${p.nom}-${i}`} className="piece-mail"><Icone nom="trombone" className="size-3.5 shrink-0" /><span>{p.nom}</span><small className="text-doux">{taillePiece(p.taille)}</small></li>
-            ))}
-          </ul>
+          <PiecesDuMail
+            mail={m.id}
+            dossier={m.dossier}
+            pieces={m.pieces.map((p, index) => ({
+              index, nom: p.nom, type: p.type, taille: p.taille,
+              etat: etatPiece(p, { rangee: rangees.get(clePiece(m.id, p.nom)) ?? null, dossier: !!m.dossier, boiteDUnAutre: m.boite && m.boite.id !== moi.id ? m.boite.prenom : null }),
+            }))}
+          />
         )}
       </article>
     );
@@ -150,7 +157,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
                 assistant={assistant && !perso}
               />
             )}
-          {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail).</p>}
+          {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte mail : l’appli les ouvre à la demande. « Ranger » en garde une copie dans le dossier du mail.</p>}
         </div>
 
         <aside>

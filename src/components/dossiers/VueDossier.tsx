@@ -6,6 +6,7 @@ import { ListeDevis } from '@/components/devis/ListeDevis';
 import type { DevisResume } from '@/lib/devis/types';
 import { ListeFactures } from '@/components/factures/ListeFactures';
 import type { FactureResume } from '@/lib/factures/types';
+import type { FichierDossier } from '@/lib/dossiers/fichiers';
 import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
 import { supprimerDossierAction } from '@/lib/dossiers/actions';
 import { boutonPrincipal, quandFormation, suitLeDossier } from '@/lib/dossiers/format';
@@ -17,6 +18,7 @@ import type { Personne, Tache } from '@/lib/taches/types';
 import { BarreEtapes } from './BarreEtapes';
 import { BoutonDossier } from './BoutonDossier';
 import { ChoixBinome } from './ChoixBinome';
+import { FichiersDossier } from './FichiersDossier';
 import { FormulaireNoteDossier } from './FormulaireNoteDossier';
 import { MenuDossier } from './MenuDossier';
 
@@ -24,6 +26,7 @@ interface Props {
   dossier: Dossier;
   devis: DevisResume[];
   factures: FactureResume[];
+  fichiers: FichierDossier[];
   evenements: EvenementFil[];
   taches: Tache[];
   membres: MembreChoix[];
@@ -32,7 +35,7 @@ interface Props {
 }
 
 /** Un dossier : où on en est, la prochaine chose à faire, le fil, et l'essentiel à droite. */
-export function VueDossier({ dossier: d, devis, factures, evenements, taches, membres, moi, aujourdhui }: Props) {
+export function VueDossier({ dossier: d, devis, factures, fichiers, evenements, taches, membres, moi, aujourdhui }: Props) {
   const bouton = boutonPrincipal(d, moi.id, moi.admin, devis, factures, aujourdhui);
   const peutAgir = suitLeDossier(d, moi.id) || moi.admin;
   const nomDe = (p: Personne) => (p.id === moi.id ? 'toi' : p.prenom);
@@ -119,6 +122,9 @@ export function VueDossier({ dossier: d, devis, factures, evenements, taches, me
                 : <p className="carte p-4 text-doux">Pas encore de date à l’agenda.</p>}
             </>
           )}
+
+          <TitreSection>Fichiers</TitreSection>
+          <FichiersDossier dossier={d.id} fichiers={fichiers} moi={{ id: moi.id, admin: moi.admin }} aujourdhui={aujourdhui} />
 
           <TitreSection lien={!d.closLe ? { href: `/taches/nouvelle?dossier=${d.id}`, libelle: 'Ajouter' } : undefined}>Tâches</TitreSection>
           {taches.length > 0
