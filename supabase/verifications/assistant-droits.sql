@@ -2,11 +2,24 @@
 begin;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000000a7', 'ia-a.test@exemple.fr', 'authenticated', 'authenticated'),
-  ('00000000-0000-4000-8000-0000000000a8', 'ia-b.test@exemple.fr', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-8000-0000000000a8', 'ia-b.test@exemple.fr', 'authenticated', 'authenticated'),
+  ('00000000-0000-4000-8000-0000000000a9', 'ia-f.test@exemple.fr', 'authenticated', 'authenticated');
 insert into public.membres (id, user_id, email, prenom, nom, role, est_admin) values
   ('00000000-0000-4000-8000-00000000a701', '00000000-0000-4000-8000-0000000000a7', 'ia-a.test@exemple.fr', 'A', 'Test', 'secretaire', true),
-  ('00000000-0000-4000-8000-00000000a801', '00000000-0000-4000-8000-0000000000a8', 'ia-b.test@exemple.fr', 'B', 'Test', 'formateur', false);
+  ('00000000-0000-4000-8000-00000000a801', '00000000-0000-4000-8000-0000000000a8', 'ia-b.test@exemple.fr', 'B', 'Test', 'tresorier', false),
+  ('00000000-0000-4000-8000-00000000a901', '00000000-0000-4000-8000-0000000000a9', 'ia-f.test@exemple.fr', 'F', 'Test', 'formateur', false);
+-- On part des réglages par défaut (la production a peut-être déjà activé la banque ou changé le plafond).
+delete from public.reglages where cle = 'assistant';
 set local role authenticated;
+-- Un formateur n'a pas l'assistant : il ne note aucune dépense.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a9","role":"authenticated"}', true);
+do $$
+begin
+  begin
+    perform public.noter_assistant(1000, 200, 0, 0, 8000);
+    raise exception 'ECHEC : un formateur note une dépense';
+  exception when insufficient_privilege then null; end;
+end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a8","role":"authenticated"}', true);
 do $$
 declare v jsonb;
