@@ -1,4 +1,4 @@
-export const SORTES = ['dossier', 'devis', 'facture', 'avoir', 'mail', 'client', 'tache', 'evenement', 'message', 'discussion', 'membre'] as const;
+export const SORTES = ['dossier', 'devis', 'facture', 'avoir', 'mail', 'client', 'contact', 'tache', 'evenement', 'message', 'discussion', 'membre'] as const;
 export type Sorte = (typeof SORTES)[number];
 
 /** Une trouvaille de la base, telle que la renvoie rechercher(). */
@@ -12,6 +12,7 @@ export const TITRES_GROUPE: Record<Sorte | 'aller', string> = {
   avoir: 'Avoirs',
   mail: 'Courrier',
   client: 'Clients',
+  contact: 'Répertoire',
   tache: 'Tâches',
   evenement: 'Agenda',
   message: 'Messages',

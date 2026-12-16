@@ -6,6 +6,7 @@ import { lireDevisDuDossier } from '@/lib/devis/lecture';
 import { lireFacturesDuDossier } from '@/lib/factures/lecture';
 import { adresseAsso } from '@/lib/mail';
 import { exigerBureau } from '@/lib/membres/courant';
+import { ficheDeLAdresse } from '@/lib/repertoire/lecture';
 import { libelleRole } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { VueMail } from './VueMail';
@@ -25,11 +26,13 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
 
   const [conversation] = conversations(lu.fil);
   const dossier = conversation?.dossier?.id;
-  const [dossiers, devis, factures, maBoite] = await Promise.all([
+  const adresse = lu.mail.sortant ? lu.mail.a[0] : lu.mail.deAdresse;
+  const [dossiers, devis, factures, maBoite, fiche] = await Promise.all([
     lireDossiersOuverts(),
     dossier ? lireDevisDuDossier(dossier) : Promise.resolve([]),
     dossier ? lireFacturesDuDossier(dossier) : Promise.resolve([]),
     proprietaire?.id === moi.id ? lireMaBoite(moi.id) : Promise.resolve(null),
+    lu.mail.publicite ? Promise.resolve(null) : ficheDeLAdresse(adresse),
   ]);
   return (
     <VueMail
@@ -44,6 +47,7 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
       pieces={piecesAJoindre(devis, factures)}
       perso={maBoite ? { adresse: maBoite.adresse } : undefined}
       partagePar={proprietaire && proprietaire.id !== moi.id ? proprietaire.prenom : undefined}
+      repertoire={lu.mail.publicite || !adresse ? undefined : { fiche, adresse, nom: lu.mail.sortant ? null : lu.mail.deNom }}
     />
   );
 }

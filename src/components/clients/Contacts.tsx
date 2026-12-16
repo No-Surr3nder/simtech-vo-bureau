@@ -17,7 +17,7 @@ export function Contacts({ client, contacts }: { client: string; contacts: Conta
         ) : (
           <li key={c.id} className="ligne items-start">
             <span className="min-w-0 flex-1">
-              <b className="block font-semibold">{[c.grade, c.prenom, c.nom].filter(Boolean).join(' ')}</b>
+              <Link href={`/repertoire/${c.id}`} className="block font-semibold">{[c.grade, c.prenom, c.nom].filter(Boolean).join(' ')}</Link>
               {c.fonction && <span className="block text-sm text-doux">{c.fonction}</span>}
               <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
                 {c.email && <Link href={`/courrier/nouveau?a=${encodeURIComponent(c.email)}`} className="lien-detail" title="Lui écrire depuis l’appli">{c.email}</Link>}

@@ -24,12 +24,14 @@ interface Props {
   perso?: { adresse: string };
   /** Un mail de la boîte d'un autre membre, partagé dans un dossier : on le lit, on n'y touche pas. */
   partagePar?: string;
+  /** L'autre personne dans le répertoire : sa fiche, ou de quoi l'ajouter. */
+  repertoire?: { fiche: string | null; adresse: string; nom: string | null };
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire }: Props) {
   const bouton = perso
     ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
     : boutonMail(c, moi.id, mail.sortant);
@@ -146,6 +148,11 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
           <TitreSection>En bref</TitreSection>
           <dl className="liste details">
             <div><dt>{mail.sortant ? 'À' : 'De'}</dt><dd className="truncate">{mail.sortant ? mail.a[0] : mail.deAdresse}</dd></div>
+            {repertoire && (
+              <div><dt>Répertoire</dt><dd>{repertoire.fiche
+                ? <Link href={`/repertoire/${repertoire.fiche}`} className="lien-detail">Voir la fiche ›</Link>
+                : <Link href={`/repertoire/nouveau?email=${encodeURIComponent(repertoire.adresse)}${repertoire.nom ? `&nom=${encodeURIComponent(repertoire.nom)}` : ''}${c.client ? `&client=${c.client.id}&categorie=client` : ''}`} className="lien-detail">+ Ajouter</Link>}</dd></div>
+            )}
             {c.client && <div><dt>Client</dt><dd><Link href={`/clients/${c.client.id}`} className="lien-detail">{c.client.nom} ›</Link></dd></div>}
             {c.dossier && <div><dt>Dossier</dt><dd className="min-w-0 truncate"><Link href={`/dossiers/${c.dossier.id}`} className="lien-detail">{c.dossier.titre} ›</Link></dd></div>}
             {mail.reference && <div><dt>Pièce citée</dt><dd>{mail.reference}</dd></div>}

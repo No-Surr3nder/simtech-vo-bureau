@@ -8,6 +8,7 @@ export default async function Plus() {
       <h1 className="titre-page">Plus</h1>
       <div className="mt-6" />
       <Liste>
+        <Ligne titre="Répertoire" detail="Clients, collègues, partenaires, marques" href="/repertoire" />
         <Ligne titre="Argent" href="/argent" />
         <Ligne titre="Documents" href="/documents" />
         <Ligne titre="Membres" detail={membre.estAdmin ? 'L’annuaire, et tu gères les accès' : 'L’annuaire'} href="/membres" />
