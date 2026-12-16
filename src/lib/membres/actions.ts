@@ -45,19 +45,48 @@ export async function inviterAction(_: EtatInvitation, form: FormData): Promise<
   }
   refresh();
 
+  const envoi = await envoyerInvitation(prenom, email, moi.prenom);
+  if (envoi.erreur) return { erreur: `${prenom} est ajouté, mais ${envoi.erreur}` };
+  return { ok: `${prenom} est ajouté. Le mail d’invitation est parti.` };
+}
+
+/**
+ * Le mail de bienvenue. Écrit comme le mail du code (qui passe les filtres) : ni lien cliquable ni
+ * formule « sans mot de passe », que les filtres anti-spam prennent pour un faux mail de connexion.
+ */
+async function envoyerInvitation(prenom: string, email: string, par: string): Promise<{ erreur?: string }> {
+  const appli = new URL(envServeur().urlAppli).host;
+  const lignes = [
+    `Bonjour ${prenom},`,
+    `${par} t’a ajouté au Bureau SimTech-VO, l’appli de gestion de l’asso.`,
+    `Pour y entrer, ouvre ${appli} et tape ton adresse mail : tu recevras un code à six chiffres.`,
+    'À bientôt dans l’appli.',
+  ];
   try {
-    const lien = `${envServeur().urlAppli}/connexion`;
-    const lignes = [
-      `Bonjour ${prenom},`,
-      `${moi.prenom} t’a ouvert l’accès au Bureau SimTech-VO, l’appli de l’asso.`,
-      `Pour entrer, va sur ${lien} avec cette adresse : ${email}. Tu recevras un code par mail. Pas de mot de passe à retenir.`,
-    ];
-    await envoyerMail({ a: email, sujet: 'Ton accès au Bureau SimTech-VO', texte: lignes.join('\n\n'), html: gabarit(lignes) });
+    await envoyerMail({ a: email, sujet: 'Bienvenue au Bureau SimTech-VO', texte: lignes.join('\n\n'), html: gabarit(lignes) });
+    return {};
   } catch (erreur) {
     console.error('Mail d’invitation', erreur);
-    return { ok: `${prenom} est ajouté, mais le mail d’invitation n’a pas pu partir : préviens-le.` };
+    const refuse = /\b5\d\d\b/.test(erreur instanceof Error ? erreur.message : String(erreur));
+    return {
+      erreur: `${refuse ? 'le serveur d’envoi a refusé le mail d’invitation' : 'le mail d’invitation n’a pas pu partir'}. `
+        + `Dis-lui d’ouvrir ${appli} et de taper son adresse : il recevra un code et pourra entrer.`,
+    };
   }
-  return { ok: `${prenom} est ajouté. Le mail d’invitation est parti.` };
+}
+
+/** Renvoyer le mail de bienvenue à un membre qui ne s'est pas encore connecté (administrateur). */
+export async function renvoyerInvitationAction(id: string): Promise<EtatInvitation> {
+  const moi = await membreCourant();
+  if (!moi?.estAdmin) return { erreur: 'Réservé aux administrateurs.' };
+  if (!z.uuid().safeParse(id).success) return { erreur: 'Ce membre n’existe plus.' };
+  const supabase = await supabaseServeur();
+  const { data } = await supabase.from('membres').select('prenom, email, actif, user_id').eq('id', id).maybeSingle();
+  if (!data || !data.actif) return { erreur: 'Ce membre n’a plus d’accès.' };
+  if (data.user_id) return { ok: `${data.prenom} est déjà entré dans l’appli.` };
+  const envoi = await envoyerInvitation(data.prenom as string, data.email as string, moi.prenom);
+  if (envoi.erreur) return { erreur: `Pour ${data.prenom}, ${envoi.erreur}` };
+  return { ok: `Invitation renvoyée à ${data.prenom}.` };
 }
 
 /** Retire ou rend l'accès. La base refuse de retirer son propre accès ou le dernier administrateur. */
