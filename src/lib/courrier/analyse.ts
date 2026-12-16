@@ -30,6 +30,7 @@ export interface MailDecode {
   inReplyTo?: string;
   references?: string | string[];
   from?: Adresses;
+  replyTo?: Adresses;
   to?: Adresses | Adresses[];
   cc?: Adresses | Adresses[];
   subject?: string;
@@ -78,7 +79,15 @@ export function estPublicite(entetes: Map<string, unknown>, adresse: string): bo
 
 /** Le mail décodé, réduit et prêt à ranger. Rend null s'il n'a pas d'expéditeur lisible. */
 export function analyserMail(m: MailDecode, ctx: { uid: number; uidValidite: number; adresseAsso: string; dateInterne?: Date | null; maintenant?: Date; boite?: string }): MailRecu | null {
-  const de = m.from?.value.find((x) => x.address);
+  const asso = ctx.adresseAsso.trim().toLowerCase();
+  const expediteur = m.from?.value.find((x) => x.address);
+  const brute = expediteur?.address?.trim().toLowerCase();
+  // Le formulaire du site écrit depuis contact@ pour le compte de la personne (« Répondre à ») :
+  // c'est un mail reçu d'elle, pas un mail envoyé par l'asso.
+  const relais = brute === asso && /^\[Site\]/.test((m.subject ?? '').trim())
+    ? liste(m.replyTo).find((x) => x.address && x.address.trim().toLowerCase() !== asso)
+    : undefined;
+  const de = relais ?? expediteur;
   const adresse = de?.address?.trim().toLowerCase();
   if (!adresse || adresse.length < 3) return null;
   // Sans identifiant : on en fabrique un, propre à la boîte (les numéros UID de deux dossiers se recoupent).
@@ -99,7 +108,7 @@ export function analyserMail(m: MailDecode, ctx: { uid: number; uidValidite: num
     .filter((p) => !p.related && p.contentDisposition !== 'inline')
     .slice(0, 30)
     .map((p) => ({ nom: (p.filename ?? 'pièce jointe').slice(0, 200), type: p.contentType.slice(0, 100), taille: p.size }));
-  const sortant = adresse === ctx.adresseAsso.trim().toLowerCase();
+  const sortant = adresse === asso;
   return {
     message_id: messageId, fil, sortant, de_nom: de?.name?.trim().slice(0, 200) || null, de_adresse: adresse.slice(0, 320),
     a: destinataires, objet, recu_le: date.toISOString(), texte, pieces,

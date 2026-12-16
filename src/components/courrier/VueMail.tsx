@@ -7,6 +7,8 @@ import { heureCourte, separateurDeJour } from '@/lib/messages/format';
 import { brouillon, destinataire, mailARepondre, objetReponse, type PieceAJoindre } from '@/lib/courrier/reponse';
 import { BoutonMail } from './BoutonMail';
 import { CorpsMail } from './CorpsMail';
+import { DemandeSite } from './DemandeSite';
+import type { DemandeSite as Demande } from '@/lib/courrier/formulaire';
 import { MenuMail } from './MenuMail';
 import { RangerMail } from './RangerMail';
 import { RepondreMail } from './RepondreMail';
@@ -27,12 +29,14 @@ interface Props {
   partagePar?: string;
   /** L'autre personne dans le répertoire : sa fiche, ou de quoi l'ajouter. */
   repertoire?: { fiche: string | null; adresse: string; nom: string | null };
+  /** Une demande venue du formulaire du site : la personne, prête à enregistrer. */
+  demandeSite?: { demande: Demande; client: { id: string; nom: string } | null; fiche: string | null };
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire, demandeSite }: Props) {
   const bouton = perso
     ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
     : boutonMail(c, moi.id, mail.sortant);
@@ -146,10 +150,11 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
         </div>
 
         <aside>
+          {demandeSite && <DemandeSite demande={demandeSite.demande} client={demandeSite.client} fiche={demandeSite.fiche} />}
           <TitreSection>En bref</TitreSection>
           <dl className="liste details">
             <div><dt>{mail.sortant ? 'À' : 'De'}</dt><dd className="truncate">{mail.sortant ? mail.a[0] : mail.deAdresse}</dd></div>
-            {repertoire && (
+            {repertoire && !demandeSite && (
               <div><dt>Répertoire</dt><dd>{repertoire.fiche
                 ? <Link href={`/repertoire/${repertoire.fiche}`} className="lien-detail">Voir la fiche ›</Link>
                 : <Link href={`/repertoire/nouveau?email=${encodeURIComponent(repertoire.adresse)}${repertoire.nom ? `&nom=${encodeURIComponent(repertoire.nom)}` : ''}${c.client ? `&client=${c.client.id}&categorie=client` : ''}`} className="lien-detail">+ Ajouter</Link>}</dd></div>

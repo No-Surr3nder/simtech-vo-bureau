@@ -84,3 +84,37 @@ describe('analyse d’un mail relevé', () => {
     expect(sansCitation('Ligne\n> citée\nSuite')).toBe('Ligne\nSuite');
   });
 });
+
+describe('mail du formulaire du site', () => {
+  const FORMULAIRE = `Message-ID: <site1@exemple.fr>
+From: "Site SimTech-VO" <contact@exemple.fr>
+Reply-To: "Jean Dupont" <Jean.Dupont@sdis.exemple.fr>
+To: contact@exemple.fr
+Subject: [Site] Demander une présentation : Jean Dupont (SDIS Exemple)
+Date: Tue, 19 Jan 2027 09:30:00 +0100
+Content-Type: text/plain; charset=utf-8
+
+Objet : Demander une présentation
+Prénom : Jean
+Nom : Dupont
+E-mail : jean.dupont@sdis.exemple.fr
+
+Bonjour, une présentation serait possible ?
+
+---
+Envoyé depuis le formulaire de simtech-vo.fr. Répondez directement à cet e-mail pour écrire à la personne.
+`;
+
+  it('est un mail reçu de la personne (Répondre à), pas un mail envoyé', async () => {
+    const m = analyserMail(await decoder(FORMULAIRE), CTX)!;
+    expect(m.sortant).toBe(false);
+    expect(m.de_adresse).toBe('jean.dupont@sdis.exemple.fr');
+    expect(m.de_nom).toBe('Jean Dupont');
+  });
+
+  it('un vrai mail envoyé par l’asso reste un mail envoyé, même avec « Répondre à »', async () => {
+    const m = analyserMail(await decoder(FORMULAIRE.replace('[Site] Demander', 'Re: Demander')), CTX)!;
+    expect(m.sortant).toBe(true);
+    expect(m.de_adresse).toBe('contact@exemple.fr');
+  });
+});
