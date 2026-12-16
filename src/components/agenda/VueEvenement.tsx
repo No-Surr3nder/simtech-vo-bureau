@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Avatar, TitreSection } from '@/components/Elements';
-import { annulerEvenementAction, repondrePresenceAction } from '@/lib/agenda/actions';
+import { annulerEvenementAction } from '@/lib/agenda/actions';
 import { estPasse, quand } from '@/lib/agenda/format';
 import { LIBELLES_SORTE, type Evenement, type Presence } from '@/lib/agenda/types';
 import type { ReglesDeplacement } from '@/lib/deplacement/types';
@@ -13,6 +13,7 @@ import type { EquipeFormation } from '@/lib/sessions/types';
 import type { MembreChoix } from '@/lib/taches/lecture';
 import type { Personne } from '@/lib/taches/types';
 import { Pastille } from './Pastille';
+import { ReponsePresence } from './ReponsePresence';
 
 interface Props {
   evenement: Evenement; presences: Presence[]; bureau: MembreChoix[]; moi: Personne; aujourdhui: string; regles: ReglesDeplacement | null;
@@ -46,25 +47,13 @@ export function VueEvenement({ evenement: e, presences, bureau, moi, aujourdhui,
             ? <a href={lien} target="_blank" rel="noopener noreferrer" className="lieu">Ouvrir le lien de la visio ›</a>
             : <p className="lieu">{e.lieu}</p>)}
         </div>
-        {avecPresence && !e.annule && !passe && !mienne && (
-          <div className="flex gap-2" role="group" aria-label="Tu viens ?">
-            <form action={repondrePresenceAction.bind(null, e.id, true)}><button type="submit" className="bouton bouton-principal">Je viens</button></form>
-            <form action={repondrePresenceAction.bind(null, e.id, false)}><button type="submit" className="bouton bouton-secondaire">Je ne peux pas</button></form>
-          </div>
+        {avecPresence && !e.annule && !passe && (
+          <ReponsePresence key={`${e.id}:${mienne?.vient ?? 'rien'}`} evenement={e.id} vient={mienne ? mienne.vient : null} allure="entete" />
         )}
         {e.sorte === 'formation' && equipe && !e.annule && !passe && !dansLEquipe && (
           <form action={composerEquipeAction.bind(null, e.id, moi.id, false)}><button type="submit" className="bouton bouton-principal">J’en suis</button></form>
         )}
-        {avecPresence && !e.annule && !passe && mienne && (
-          <div className="segment" role="group" aria-label="Ta réponse, que tu peux changer">
-            <form action={repondrePresenceAction.bind(null, e.id, true)}>
-              <button type="submit" aria-pressed={mienne?.vient === true}>{mienne?.vient === true ? '✓ Je viens' : 'Je viens'}</button>
-            </form>
-            <form action={repondrePresenceAction.bind(null, e.id, false)}>
-              <button type="submit" aria-pressed={mienne?.vient === false}>Je ne peux pas</button>
-            </form>
-          </div>
-        )}
+
       </div>
       {e.annule && <p className="alerte mt-4">Cet événement est annulé. Il reste dans l’agenda pour mémoire.</p>}
 

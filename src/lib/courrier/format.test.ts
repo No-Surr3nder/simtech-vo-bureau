@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apercu, attente, boutonMail, compteurs, conversations, conversationsDeLaVue, evenementsDesMails, objetPropre, pointsDeMaBoite, pointsDuCourrier, quandReleve, taillePiece } from './format';
+import { apercu, attente, boutonMail, boutonSuivant, compteurs, conversations, conversationsDeLaVue, evenementsDesMails, objetPropre, pointsDeMaBoite, pointsDuCourrier, quandReleve, taillePiece } from './format';
 import type { Mail } from './types';
 
 const MOI = 'moi';
@@ -124,3 +124,11 @@ describe('ma boîte', () => {
   });
 });
 
+
+describe('le bouton d’un mail, tout de suite après le geste', () => {
+  it('prendre → régler → rouvrir → prendre', () => {
+    expect(boutonSuivant({ sorte: 'prendre', libelle: 'Je m’en occupe' })).toEqual({ sorte: 'regler', libelle: 'C’est réglé' });
+    expect(boutonSuivant({ sorte: 'regler', libelle: 'C’est réglé' })).toEqual({ sorte: 'rouvrir', libelle: 'Rouvrir' });
+    expect(boutonSuivant({ sorte: 'rouvrir', libelle: 'Rouvrir' })).toEqual({ sorte: 'prendre', libelle: 'Je m’en occupe' });
+  });
+});

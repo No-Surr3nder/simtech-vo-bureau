@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Icone } from '@/components/Icone';
-import { repondrePresenceAction } from '@/lib/agenda/actions';
+import { ReponsePresence } from './ReponsePresence';
 import { quand } from '@/lib/agenda/format';
 import type { Evenement } from '@/lib/agenda/types';
 
@@ -13,10 +13,7 @@ export function LigneReponse({ evenement, aujourdhui }: { evenement: Evenement; 
         <span className="block font-semibold">{evenement.titre} : tu viens ?</span>
         <span className="block text-sm text-doux">{quand(evenement, aujourdhui)}</span>
       </Link>
-      <span className="flex shrink-0 gap-1.5">
-        <form action={repondrePresenceAction.bind(null, evenement.id, true)}><button type="submit" className="bouton bouton-principal bouton-petit">Oui</button></form>
-        <form action={repondrePresenceAction.bind(null, evenement.id, false)}><button type="submit" className="bouton bouton-secondaire bouton-petit">Non</button></form>
-      </span>
+      <ReponsePresence evenement={evenement.id} vient={null} allure="ligne" />
     </li>
   );
 }
