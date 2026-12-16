@@ -1,9 +1,9 @@
 /**
  * Ce que coûte une réponse, en millionièmes de dollar, d'après les jetons comptés par l'API.
- * Tarifs de Claude Opus 5.5 (décembre 2026) : 4 $ par million de jetons lus, 20 $ écrits ; le cache
- * coûte 5 $ à écrire et 0,20 $ à relire. Une estimation : la facture de la Console fait foi.
+ * Tarifs de Claude Sonnet 5.5 (décembre 2026) : 2 $ par million de jetons lus, 10 $ écrits ; le cache
+ * coûte 2,50 $ à écrire et 0,10 $ à relire. Une estimation : la facture de la Console fait foi.
  */
-export const TARIFS_USD_PAR_MILLION = { entree: 4, sortie: 20, cacheEcrit: 5, cacheLu: 0.2 } as const;
+export const TARIFS_USD_PAR_MILLION = { entree: 2, sortie: 10, cacheEcrit: 2.5, cacheLu: 0.1 } as const;
 
 export interface Jetons { entree: number; sortie: number; cacheLu: number; cacheEcrit: number }
 

@@ -18,8 +18,8 @@ describe('la saisie ressemble-t-elle à une question ?', () => {
 });
 
 describe('coût d’une réponse', () => {
-  it('compte entrée, sortie et cache aux tarifs d’Opus 5.5, en millionièmes de dollar', () => {
-    expect(coutMicroUsd({ entree: 10_000, sortie: 1_000, cacheLu: 20_000, cacheEcrit: 2_000 })).toBe(40_000 + 20_000 + 4_000 + 10_000);
+  it('compte entrée, sortie et cache aux tarifs de Sonnet 5.5, en millionièmes de dollar', () => {
+    expect(coutMicroUsd({ entree: 10_000, sortie: 1_000, cacheLu: 20_000, cacheEcrit: 2_000 })).toBe(20_000 + 10_000 + 2_000 + 5_000);
     expect(additionner(AUCUN_JETON, { entree: 5, sortie: 2 })).toEqual({ entree: 5, sortie: 2, cacheLu: 0, cacheEcrit: 0 });
   });
 });
