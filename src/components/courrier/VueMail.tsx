@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { Icone } from '@/components/Icone';
-import { autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
+import { apercu, autrePartie, boutonMail, expediteur, objetPropre, taillePiece } from '@/lib/courrier/format';
 import type { Conversation, Mail } from '@/lib/courrier/types';
 import { heureCourte, separateurDeJour } from '@/lib/messages/format';
 import { brouillon, destinataire, mailARepondre, objetReponse, type PieceAJoindre } from '@/lib/courrier/reponse';
 import { BoutonMail } from './BoutonMail';
+import { CorpsMail } from './CorpsMail';
 import { MenuMail } from './MenuMail';
 import { RangerMail } from './RangerMail';
 import { RepondreMail } from './RepondreMail';
@@ -66,14 +67,14 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
         {replie
           ? (
             <details className="mail-replie">
-              <summary>{contenu}<p className="mt-1 line-clamp-1 text-sm text-texte">{m.texte.replace(/\s+/g, ' ') || 'Pas de texte'}</p></summary>
-              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte.</span> : m.texte}</div>
+              <summary>{contenu}<p className="mt-1 line-clamp-1 text-sm text-texte">{apercu(m.texte, 200) || 'Pas de texte'}</p></summary>
+              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte.</span> : <CorpsMail texte={m.texte} />}</div>
             </details>
           )
           : (
             <>
               {contenu}
-              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte : le mail n’a peut-être que des pièces jointes.</span> : m.texte}</div>
+              <div className="mail-texte">{sansTexte(m) ? <span className="text-doux">Pas de texte : le mail n’a peut-être que des pièces jointes.</span> : <CorpsMail texte={m.texte} />}</div>
             </>
           )}
         {m.pieces.length > 0 && (

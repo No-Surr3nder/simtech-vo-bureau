@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { ChoixApparence } from '@/components/apparence/ChoixApparence';
+import { COOKIE_APPARENCE, lireApparence } from '@/lib/apparence/apparence';
 import { Ligne, Liste, TitreSection } from '@/components/Elements';
 import { GestionCles } from '@/components/cles/GestionCles';
 import { FormulaireTelephone } from '@/components/membres/FormulaireTelephone';
@@ -14,6 +17,7 @@ export default async function Reglages() {
   const membre = await exigerMembre();
   const supabase = await supabaseServeur();
   const { data: fiche } = await supabase.from('membres').select('telephone').eq('id', membre.id).maybeSingle();
+  const apparence = lireApparence((await cookies()).get(COOKIE_APPARENCE)?.value);
   return (
     <div className="contenu contenu-etroit">
       {estDuBureau(membre.role) && <RetourPlus />}
@@ -27,6 +31,8 @@ export default async function Reglages() {
         {estDuBureau(membre.role) && <Ligne titre="Ma signature" detail="Ajoutée à tes mails écrits depuis l’appli" href="/reglages/signature" />}
       </Liste>
       <div className="mt-3"><FormulaireTelephone telephone={(fiche?.telephone as string | null | undefined) ?? null} /></div>
+      <TitreSection>Apparence</TitreSection>
+      <ChoixApparence initiale={apparence} />
       {estDuBureau(membre.role) && (
         <>
           <TitreSection>L’asso</TitreSection>

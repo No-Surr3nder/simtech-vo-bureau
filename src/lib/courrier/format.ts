@@ -2,6 +2,7 @@ import type { PointARegler } from '@/lib/accueil/phrase';
 import { ecartJours } from '@/lib/taches/dates';
 import type { EvenementFil } from '@/lib/taches/fil';
 import { heureCourte, quandDansLaListe } from '@/lib/messages/format';
+import { apercuCorps } from './corps';
 import type { Conversation, EtatMail, Mail, VueCourrier } from './types';
 
 const JOUR_ISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -26,8 +27,7 @@ export function objetPropre(objet: string): string {
 
 /** Le début du texte, sur une ligne, pour la liste. */
 export function apercu(texte: string, longueur = 140): string {
-  const ligne = texte.replace(/\s+/g, ' ').trim();
-  return ligne.length > longueur ? `${ligne.slice(0, longueur - 1).trimEnd()}…` : ligne;
+  return apercuCorps(texte, longueur);
 }
 
 /** « 2 pièces jointes · 340 ko » */
