@@ -7,7 +7,7 @@ import { BoutonCreer } from './FeuilleCreer';
 import { BoutonChercher } from './recherche/Recherche';
 import { libelleNonLues } from '@/lib/notifications/format';
 import { Icone } from './Icone';
-import { estActive, type Entree } from '@/lib/roles';
+import { estActive, montrerCreer, type Entree } from '@/lib/roles';
 
 /** Menu de gauche sur ordinateur. */
 /** Les pastilles : un nombre à côté d'une entrée (messages non lus). */
@@ -54,14 +54,14 @@ export function BarreLaterale({ entrees, outils = [], pied, pastilles = {}, nouv
   );
 }
 
-/** Onglets du bas sur téléphone. */
-export function BarreOnglets({ onglets, pastilles = {} }: { onglets: Entree[]; pastilles?: Pastilles }) {
+/** Onglets du bas sur téléphone, tous de même largeur ; « Créer » flotte au-dessus, sur les listes. */
+export function BarreOnglets({ onglets, pastilles = {}, creer = false }: { onglets: Entree[]; pastilles?: Pastilles; creer?: boolean }) {
   const chemin = usePathname();
   return (
+    <>
+    {creer && montrerCreer(chemin) && <BoutonCreer libelle="Créer" />}
     <nav aria-label="Menu principal" className="barre-onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, 1fr)` }}>
-      {onglets.map((e) => e.central ? (
-        <BoutonCreer key={e.href} libelle={e.libelle} />
-      ) : (
+      {onglets.map((e) => (
         <Link key={e.href} href={e.href} className="onglet" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>
           <span className="relative">
             <Icone nom={e.icone} className="size-[22px]" />
@@ -71,5 +71,6 @@ export function BarreOnglets({ onglets, pastilles = {} }: { onglets: Entree[]; p
         </Link>
       ))}
     </nav>
+    </>
   );
 }
