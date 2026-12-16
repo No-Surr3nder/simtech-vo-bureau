@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Mails de l’asso' };
+export const metadata: Metadata = { title: 'Courrier de l’asso' };
 
 export default function Courrier() {
   return (

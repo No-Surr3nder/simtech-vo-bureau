@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { TitreSection } from '@/components/Elements';
+import { BoutonNouveau, TitreSection } from '@/components/Elements';
 import { LigneFrais } from '@/components/frais/LigneFrais';
 import { euros } from '@/lib/devis/calcul';
 import { totauxAnnee } from '@/lib/frais/format';
 import { lireFrais } from '@/lib/frais/lecture';
 import { exigerMembre } from '@/lib/membres/courant';
+import { estDuBureau } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 
 export const metadata: Metadata = { title: 'Mes frais' };
@@ -21,9 +22,10 @@ export default async function MesFrais() {
   const traites = frais.filter((f) => f.etat !== 'envoye').slice(0, 20);
   return (
     <div className="contenu contenu-etroit">
+      {estDuBureau(moi.role) && <Link href="/argent" className="retour lg:hidden">‹ Argent</Link>}
       <div className="flex items-end justify-between gap-4">
         <h1 className="titre-page">Mes frais</h1>
-        <Link href="/frais/nouveau" className="bouton bouton-principal">+ Nouveau frais</Link>
+        <BoutonNouveau href="/frais/nouveau" principal>Nouveau frais</BoutonNouveau>
       </div>
       <div className="carte chiffres-frais mt-5">
         <div><b>{euros(totaux.rembourse)}</b><span>remboursés en {annee}</span></div>

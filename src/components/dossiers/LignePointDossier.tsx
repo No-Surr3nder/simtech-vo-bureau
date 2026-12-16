@@ -14,7 +14,7 @@ export function LignePointDossier({ point }: { point: PointARegler }) {
       </Link>
       {point.pour === 'a_prendre'
         ? <BoutonDossier id={id} bouton={{ sorte: 'prendre', libelle: 'Je prends' }} petit />
-        : <Link href={`/dossiers/${id}`} aria-hidden="true" tabIndex={-1}><Icone nom="chevron" className="size-4 text-[#c7c7cc]" /></Link>}
+        : <Link href={`/dossiers/${id}`} aria-hidden="true" tabIndex={-1}><Icone nom="chevron" className="size-4 text-[var(--chevron)]" /></Link>}
     </li>
   );
 }

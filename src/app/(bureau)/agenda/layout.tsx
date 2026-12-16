@@ -7,6 +7,7 @@ import { elementsAVenir, parPeriode } from '@/lib/agenda/regroupement';
 import { exigerBureau } from '@/lib/membres/courant';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { lireTaches } from '@/lib/taches/lecture';
+import { BoutonNouveau } from '@/components/Elements';
 
 export default function LayoutAgenda({ children }: { children: React.ReactNode }) {
   return (
@@ -26,7 +27,7 @@ async function Liste() {
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Agenda</h1>
-        <Link href="/agenda/nouveau" className="bouton bouton-principal bouton-petit">+ Nouvel événement</Link>
+        <BoutonNouveau href="/agenda/nouveau">Nouvel événement</BoutonNouveau>
       </div>
       <Link href="/agenda/calendrier" className="lien-calendrier">Dans le calendrier de ton téléphone ›</Link>
       <ListeAgenda periodes={periodes} aujourdhui={aujourdhui} />

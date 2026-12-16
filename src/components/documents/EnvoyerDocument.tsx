@@ -5,6 +5,7 @@ import { enregistrerDocumentAction } from '@/lib/documents/actions';
 import { deposerDocument } from '@/lib/documents/depot';
 import { LIBELLES_SORTE_DOCUMENT, SORTES_DOCUMENT, type SorteDocument } from '@/lib/documents/types';
 import { tailleLisible, titreDepuisNom } from '@/lib/supports/format';
+import { Icone } from '@/components/Icone';
 
 /** Ajouter un document officiel : le fichier, son titre, son rayon, sa date. */
 export function EnvoyerDocument() {
@@ -38,7 +39,7 @@ export function EnvoyerDocument() {
       <input ref={champ} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" id="fichier-document"
         onChange={(e) => choisir(e.target.files?.[0])} />
       {!fichier ? (
-        <label htmlFor="fichier-document" className="bouton bouton-principal">+ Ajouter un document</label>
+        <label htmlFor="fichier-document" className="bouton bouton-principal bouton-nouveau"><Icone nom="ajouter" className="size-[18px]" />Ajouter un document</label>
       ) : (
         <div className="carte grid gap-3 p-4">
           <p className="text-sm text-doux">{fichier.name} · {tailleLisible(fichier.size)}</p>

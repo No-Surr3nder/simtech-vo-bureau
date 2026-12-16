@@ -18,10 +18,10 @@ export function estDuBureau(role: Role): boolean {
   return role !== 'formateur';
 }
 
-export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique' | 'repertoire';
+export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'tache' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique' | 'repertoire';
 export interface Entree { href: string; libelle: string; icone: Icone }
 
-/** Le menu principal : huit entrées pour le bureau, quatre pour un formateur. */
+/** Le menu principal (ordinateur) : neuf entrées pour le bureau, quatre pour un formateur. */
 export function entreesPour(role: Role): Entree[] {
   if (!estDuBureau(role)) {
     return [
@@ -36,6 +36,7 @@ export function entreesPour(role: Role): Entree[] {
     { href: '/dossiers', libelle: 'Dossiers', icone: 'dossier' },
     { href: '/messages', libelle: 'Messages', icone: 'message' },
     { href: '/agenda', libelle: 'Agenda', icone: 'agenda' },
+    { href: '/taches', libelle: 'Tâches', icone: 'tache' },
     { href: '/repertoire', libelle: 'Répertoire', icone: 'repertoire' },
     { href: '/argent', libelle: 'Argent', icone: 'euro' },
     { href: '/documents', libelle: 'Documents', icone: 'document' },
@@ -44,8 +45,8 @@ export function entreesPour(role: Role): Entree[] {
 }
 
 /**
- * Sur téléphone : quatre onglets autour du bouton « + » (créer). Le reste (argent, documents,
- * membres, réglages) est derrière ton initiale, en haut de l'accueil.
+ * Sur téléphone : cinq onglets égaux, Plus au bout. Les tâches prolongent l'accueil ; le reste
+ * (répertoire, argent, documents, membres, outils, réglages) est rangé dans Plus.
  */
 export function ongletsPour(role: Role): Entree[] {
   const entrees = entreesPour(role);
@@ -75,9 +76,13 @@ export function outilsPour(role: Role): Entree[] {
 /** Les pages rangées dans « Plus » sur téléphone : l'onglet Plus reste allumé quand on y est. */
 export const PAGES_DE_PLUS = ['/plus', '/repertoire', '/argent', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
 
-export function estActive(href: string, chemin: string): boolean {
+/**
+ * Sur téléphone (`barre`), les tâches allument l'accueil ; sur ordinateur, elles ont leur entrée.
+ */
+export function estActive(href: string, chemin: string, barre = false): boolean {
+  const tache = chemin === '/taches' || chemin.startsWith('/taches/');
   if (href === '/plus') return PAGES_DE_PLUS.some((p) => chemin === p || chemin.startsWith(`${p}/`));
-  if (href === '/') return chemin === '/' || chemin === '/activite' || chemin === '/taches' || chemin.startsWith('/taches/');
+  if (href === '/') return chemin === '/' || chemin === '/activite' || (barre && tache);
   if (href === '/dossiers' && (chemin === '/clients' || chemin.startsWith('/clients/') || chemin.startsWith('/devis/') || chemin.startsWith('/factures/') || chemin.startsWith('/avoirs/'))) return true;
   if (href === '/messages' && (chemin === '/courrier' || chemin.startsWith('/courrier/') || chemin === '/boite' || chemin.startsWith('/boite/'))) return true;
   return chemin === href || chemin.startsWith(`${href}/`);

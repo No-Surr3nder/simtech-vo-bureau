@@ -90,7 +90,7 @@ export function VueDossier({ dossier: d, devis, factures, fichiers, evenements, 
             {d.client && (
               <div>
                 <dt>Grille votée</dt>
-                <dd>{d.client.voEnPlace === true ? 'S’applique (VO en place)' : d.client.voEnPlace === false ? 'Sur devis (pas de VO)' : <span className="a-completer">VO en place ? à vérifier</span>}</dd>
+                <dd>{d.client.voEnPlace === true ? 'S’applique (VO en place)' : d.client.voEnPlace === false ? 'Sur devis (pas de VO)' : <>VO en place : <span className="a-completer">[à compléter]</span></>}</dd>
               </div>
             )}
             <div><dt>Responsable</dt><dd>{d.responsable ? majuscule(nomDe(d.responsable)) : 'À prendre'}</dd></div>

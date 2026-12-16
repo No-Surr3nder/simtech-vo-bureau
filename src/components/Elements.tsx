@@ -15,6 +15,19 @@ export function TitreSection({ children, lien }: { children: React.ReactNode; li
   );
 }
 
+/**
+ * « Nouveau… » en tête d'une liste : toujours la même allure (un + et le mot), en second plan. Le
+ * bouton principal reste celui de l'écran ouvert à côté (un seul par écran). `principal` : la page
+ * n'a pas d'autre geste (Frais, Documents).
+ */
+export function BoutonNouveau({ href, children, principal = false }: { href: string; children: React.ReactNode; principal?: boolean }) {
+  return (
+    <Link href={href} className={`bouton ${principal ? 'bouton-principal' : 'bouton-secondaire bouton-petit'} bouton-nouveau`}>
+      <Icone nom="ajouter" className={principal ? 'size-[18px]' : 'size-4'} />{children}
+    </Link>
+  );
+}
+
 export function Liste({ children }: { children: React.ReactNode }) {
   return <ul className="liste">{children}</ul>;
 }
@@ -27,7 +40,7 @@ export function Ligne({ titre, detail, droite, href }: { titre: React.ReactNode;
         {detail && <span className="block text-sm text-doux">{detail}</span>}
       </span>
       {droite}
-      {href && <Icone nom="chevron" className="size-4 text-[#c7c7cc]" />}
+      {href && <Icone nom="chevron" className="size-4 text-[var(--chevron)]" />}
     </>
   );
   return <li>{href ? <Link href={href} className="ligne">{contenu}</Link> : <div className="ligne">{contenu}</div>}</li>;

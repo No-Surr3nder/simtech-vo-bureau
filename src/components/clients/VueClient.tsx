@@ -30,7 +30,7 @@ export function VueClient({ client: c, contacts, dossiers, devis, factures, moi,
   const adresse = [c.adresse, [c.codePostal, c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return (
     <div className="contenu contenu-etroit">
-      <Link href="/clients" className="lien-discret">‹ Clients</Link>
+      <Link href="/clients" className="retour">‹ Clients</Link>
       <div className="entete-detail mt-2">
         <div className="min-w-0">
           <h1 className="titre-page">{c.nom}</h1>
@@ -44,7 +44,7 @@ export function VueClient({ client: c, contacts, dossiers, devis, factures, moi,
         <div><dt>Adresse</dt><dd>{adresse || AC}</dd></div>
         <div><dt>SIRET</dt><dd className="font-mono">{c.siret ? c.siret.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/, '$1 $2 $3 $4') : AC}</dd></div>
         <div><dt>Facturation</dt><dd>{c.personnePublique ? 'Chorus Pro (personne publique)' : 'Facture par mail'}</dd></div>
-        <div><dt>VO en place</dt><dd>{c.voEnPlace === true ? 'Oui : la grille votée s’applique' : c.voEnPlace === false ? 'Non : tout est sur devis' : <span className="a-completer">à vérifier</span>}</dd></div>
+        <div><dt>VO en place</dt><dd>{c.voEnPlace === true ? 'Oui : la grille votée s’applique' : c.voEnPlace === false ? 'Non : tout est sur devis' : <span className="a-completer">[à compléter]</span>}</dd></div>
       </dl>
       {c.note && <p className="carte mt-3 whitespace-pre-line p-4">{c.note}</p>}
 

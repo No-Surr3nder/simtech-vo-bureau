@@ -7,6 +7,7 @@ import { useFormulaire } from '@/components/useFormulaire';
 import { restaurerFicheAction } from '@/lib/repertoire/actions';
 import { enregistrerContactAction, retirerContactAction, type EtatFormulaire } from '@/lib/dossiers/actions';
 import type { Contact } from '@/lib/dossiers/types';
+import { Icone } from '@/components/Icone';
 
 /** Les personnes à qui on écrit chez le client : ajouter, corriger, retirer, sur place. */
 export function Contacts({ client, contacts }: { client: string; contacts: Contact[] }) {
@@ -32,7 +33,7 @@ export function Contacts({ client, contacts }: { client: string; contacts: Conta
         ))}
         {edition === 'nouveau' && <li className="p-4"><FormulaireContact client={client} fermer={() => setEdition(null)} /></li>}
       </ul>
-      {edition !== 'nouveau' && <button type="button" className="bouton bouton-secondaire bouton-petit mt-3" onClick={() => setEdition('nouveau')}>+ Ajouter une personne</button>}
+      {edition !== 'nouveau' && <button type="button" className="bouton bouton-secondaire bouton-petit mt-3" onClick={() => setEdition('nouveau')}><Icone nom="ajouter" className="size-4" />Ajouter une personne</button>}
     </>
   );
 }

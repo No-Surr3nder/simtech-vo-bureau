@@ -36,7 +36,7 @@ export default async function NouveauContact({ searchParams }: PageProps<'/reper
   return (
     <div className="contenu detail-tache detail-personne">
       <Link href="/repertoire" className="retour lg:hidden">‹ Répertoire</Link>
-      <h1 className="titre-page">Nouveau contact</h1>
+      <h1 className="titre-page">Nouvelle fiche</h1>
       <p className="meta mt-1">Visible du bureau seulement. Le strict nécessaire : de quoi le joindre et le reconnaître.</p>
       <div className="mt-6">
         <FormulairePersonne clients={clients.map((c) => ({ id: c.id, nom: c.nom }))} structures={structures} preRempli={preRempli} />

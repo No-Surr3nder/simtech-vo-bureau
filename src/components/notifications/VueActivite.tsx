@@ -11,6 +11,7 @@ export function VueActivite({ notifications, aujourdhui }: { notifications: Noti
   const sections = sectionsParJour(notifications, aujourdhui);
   return (
     <div className="contenu contenu-etroit">
+      <Link href="/" className="retour lg:hidden">‹ Accueil</Link>
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="titre-page">Activité</h1>

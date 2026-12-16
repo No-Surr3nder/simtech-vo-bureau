@@ -17,7 +17,9 @@ export async function PageNouveauMail({ depuis, searchParams }: { depuis: 'asso'
   const a = (un(q.a) ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(estCourriel).slice(0, 20);
   return (
     <div className="contenu contenu-formulaire">
-      <Link href={depuis === 'boite' ? '/boite' : '/courrier'} className="retour lg:hidden">‹ Messages</Link>
+      {/^[0-9a-f-]{36}$/.test(un(q.dossier) ?? '')
+        ? <Link href={`/dossiers/${un(q.dossier)}`} className="retour">‹ Le dossier</Link>
+        : <Link href={depuis === 'boite' ? '/boite' : '/courrier'} className="retour lg:hidden">‹ {depuis === 'boite' ? 'Ma boîte' : 'L’asso'}</Link>}
       <h1 className="titre-page">Nouveau mail</h1>
       <div className="mt-5">
         <NouveauMail

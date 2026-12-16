@@ -62,7 +62,7 @@ export function BarreOnglets({ onglets, pastilles = {}, creer = false }: { ongle
     {creer && montrerCreer(chemin) && <BoutonCreer libelle="Créer" />}
     <nav aria-label="Menu principal" className="barre-onglets" style={{ gridTemplateColumns: `repeat(${onglets.length}, 1fr)` }}>
       {onglets.map((e) => (
-        <Link key={e.href} href={e.href} className="onglet" aria-current={estActive(e.href, chemin) ? 'page' : undefined}>
+        <Link key={e.href} href={e.href} className="onglet" aria-current={estActive(e.href, chemin, true) ? 'page' : undefined}>
           <span className="relative">
             <Icone nom={e.icone} className="size-[22px]" />
             {!!pastilles[e.href] && <span className="pastille-onglet" aria-label={`${pastilles[e.href]} non lus`}>{libellePastille(pastilles[e.href]!)}</span>}

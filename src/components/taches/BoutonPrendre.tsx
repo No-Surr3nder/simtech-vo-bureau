@@ -14,7 +14,7 @@ export function BoutonPrendre({ id, principal = false }: { id: string; principal
   const [, demarrer] = useTransition();
   return (
     <button type="button" disabled={prise} aria-live="polite"
-      className={`bouton ${principal ? 'bouton-principal' : 'bouton-principal bouton-petit'}`}
+      className={`bouton ${principal ? 'bouton-principal' : 'bouton-secondaire bouton-petit'}`}
       onClick={() => demarrer(async () => {
         prendre(null);
         const { erreur } = await prendreTacheAction(id);
