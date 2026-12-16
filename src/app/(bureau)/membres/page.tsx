@@ -7,6 +7,7 @@ import { exigerBureau } from '@/lib/membres/courant';
 import { libelleRole } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { FormulaireInvitation } from './FormulaireInvitation';
+import { RenvoyerInvitation } from './RenvoyerInvitation';
 import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Membres' };
@@ -43,6 +44,7 @@ export default async function Membres() {
                   <span className="block truncate text-sm text-doux">{libelleRole(m.role)}{m.estAdmin ? ' · administrateur' : ''} · {m.email}</span>
                 </span>
                 <span className={`etat ${!m.actif ? 'etat-attente' : m.connecte ? 'etat-fini' : 'etat-neutre'}`}>{!m.actif ? 'Accès retiré' : m.connecte ? 'Actif' : 'Invité'}</span>
+                {m.actif && !m.connecte && <RenvoyerInvitation id={m.id} />}
                 {m.id !== moi.id && (
                   <form action={changerAccesAction}>
                     <input type="hidden" name="id" value={m.id} />
