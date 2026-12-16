@@ -42,6 +42,7 @@ export async function creerFilAction(_: EtatFormulaire, form: FormData): Promise
   const membres = form.getAll('membres').map(String).filter((m) => id.safeParse(m).success && m !== moi.id);
   if (membres.length === 0) return { erreur: 'Choisis au moins une personne.' };
   const premier = String(form.get('premier') ?? '').trim();
+  if (premier && !texte.safeParse(premier).success) return { erreur: 'Le premier message fait 4 000 caractères au plus.' };
 
   const supabase = await supabaseServeur();
   const { data, error } = await supabase.rpc('creer_fil', { p_titre: titre.data, p_membres: membres });

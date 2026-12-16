@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import Link from 'next/link';
 import { enregistrerEvenementAction, type EtatFormulaire } from '@/lib/agenda/actions';
 import type { Evenement, SorteEvenement } from '@/lib/agenda/types';
@@ -25,7 +26,7 @@ const SORTES: { cle: SorteEvenement; libelle: string }[] = [
 
 /** Un événement : quoi, quand, où. Une absence : qui, du… au… */
 export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial, jourInitial, lieuInitial }: Props) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerEvenementAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(enregistrerEvenementAction, {});
   const [sorte, setSorte] = useState<SorteEvenement>(evenement?.sorte ?? sorteInitiale);
   const [journee, setJournee] = useState(evenement ? !evenement.heureDebut : false);
   const [plusieursJours, setPlusieursJours] = useState(!!evenement?.jourFin);
@@ -33,7 +34,7 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
   const annuler = evenement ? `/agenda/${evenement.id}` : '/agenda';
 
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       {evenement && <input type="hidden" name="id" value={evenement.id} />}
       <fieldset>
         <legend className="etiquette">Quoi</legend>

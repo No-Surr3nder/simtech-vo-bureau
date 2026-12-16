@@ -43,8 +43,14 @@ export function etatPiece(p: { taille: number }, ctx: { rangee: string | null; d
   };
 }
 
-/** La clé d'une pièce rangée : le mail et le nom (une pièce n'est rangée qu'une fois). */
-export const clePiece = (mail: string, nom: string) => `${mail}:${nomDeFichierSur(nom)}`;
+/** La clé d'une pièce rangée : le mail et le rang de la pièce (deux « Scan.pdf » ne se confondent pas). */
+export const clePiece = (mail: string, rang: number) => `${mail}#${rang}`;
+/** Les premières pièces rangées n'ont pas leur rang : on les retrouve par leur nom. */
+export const clePieceParNom = (mail: string, nom: string) => `${mail}:${nomDeFichierSur(nom)}`;
+
+/** Le fichier rangé pour cette pièce, s'il existe. */
+export const pieceRangee = (rangees: Map<string, string>, mail: string, rang: number, nom: string) =>
+  rangees.get(clePiece(mail, rang)) ?? rangees.get(clePieceParNom(mail, nom)) ?? null;
 
 /**
  * Un nom de fichier sûr pour le tiroir : ni barre oblique, ni caractère de contrôle, 120 caractères
@@ -63,4 +69,34 @@ export function nomDeFichierSur(nom: string | undefined): string {
 export function dispositionFichier(nom: string, telecharger: boolean): string {
   const ascii = nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
   return `${telecharger ? 'attachment' : 'inline'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(nom)}`;
+}
+
+/** Une partie de mail telle que l'IMAP la décrit (BODYSTRUCTURE), sans télécharger le mail. */
+export interface PartieMail {
+  type: string; size?: number; encoding?: string; disposition?: string;
+  parameters?: Record<string, string>; dispositionParameters?: Record<string, string>;
+  childNodes?: PartieMail[];
+}
+
+/**
+ * Les pièces jointes d'un mail d'après sa structure, comme le relevé les verrait dans le mail entier
+ * (ni pièces en ligne, ni images du texte) : pour un mail trop gros pour être lu en entier au relevé.
+ * La taille est celle du fichier (une pièce en base 64 pèse 4/3 de plus dans le mail).
+ */
+export function piecesDeStructure(racine: PartieMail): { nom: string; type: string; taille: number }[] {
+  const pieces: { nom: string; type: string; taille: number }[] = [];
+  const parcourir = (n: PartieMail, parent: string | null) => {
+    if (n.childNodes?.length) {
+      for (const enfant of n.childNodes) parcourir(enfant, n.type.toLowerCase());
+      return;
+    }
+    const nom = n.dispositionParameters?.filename ?? n.parameters?.name;
+    const disposition = n.disposition?.toLowerCase();
+    const texte = n.type.toLowerCase().startsWith('text/') && !nom;
+    if (disposition === 'inline' || parent === 'multipart/related' || texte || (!nom && disposition !== 'attachment')) return;
+    const taille = n.encoding?.toLowerCase() === 'base64' ? Math.floor(((n.size ?? 0) * 3) / 4) : n.size ?? 0;
+    pieces.push({ nom: (nom ?? 'pièce jointe').slice(0, 200), type: n.type.toLowerCase().slice(0, 100), taille });
+  };
+  parcourir(racine, null);
+  return pieces.slice(0, 30);
 }

@@ -5,7 +5,7 @@ export interface Boite {
   ouvrir(): Promise<{ uidValidite: number; uidSuivant: number }>;
   /** Les numéros (UID) des mails à partir de `depuisUid`, ou reçus depuis `depuisDate` (premier relevé). */
   chercher(critere: { depuisUid: number } | { depuisDate: Date }): Promise<number[]>;
-  lire(uids: number[]): AsyncIterable<{ uid: number; source: Buffer; dateInterne: Date | null }>;
+  lire(uids: number[]): AsyncIterable<{ uid: number; source: Buffer; dateInterne: Date | null; pieces?: MailRecu['pieces'] }>;
   fermer(): Promise<void>;
 }
 
@@ -50,9 +50,11 @@ export async function releverCourrier(p: {
     const aLire = uids.slice(0, lot);
     const mails: MailRecu[] = [];
     let illisibles = 0;
-    for await (const { uid, source, dateInterne } of p.boite.lire(aLire)) {
+    for await (const { uid, source, dateInterne, pieces } of p.boite.lire(aLire)) {
       try {
         const m = analyserMail(await p.decoder(source), { uid, uidValidite: info.uidValidite, adresseAsso: p.adresseAsso, dateInterne, maintenant, boite: p.nom });
+        // Un mail lu en partie (trop gros) : la liste et la taille des pièces viennent de sa structure.
+        if (m && pieces) m.pieces = pieces;
         if (m) mails.push(m);
         else illisibles++;
       } catch (erreur) {
@@ -63,9 +65,24 @@ export async function releverCourrier(p: {
     let ajoutes = 0;
     let ranges = 0;
     for (let i = 0; i < mails.length; i += 100) {
-      const r = await p.depot.ranger(mails.slice(i, i + 100));
-      ajoutes += r.ajoutes;
-      ranges += r.ranges;
+      const paquet = mails.slice(i, i + 100);
+      try {
+        const r = await p.depot.ranger(paquet);
+        ajoutes += r.ajoutes;
+        ranges += r.ranges;
+      } catch {
+        // La base refuse le paquet : on range mail par mail, pour qu'un seul mail ne bloque pas le relevé.
+        for (const m of paquet) {
+          try {
+            const r = await p.depot.ranger([m]);
+            ajoutes += r.ajoutes;
+            ranges += r.ranges;
+          } catch (erreur) {
+            console.error(`Mail ${m.uid} refusé par la base`, erreur instanceof Error ? erreur.message : erreur);
+            illisibles++;
+          }
+        }
+      }
     }
     // Rien de nouveau au premier relevé : on part du bout de la boîte, pour ne plus chercher par date.
     const fin = aLire.length ? aLire[aLire.length - 1] : reprise ? Math.max(info.uidSuivant - 1, 0) : dernier;

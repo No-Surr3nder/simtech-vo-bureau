@@ -1,14 +1,14 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { reglerPrestationAction, type EtatFormulaire } from '@/lib/asso/actions';
 import type { Prestation } from '@/lib/devis/types';
 
 /** Le prix d'une prestation, après le vote du bureau. */
 export function FormulairePrix({ prestation: p, aujourdhui }: { prestation: Prestation; aujourdhui: string }) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(reglerPrestationAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(reglerPrestationAction, {});
   return (
-    <form action={envoyer} className="grid gap-3 border-t border-[var(--trait)] px-4 py-4">
+    <form onSubmit={envoyer} className="grid gap-3 border-t border-[var(--trait)] px-4 py-4">
       <input type="hidden" name="code" value={p.code} />
       <div className="deux-champs">
         <label className="grid gap-1.5">

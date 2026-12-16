@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache';
 import { z } from 'zod';
 import { lirePieceJointe } from '@/lib/courrier/piece-jointe';
-import { clePiece, nomDeFichierSur } from '@/lib/courrier/piece-format';
+import { nomDeFichierSur, pieceRangee, TAILLE_MAX_PIECE } from '@/lib/courrier/piece-format';
 import { membreCourant } from '@/lib/membres/courant';
 import { estDuBureau } from '@/lib/roles';
 import { supabaseServeur } from '@/lib/supabase/serveur';
@@ -34,8 +34,9 @@ export async function rangerPieceAction(mailId: string, index: number): Promise<
   if (!dossier) return { erreur: 'Range d’abord le mail dans un dossier.' };
 
   const nom = nomDeFichierSur(piece.nom);
-  const deja = (await lirePiecesRangees([mailId])).get(clePiece(mailId, nom));
+  const deja = pieceRangee(await lirePiecesRangees([mailId]), mailId, index, nom);
   if (deja) return { fichier: deja };
+  if (piece.contenu.length > TAILLE_MAX_PIECE) return { erreur: 'Pièce trop lourde pour l’appli (25 Mo au plus) : garde-la dans la boîte mail.' };
 
   const fichier = crypto.randomUUID();
   const chemin = `${dossier}/${fichier}/${nomPropre(nom)}`;
@@ -45,7 +46,7 @@ export async function rangerPieceAction(mailId: string, index: number): Promise<
     console.error('Dépôt d’une pièce jointe', depot.error.message);
     return { erreur: 'Le rangement n’a pas marché. Réessaie dans un instant.' };
   }
-  const { error } = await supabase.rpc('ranger_fichier_dossier', { p_id: fichier, p_dossier: dossier, p_chemin: chemin, p_nom: nom, p_mail: mailId });
+  const { error } = await supabase.rpc('ranger_fichier_dossier', { p_id: fichier, p_dossier: dossier, p_chemin: chemin, p_nom: nom, p_mail: mailId, p_piece: index });
   if (error) {
     console.error('Inscription d’une pièce jointe', error);
     await supabase.storage.from('dossiers').remove([chemin]);

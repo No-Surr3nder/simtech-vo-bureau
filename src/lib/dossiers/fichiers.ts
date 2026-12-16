@@ -1,5 +1,5 @@
 import 'server-only';
-import { clePiece } from '@/lib/courrier/piece-format';
+import { clePiece, clePieceParNom } from '@/lib/courrier/piece-format';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 
 export interface FichierDossier {
@@ -30,12 +30,13 @@ export async function lireFichiersDuDossier(dossier: string): Promise<FichierDos
   }));
 }
 
-/** Les pièces jointes de ces mails déjà rangées : « mail:nom » → le fichier du dossier. */
+/** Les pièces jointes de ces mails déjà rangées : « mail#rang » (ou « mail:nom » pour les premières) → le fichier. */
 export async function lirePiecesRangees(mails: string[]): Promise<Map<string, string>> {
   if (mails.length === 0) return new Map();
   const supabase = await supabaseServeur();
-  const { data } = await supabase.from('fichiers_dossier').select('id, mail, nom_fichier').in('mail', mails.slice(0, 100));
-  return new Map(((data ?? []) as { id: string; mail: string; nom_fichier: string }[]).map((f) => [clePiece(f.mail, f.nom_fichier), f.id]));
+  const { data } = await supabase.from('fichiers_dossier').select('id, mail, piece, nom_fichier').in('mail', mails.slice(0, 100));
+  return new Map(((data ?? []) as { id: string; mail: string; piece: number | null; nom_fichier: string }[])
+    .map((f) => [f.piece === null ? clePieceParNom(f.mail, f.nom_fichier) : clePiece(f.mail, f.piece), f.id]));
 }
 
 /** Un fichier, pour l'ouvrir : son chemin dans le tiroir (la base dit si on peut le voir). */

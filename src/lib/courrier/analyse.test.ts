@@ -1,6 +1,6 @@
 import { simpleParser } from 'mailparser';
 import { describe, expect, it } from 'vitest';
-import { analyserMail, sansCitation, type MailDecode } from './analyse';
+import { analyserMail, couper, sansCitation, texteSur, type MailDecode } from './analyse';
 
 const CTX = { uid: 7, uidValidite: 42, adresseAsso: 'contact@exemple.fr', maintenant: new Date('2027-01-20T12:00:00Z') };
 const decoder = async (eml: string) => (await simpleParser(eml.replace(/\n/g, '\r\n'))) as unknown as MailDecode;
@@ -116,5 +116,19 @@ Envoyé depuis le formulaire de simtech-vo.fr. Répondez directement à cet e-ma
     const m = analyserMail(await decoder(FORMULAIRE.replace('[Site] Demander', 'Re: Demander')), CTX)!;
     expect(m.sortant).toBe(true);
     expect(m.de_adresse).toBe('contact@exemple.fr');
+  });
+});
+
+describe('textes que la base accepte', () => {
+  it('retire le caractère nul et les moitiés d’émoji isolées', () => {
+    expect(texteSur('a\u0000b')).toBe('ab');
+    expect(texteSur('x\uD83Dy')).toBe('xy');
+    expect(texteSur('x\uDE00y')).toBe('xy');
+    expect(texteSur('ok 😀')).toBe('ok 😀');
+  });
+  it('coupe sans casser un émoji', () => {
+    expect(couper('ab😀', 3)).toBe('ab');
+    expect(couper('ab😀', 4)).toBe('ab😀');
+    expect(couper('abc', 10)).toBe('abc');
   });
 });

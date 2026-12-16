@@ -25,7 +25,7 @@ const FUSEAU_PARIS = [
 ];
 
 export function echapper(texte: string): string {
-  return texte.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return texte.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
 /** Coupe une ligne à 75 octets (UTF-8), sans casser un caractère ; la suite commence par une espace. */

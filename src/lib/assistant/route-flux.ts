@@ -16,6 +16,13 @@ const RAISONS: Record<string, string> = {
 /** Une seule réponse, faite d'une ligne : l'erreur, sans rien ouvrir. */
 export const refus = (texte: string, status = 200) => new Response(`${JSON.stringify({ type: 'erreur', texte } satisfies EvenementAssistant)}\n`, { status, headers: ENTETES });
 
+/**
+ * Une question s'arrête d'elle-même avant que Vercel ne coupe la fonction (60 s) : ce qu'elle a coûté
+ * est alors toujours noté, et le plafond du mois reste juste.
+ */
+const ECHEANCE_MS = 50_000;
+const TROP_LONG = 'L’assistant a mis trop de temps. Pose une question plus précise, ou réessaie.';
+
 export interface Contexte { cle: string; moi: Membre; banque: boolean; emettre: (e: EvenementAssistant) => void; signal: AbortSignal }
 
 /**
@@ -60,8 +67,10 @@ export async function repondreEnJson<T>(requete: Request, verifier: (corps: unkn
   const o = await ouvrir(requete, verifier);
   if ('refus' in o) return Response.json({ erreur: o.refus }, { status: o.status, headers: { 'Cache-Control': 'private, no-store' } });
   let sortie: { resultat: T | null; erreur?: string; jetons: Jetons | null };
+  const echeance = AbortSignal.timeout(ECHEANCE_MS);
   try {
-    sortie = await executer({ cle: o.cle, moi: o.moi, banque: o.banque, signal: requete.signal }, o.corps);
+    sortie = await executer({ cle: o.cle, moi: o.moi, banque: o.banque, signal: AbortSignal.any([requete.signal, echeance]) }, o.corps);
+    if (echeance.aborted && !sortie.resultat) sortie = { ...sortie, erreur: TROP_LONG };
   } catch (erreur) {
     console.error('Assistant', erreur instanceof Error ? erreur.message : erreur);
     sortie = { resultat: null, erreur: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', jetons: null };
@@ -86,8 +95,10 @@ export async function repondreEnFlux(requete: Request, verifier: (corps: unknown
         }
       };
       let jetons: Jetons | null = null;
+      const echeance = AbortSignal.timeout(ECHEANCE_MS);
       try {
-        jetons = await executer({ cle, moi, banque, emettre, signal: requete.signal }, corps);
+        jetons = await executer({ cle, moi, banque, emettre, signal: AbortSignal.any([requete.signal, echeance]) }, corps);
+        if (echeance.aborted && !requete.signal.aborted) emettre({ type: 'erreur', texte: TROP_LONG });
       } catch (erreur) {
         console.error('Assistant', erreur instanceof Error ? erreur.message : erreur);
         emettre({ type: 'erreur', texte: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.' });

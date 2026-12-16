@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { inviterTesteurAction, type ResultatInvitation } from '@/lib/beta/actions';
 import { messageInvitation } from '@/lib/beta/format';
 import type { SdisAccole } from '@/lib/beta/sdis';
@@ -8,7 +9,7 @@ import { DUREES } from '@/lib/beta/types';
 
 /** Inviter un testeur : son nom, son adresse, son SDIS (facultatif), la durée ; puis le message prêt à envoyer. */
 export function InviterTesteur({ clients }: { clients: SdisAccole[] }) {
-  const [etat, inviter, enCours] = useActionState<ResultatInvitation, FormData>(inviterTesteurAction, {});
+  const [etat, inviter, enCours] = useFormulaire<ResultatInvitation>(inviterTesteurAction, {}, { vider: true });
   const [copie, setCopie] = useState(false);
   const message = etat.invitation ? messageInvitation(etat.invitation) : null;
   const copier = async () => {
@@ -23,7 +24,7 @@ export function InviterTesteur({ clients }: { clients: SdisAccole[] }) {
   };
   return (
     <>
-      <form action={inviter} className="carte grid gap-3 p-4">
+      <form onSubmit={inviter} className="carte grid gap-3 p-4">
         <div className="deux-champs">
           <div>
             <label className="etiquette" htmlFor="label">Nom</label>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import Link from 'next/link';
 import { Puce } from '@/components/Puce';
 import { creerDossierAction, modifierDossierAction, type EtatFormulaire } from '@/lib/dossiers/actions';
@@ -24,14 +25,14 @@ type Pour = 'moi' | 'membre' | 'personne';
 
 /** Un dossier en quatre questions : quoi, pour qui, de quoi il s'agit, qui s'en occupe. */
 export function FormulaireDossier({ clients, membres, moi, dossier, clientInitial, titreInitial, noteInitiale }: Props) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(dossier ? modifierDossierAction : creerDossierAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(dossier ? modifierDossierAction : creerDossierAction, {});
   const [sorte, setSorte] = useState<'affaire' | 'projet'>(dossier?.sorte ?? 'affaire');
   const [client, setClient] = useState<string>(dossier?.client?.id ?? clientInitial ?? (clients.length ? '' : 'nouveau'));
   const [pour, setPour] = useState<Pour>('moi');
   const autres = membres.filter((m) => m.id !== moi && !m.formateur);
 
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       {dossier && <input type="hidden" name="id" value={dossier.id} />}
 
       {!dossier && (

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { passagesACompleter } from '@/lib/assistant/brouillon-format';
 import { adresseAsso } from '@/lib/mail';
 import { membreCourant } from '@/lib/membres/courant';
 import { estDuBureau } from '@/lib/roles';
@@ -96,6 +97,8 @@ export async function repondreMailAction(mail: string, texte: string, cles: stri
   if (!id.safeParse(mail).success) return { erreur: messageErreur('P0002') };
   const lu = texteReponse.safeParse(texte);
   if (!lu.success) return { erreur: lu.error.issues[0]?.message };
+  // Un passage « [à compléter] » (de l'assistant) ne part jamais chez le client : vérifié ici aussi.
+  if (passagesACompleter(lu.data).length) return { erreur: 'Il reste un passage « [à compléter] » : remplis-le avant d’envoyer.' };
   const conversation = await lireConversation(mail);
   if (!conversation) return { erreur: messageErreur('P0002') };
   // Ma boîte : la réponse part de mon adresse, avec le compte de ma boîte (pris au coffre par le serveur seul).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clePiece, dispositionFichier, etatPiece, nomDeFichierSur, piecesVisibles, sOuvreDansLAppli } from './piece-format';
+import { clePiece, dispositionFichier, etatPiece, pieceRangee, piecesDeStructure, nomDeFichierSur, piecesVisibles, sOuvreDansLAppli } from './piece-format';
 
 describe('les pièces jointes d’un mail', () => {
   it('garde les vraies pièces, dans l’ordre du relevé', () => {
@@ -38,6 +38,26 @@ describe('les pièces jointes d’un mail', () => {
     expect(etatPiece(enorme, { rangee: null, dossier: true, boiteDUnAutre: null })).toMatchObject({ accessible: false, rangeable: false });
     expect(etatPiece(enorme, { rangee: 'f1', dossier: true, boiteDUnAutre: null })).toMatchObject({ rangee: 'f1', accessible: true });
     expect(etatPiece(petite, { rangee: null, dossier: true, boiteDUnAutre: 'Loïc' })).toMatchObject({ accessible: false, rangeable: false, raison: 'Dans la boîte de Loïc.' });
-    expect(clePiece('m1', ' Devis/signé.pdf')).toBe('m1:Devis signé.pdf');
+    expect(clePiece('m1', 2)).toBe('m1#2');
+    const rangees = new Map([['m1#0', 'f0'], ['m1:Ancien.pdf', 'f9']]);
+    expect(pieceRangee(rangees, 'm1', 0, 'Scan.pdf')).toBe('f0');
+    expect(pieceRangee(rangees, 'm1', 1, 'Scan.pdf')).toBeNull();
+    expect(pieceRangee(rangees, 'm1', 3, 'Ancien.pdf')).toBe('f9');
+  });
+
+  it('lit les pièces d’un gros mail dans sa structure', () => {
+    const structure = {
+      type: 'multipart/mixed',
+      childNodes: [
+        { type: 'multipart/alternative', childNodes: [{ type: 'text/plain' }, { type: 'multipart/related', childNodes: [{ type: 'text/html' }, { type: 'image/png', parameters: { name: 'logo.png' } }] }] },
+        { type: 'application/pdf', disposition: 'attachment', dispositionParameters: { filename: 'Convention.pdf' }, encoding: 'base64', size: 4_000_000 },
+        { type: 'image/jpeg', disposition: 'inline', dispositionParameters: { filename: 'photo.jpg' }, encoding: 'base64', size: 400 },
+        { type: 'application/octet-stream', disposition: 'attachment', encoding: '7bit', size: 120 },
+      ],
+    };
+    expect(piecesDeStructure(structure)).toEqual([
+      { nom: 'Convention.pdf', type: 'application/pdf', taille: 3_000_000 },
+      { nom: 'pièce jointe', type: 'application/octet-stream', taille: 120 },
+    ]);
   });
 });

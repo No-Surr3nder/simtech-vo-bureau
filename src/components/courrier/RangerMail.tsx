@@ -1,14 +1,15 @@
 'use client';
 
-import { useActionState, useId } from 'react';
+import { useId } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import { rangerMailAction, type Resultat } from '@/lib/courrier/actions';
 
 /** Ranger la conversation dans un dossier : ses mails apparaissent dans le fil du dossier. */
 export function RangerMail({ id, dossier, dossiers, partager = false }: { id: string; dossier: string | null; dossiers: { id: string; titre: string; client: string | null }[]; partager?: boolean }) {
-  const [etat, envoyer, enCours] = useActionState<Resultat, FormData>(rangerMailAction.bind(null, id), {});
+  const [etat, envoyer, enCours] = useFormulaire<Resultat>(rangerMailAction.bind(null, id), {});
   const champ = useId();
   return (
-    <form action={envoyer} className="p-4">
+    <form onSubmit={envoyer} className="p-4">
       <label className="etiquette" htmlFor={champ}>{dossier ? 'Changer de dossier' : partager ? 'Partager dans un dossier' : 'Ranger dans un dossier'}</label>
       <div className="mt-1.5 flex gap-2">
         <select id={champ} name="dossier" className="champ min-w-0 flex-1" defaultValue={dossier ?? ''} key={dossier ?? 'aucun'}>

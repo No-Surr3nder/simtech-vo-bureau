@@ -236,4 +236,13 @@ export function outilsPour(moi: Membre, options: { banque?: boolean } = {}): Out
   return options.banque ? [...bureau, lireLaBanque] : bureau;
 }
 
+/**
+ * Les outils du brouillon : le dossier et l'agenda, rien d'autre. La réponse part chez l'expéditeur,
+ * dont le mail pourrait demander autre chose (le solde, les coordonnées d'autres clients) : l'assistant
+ * n'a ni la banque, ni l'argent, ni le répertoire, ni la recherche sous la main.
+ */
+export function outilsDuBrouillon(moi: Membre): Outil[] {
+  return estDuBureau(moi.role) ? [lireUnDossier, lireAgenda] : [];
+}
+
 export type { Outil };

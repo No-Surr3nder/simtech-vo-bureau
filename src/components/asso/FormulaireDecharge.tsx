@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
+import { useFormulaire } from '@/components/useFormulaire';
 import Link from 'next/link';
 import { Icone } from '@/components/Icone';
 import { modifierDechargeAction, type EtatFormulaire } from '@/lib/asso/actions';
@@ -10,10 +11,10 @@ const cle = () => `article-${++suivant}`;
 
 /** Corriger le texte de la décharge : articles (titre et texte) et encadré. */
 export function FormulaireDecharge({ articles, encadre }: { articles: [string, string][]; encadre: string }) {
-  const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(modifierDechargeAction, {});
+  const [etat, envoyer, enCours] = useFormulaire<EtatFormulaire>(modifierDechargeAction, {});
   const [liste, setListe] = useState(() => articles.map(([titre, texte]) => ({ cle: cle(), titre, texte })));
   return (
-    <form action={envoyer} className="formulaire-tache">
+    <form onSubmit={envoyer} className="formulaire-tache">
       <p className="aide">
         Les mots entre accolades, comme {'{assureur}'} et {'{police}'}, se remplacent par les réglages de l’asso. Enregistrer repasse le texte en projet : il faudra le revalider. Les devis déjà validés gardent leur version.
       </p>

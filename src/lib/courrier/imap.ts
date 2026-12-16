@@ -1,5 +1,6 @@
 import 'server-only';
 import { ImapFlow, type MailboxLockObject } from 'imapflow';
+import { piecesDeStructure, type PartieMail } from './piece-format';
 import type { Boite } from './releve';
 
 /** Au-delà, on ne télécharge pas le reste du mail : le texte est au début, les grosses pièces jointes après. */
@@ -104,10 +105,15 @@ export function boiteImap(p: AccesImap & { dossier?: 'INBOX' | 'ENVOYES' }): Boi
     },
     async *lire(uids) {
       if (uids.length === 0) return;
-      for await (const m of c.fetch(uids.join(','), { uid: true, source: { maxLength: TAILLE_MAX }, internalDate: true }, { uid: true })) {
+      for await (const m of c.fetch(uids.join(','), { uid: true, source: { maxLength: TAILLE_MAX }, internalDate: true, size: true, bodyStructure: true }, { uid: true })) {
         if (!m.source) continue;
         const interne = m.internalDate ? new Date(m.internalDate) : null;
-        yield { uid: m.uid, source: m.source, dateInterne: interne && !Number.isNaN(interne.getTime()) ? interne : null };
+        // Un mail plus gros que ce qu'on lit : ses pièces jointes se lisent dans sa structure.
+        const tronque = (m.size ?? 0) > m.source.length;
+        yield {
+          uid: m.uid, source: m.source, dateInterne: interne && !Number.isNaN(interne.getTime()) ? interne : null,
+          pieces: tronque && m.bodyStructure ? piecesDeStructure(m.bodyStructure as PartieMail) : undefined,
+        };
       }
     },
     async fermer() {

@@ -59,6 +59,20 @@ describe('relevé du courrier', () => {
     expect(d.notes.at(-1)).toEqual({ e: { uidValidite: 5, dernierUid: 14 }, erreur: null });
   });
 
+  it('un mail que la base refuse est passé : le relevé avance quand même', async () => {
+    const b = boite([20, 21, 22]);
+    const d = depot({ uidValidite: 5, dernierUid: 19 });
+    const ranger = d.ranger;
+    d.ranger = async (m: MailRecu[]) => {
+      if (m.some((x) => x.uid === 21)) throw new Error('caractère refusé');
+      return ranger(m);
+    };
+    const bilan = await releverCourrier({ boite: b, depot: d, adresseAsso: 'contact@exemple.fr', decoder, maintenant: MAINTENANT });
+    expect(d.ranges.map((m) => m.uid)).toEqual([20, 22]);
+    expect(bilan).toMatchObject({ lus: 3, illisibles: 1 });
+    expect(d.notes.at(-1)).toEqual({ e: { uidValidite: 5, dernierUid: 22 }, erreur: null });
+  });
+
   it('rien de neuf : aucun mail relu (le dernier rendu par « n:* » est écarté)', async () => {
     const d = depot({ uidValidite: 5, dernierUid: 14 });
     const bilan = await releverCourrier({ boite: boite([10, 14]), depot: d, adresseAsso: 'contact@exemple.fr', decoder, maintenant: MAINTENANT });
