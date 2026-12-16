@@ -8,6 +8,8 @@ const BUREAU: Raccourci[] = [
   { titre: 'Dossiers', lien: '/dossiers', mots: 'affaires sdis demandes' },
   { titre: 'Nouveau dossier', lien: '/dossiers/nouveau', mots: 'creer ouvrir demande affaire projet' },
   { titre: 'Clients', lien: '/clients', mots: 'sdis cis organismes siret' },
+  { titre: 'Répertoire', lien: '/repertoire', mots: 'contacts carnet adresses personnes partenaires marques fabricants presse annuaire' },
+  { titre: 'Nouveau contact', lien: '/repertoire/nouveau', mots: 'ajouter personne carnet adresse partenaire marque' },
   { titre: 'Tâches', lien: '/taches', mots: 'a faire liste' },
   { titre: 'Nouvelle tâche', lien: '/taches/nouvelle', mots: 'creer ajouter' },
   { titre: 'Agenda', lien: '/agenda', mots: 'calendrier reunion formation' },

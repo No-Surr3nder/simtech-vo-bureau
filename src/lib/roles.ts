@@ -18,10 +18,10 @@ export function estDuBureau(role: Role): boolean {
   return role !== 'formateur';
 }
 
-export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique';
+export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique' | 'repertoire';
 export interface Entree { href: string; libelle: string; icone: Icone; /** Le bouton rond du milieu, sur téléphone. */ central?: boolean }
 
-/** Le menu principal : sept entrées pour le bureau, quatre pour un formateur. */
+/** Le menu principal : huit entrées pour le bureau, quatre pour un formateur. */
 export function entreesPour(role: Role): Entree[] {
   if (!estDuBureau(role)) {
     return [
@@ -36,6 +36,7 @@ export function entreesPour(role: Role): Entree[] {
     { href: '/dossiers', libelle: 'Dossiers', icone: 'dossier' },
     { href: '/messages', libelle: 'Messages', icone: 'message' },
     { href: '/agenda', libelle: 'Agenda', icone: 'agenda' },
+    { href: '/repertoire', libelle: 'Répertoire', icone: 'repertoire' },
     { href: '/argent', libelle: 'Argent', icone: 'euro' },
     { href: '/documents', libelle: 'Documents', icone: 'document' },
     { href: '/membres', libelle: 'Membres', icone: 'membres' },
@@ -65,7 +66,7 @@ export function outilsPour(role: Role): Entree[] {
 }
 
 /** Les pages rangées dans « Plus » sur téléphone : l'onglet Plus reste allumé quand on y est. */
-export const PAGES_DE_PLUS = ['/plus', '/argent', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
+export const PAGES_DE_PLUS = ['/plus', '/repertoire', '/argent', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
 
 export function estActive(href: string, chemin: string): boolean {
   if (href === '/plus') return PAGES_DE_PLUS.some((p) => chemin === p || chemin.startsWith(`${p}/`));
