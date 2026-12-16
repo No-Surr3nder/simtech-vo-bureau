@@ -34,6 +34,23 @@ begin
   if (v ->> 'possible')::boolean or v ->> 'raison' <> 'plafond' then raise exception 'ECHEC : plafond atteint non vu %', v; end if;
   perform public.regler_assistant(false, 20);
   if (public.assistant_etat() ->> 'raison') <> 'arrete' then raise exception 'ECHEC : arrêt non vu'; end if;
+  -- La banque : coupée au départ ; un administrateur l'active ; l'ancien appel (sans p_banque) la garde.
+  if (public.assistant_etat() ->> 'banque')::boolean then raise exception 'ECHEC : banque active au départ'; end if;
+  perform public.regler_assistant(true, 20, true);
+  if not (public.assistant_etat() ->> 'banque')::boolean then raise exception 'ECHEC : banque non activée'; end if;
+  perform public.regler_assistant(true, 30);
+  v := public.assistant_etat();
+  if not (v ->> 'banque')::boolean or (v ->> 'plafond_usd')::numeric <> 30 then raise exception 'ECHEC : l''ancien appel efface la banque %', v; end if;
+  perform public.regler_assistant(true, 30, false);
+  if (public.assistant_etat() ->> 'banque')::boolean then raise exception 'ECHEC : banque non coupée'; end if;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a8","role":"authenticated"}', true);
+do $$
+begin
+  begin
+    perform public.regler_assistant(true, 20, true);
+    raise exception 'ECHEC : un non-administrateur active la banque';
+  exception when insufficient_privilege then null; end;
 end $$;
 select 'ok : comptes de l''assistant vérifiés' as resultat;
 rollback;

@@ -39,7 +39,7 @@ export async function POST(requete: Request) {
   const supabase = await supabaseServeur();
   const { data: etat, error } = await supabase.rpc('assistant_etat');
   if (error) return refus('L’assistant ne répond pas pour l’instant. Réessaie dans un instant.');
-  const e = etat as { possible: boolean; raison: string | null };
+  const e = etat as { possible: boolean; raison: string | null; banque?: boolean };
   if (!e.possible) return refus(RAISONS[e.raison ?? ''] ?? 'L’assistant n’est pas disponible pour l’instant.');
 
   const encodeur = new TextEncoder();
@@ -52,7 +52,7 @@ export async function POST(requete: Request) {
           // La personne a fermé : on finit sans écrire.
         }
       };
-      const jetons = await repondre({ cle, moi, question: lu.data.question, historique: lu.data.historique, emettre, signal: requete.signal });
+      const jetons = await repondre({ cle, moi, banque: e.banque === true, question: lu.data.question, historique: lu.data.historique, emettre, signal: requete.signal });
       if (jetons.entree + jetons.sortie > 0) {
         const { error: note } = await supabase.rpc('noter_assistant', {
           p_entree: jetons.entree, p_sortie: jetons.sortie, p_cache_lu: jetons.cacheLu, p_cache_ecrit: jetons.cacheEcrit, p_cout_micro_usd: coutMicroUsd(jetons),
