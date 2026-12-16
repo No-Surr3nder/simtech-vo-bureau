@@ -3,6 +3,7 @@ import { duree, evolution, lesPlusVus, nomAppareil, nomEcranSimflow, nomPays, no
 import { LISTE_PROJETS, NOM_PERIODE, PERIODES, PROJETS, type Periode, type Projet, type Tableau, type TempsSimflow } from '@/lib/statistiques/types';
 import { BarresClassees } from './BarresClassees';
 import { BarresJours } from './BarresJours';
+import { RetourPlus } from '@/components/RetourPlus';
 
 const fr = (n: number) => n.toLocaleString('fr-FR');
 type Indicateur = { nom: string; valeur: string; sens: string; evol?: number | null };
@@ -41,6 +42,7 @@ export function VueStatistiques({ projet, periode, t, temps, probleme, admin, ti
 
   return (
     <div className="contenu">
+      <RetourPlus />
       <h1 className="titre-page">Statistiques</h1>
       <div className="mt-4 flex flex-wrap gap-2">
         <nav className="segment segment-liens" aria-label="Projet">

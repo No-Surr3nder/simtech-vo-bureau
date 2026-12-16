@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Statistiques' };
 
 async function lire(projet: Projet, periode: Periode): Promise<{ t: Tableau | null; temps: TempsSimflow | null; probleme: Probleme }> {
   const [t, temps] = await Promise.allSettled([tableau(projet, periode), projet === 'simflow' ? tempsSimflow(periode) : Promise.resolve(null)]);
-  if (t.status === 'rejected') console.error('Statistiques', t.reason instanceof Error ? t.reason.message : t.reason);
+  if (t.status === 'rejected') (t.reason instanceof StatsNonBranchees ? console.warn : console.error)('Statistiques', t.reason instanceof Error ? t.reason.message : t.reason);
   if (temps.status === 'rejected' && !(temps.reason instanceof StatsNonBranchees)) console.warn('Temps SimFlow', temps.reason instanceof Error ? temps.reason.message : temps.reason);
   return {
     t: t.status === 'fulfilled' ? t.value : null,

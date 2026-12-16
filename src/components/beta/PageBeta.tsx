@@ -1,7 +1,7 @@
 import { Avatar, TitreSection } from '@/components/Elements';
-import { etatInvitation, joursRestants } from '@/lib/beta/format';
+import { etatInvitation, joursRestants, texteUsage } from '@/lib/beta/format';
 import type { SdisAccole, SdisParAdresse } from '@/lib/beta/sdis';
-import { LIBELLES, QUESTIONS, type Invitation, type Retour, type Testeur } from '@/lib/beta/types';
+import { LIBELLES, QUESTIONS, type Invitation, type Retour, type Testeur, type UsageTesteur } from '@/lib/beta/types';
 import { ChoixSdis } from './ChoixSdis';
 import { GestesTesteur, SupprimerInvitation } from './Gestes';
 import { InviterTesteur } from './InviterTesteur';
@@ -13,10 +13,12 @@ interface Props {
   invitations: Invitation[]; testeurs: Testeur[]; retours: Retour[]; maintenant: Date;
   /** Le SDIS (client du Bureau) accolé à chaque adresse, et la liste des clients pour en choisir un. */
   sdis: SdisParAdresse; clients: SdisAccole[];
+  /** Le temps passé sur SimFlow par chaque testeur (vide si SimFlow ne le donne pas). */
+  usage?: Record<string, UsageTesteur>; aujourdhui?: string;
 }
 
 /** Les testeurs SimFlow : inviter, suivre chacun (et son SDIS), lire leurs retours. */
-export function PageBeta({ invitations, testeurs, retours, maintenant, sdis, clients }: Props) {
+export function PageBeta({ invitations, testeurs, retours, maintenant, sdis, clients, usage = {}, aujourdhui = maintenant.toISOString().slice(0, 10) }: Props) {
   const actifs = testeurs.filter((t) => joursRestants(t.beta_until, maintenant) > 0);
   const finis = testeurs.filter((t) => joursRestants(t.beta_until, maintenant) <= 0);
   const enAttente = invitations.filter((i) => etatInvitation(i, maintenant) === 'attente');
@@ -35,6 +37,7 @@ export function PageBeta({ invitations, testeurs, retours, maintenant, sdis, cli
         <span className="texte-testeur">
           <span className="block truncate font-semibold">{nom(t)}</span>
           <span className="block truncate text-sm text-doux">{[t.sdis, t.cis].filter(Boolean).join(' · ') || t.email}</span>
+          <span className={`block text-sm ${usage[t.id]?.minutes ? '' : 'text-doux'}`}>{texteUsage(usage[t.id], aujourdhui)}</span>
         </span>
         <div className="pied-testeur">
           <span className={`etat ${jours > 3 ? 'etat-fini' : jours > 0 ? 'etat-attente' : 'etat-neutre'}`}>

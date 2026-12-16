@@ -5,6 +5,7 @@ import { Historique } from '@/components/opsflow/Historique';
 import { exigerBureau } from '@/lib/membres/courant';
 import { sourceOpsflow } from '@/lib/opsflow/source';
 import type { Comptes, EnvoiOpsflow } from '@/lib/opsflow/types';
+import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Notifications OpsFlow' };
 
@@ -27,6 +28,7 @@ export default async function NotificationsOpsflow() {
   const lecture = await lire();
   return (
     <div className="contenu contenu-etroit">
+      <RetourPlus />
       <h1 className="titre-page">Notifications OpsFlow</h1>
       {lecture.etat === 'erreur' ? (
         <p className="carte mt-5 p-4">Les abonnés d’OpsFlow ne se lisent pas pour l’instant. Réessaie dans un instant.</p>

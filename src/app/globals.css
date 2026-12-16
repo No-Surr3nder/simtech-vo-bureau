@@ -82,12 +82,13 @@
   .lien-menu { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 14.5px; color: var(--texte); }
   .lien-menu:hover { background: rgb(127 127 127 / 0.08); }
   .lien-menu[aria-current='page'] { background: var(--carte); color: var(--encre); font-weight: 600; box-shadow: inset 3px 0 0 var(--or), 0 1px 2px rgb(0 0 0 / 0.06); }
+  .titre-menu { padding: 0 10px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--doux); }
   .pied-menu { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; font-size: 13.5px; }
   .pied-menu:hover { background: rgb(127 127 127 / 0.08); }
 
   .barre-onglets { position: fixed; inset: auto 0 0 0; z-index: 40; display: grid; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter: blur(16px); border-top: 1px solid var(--trait); }
   @media (min-width: 1024px) { .barre-onglets { display: none; } }
-  .onglet { display: grid; justify-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--doux); position: relative; padding-top: 4px; }
+  .onglet { display: grid; justify-items: center; gap: 3px; min-width: 0; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--doux); position: relative; padding-top: 4px; }
   .onglet[aria-current='page'] { color: var(--encre); }
   .onglet[aria-current='page']::before { content: ''; position: absolute; top: -9px; width: 22px; height: 3px; border-radius: 2px; background: var(--or); }
 

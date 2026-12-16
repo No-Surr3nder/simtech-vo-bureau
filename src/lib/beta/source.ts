@@ -1,6 +1,6 @@
 import 'server-only';
 import { nomSdis } from './format';
-import { URL_SUPABASE_SIMFLOW, type Invitation, type Retour, type Testeur } from './types';
+import { URL_SUPABASE_SIMFLOW, type Invitation, type LigneUsage, type Retour, type Testeur } from './types';
 
 /** La clé de SimFlow manque : la page le dit, au lieu de planter. */
 export class BetaNonBranchee extends Error {}
@@ -44,5 +44,7 @@ export function sourceBeta(env: Record<string, string | undefined> = process.env
       await appel(`profiles?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ beta_until: fin.toISOString() }) });
     },
     retours: async (): Promise<Retour[]> => (await appel('beta_feedback?select=*&order=created_at.desc')) as Retour[],
+    /** L'usage des testeurs depuis un jour donné (AAAA-MM-JJ, heure de Paris). */
+    usage: async (depuis: string): Promise<LigneUsage[]> => (await appel(`beta_usage?select=user_id,day,screen,minutes,visits&day=gte.${depuis}&limit=10000`)) as LigneUsage[],
   };
 }

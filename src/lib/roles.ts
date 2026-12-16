@@ -18,10 +18,10 @@ export function estDuBureau(role: Role): boolean {
   return role !== 'formateur';
 }
 
-export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter';
+export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique';
 export interface Entree { href: string; libelle: string; icone: Icone; /** Le bouton rond du milieu, sur téléphone. */ central?: boolean }
 
-/** Le menu principal : six entrées pour le bureau, quatre pour un formateur. */
+/** Le menu principal : sept entrées pour le bureau, quatre pour un formateur. */
 export function entreesPour(role: Role): Entree[] {
   if (!estDuBureau(role)) {
     return [
@@ -38,6 +38,7 @@ export function entreesPour(role: Role): Entree[] {
     { href: '/agenda', libelle: 'Agenda', icone: 'agenda' },
     { href: '/argent', libelle: 'Argent', icone: 'euro' },
     { href: '/documents', libelle: 'Documents', icone: 'document' },
+    { href: '/membres', libelle: 'Membres', icone: 'membres' },
   ];
 }
 
@@ -47,13 +48,27 @@ export function entreesPour(role: Role): Entree[] {
  */
 export function ongletsPour(role: Role): Entree[] {
   const entrees = entreesPour(role);
-  if (!estDuBureau(role)) return entrees;
+  if (!estDuBureau(role)) return [...entrees, { href: '/reglages', libelle: 'Réglages', icone: 'reglages' }];
   const [accueil, dossiers, messages, agenda] = entrees;
-  return [accueil, dossiers, { href: '/nouveau', libelle: 'Créer', icone: 'ajouter', central: true }, messages, agenda];
+  return [accueil, dossiers, { href: '/nouveau', libelle: 'Créer', icone: 'ajouter', central: true }, messages, agenda, { href: '/plus', libelle: 'Plus', icone: 'plus' }];
 }
 
 /** Une entrée est active si l'adresse est la sienne ou une page en dessous. */
+/** Sur ordinateur, sous le menu : les outils (sur téléphone, ils sont dans « Plus »). */
+export function outilsPour(role: Role): Entree[] {
+  if (!estDuBureau(role)) return [];
+  return [
+    { href: '/simflow', libelle: 'Testeurs SimFlow', icone: 'simulateur' },
+    { href: '/opsflow', libelle: 'Notifications OpsFlow', icone: 'diffuser' },
+    { href: '/statistiques', libelle: 'Statistiques', icone: 'graphique' },
+  ];
+}
+
+/** Les pages rangées dans « Plus » sur téléphone : l'onglet Plus reste allumé quand on y est. */
+export const PAGES_DE_PLUS = ['/plus', '/argent', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
+
 export function estActive(href: string, chemin: string): boolean {
+  if (href === '/plus') return PAGES_DE_PLUS.some((p) => chemin === p || chemin.startsWith(`${p}/`));
   if (href === '/') return chemin === '/' || chemin === '/activite' || chemin === '/taches' || chemin.startsWith('/taches/');
   if (href === '/dossiers' && (chemin === '/clients' || chemin.startsWith('/clients/') || chemin.startsWith('/devis/') || chemin.startsWith('/factures/') || chemin.startsWith('/avoirs/'))) return true;
   if (href === '/messages' && (chemin === '/courrier' || chemin.startsWith('/courrier/') || chemin === '/boite' || chemin.startsWith('/boite/'))) return true;

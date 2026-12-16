@@ -14,6 +14,11 @@ export interface Invitation {
 }
 /** Un testeur (profil SimFlow) : nom complet en un seul champ, SDIS lisible (« SDIS 33 »). */
 export interface Testeur { id: string; nom: string; email: string; sdis: string; cis: string; beta_until: string }
+/** Minutes d'usage actif d'un testeur, par jour et par écran (table `beta_usage` de SimFlow, testeurs seulement). */
+export interface LigneUsage { user_id: string; day: string; screen: string; minutes: number; visits: number }
+/** Ce qu'on sait de l'usage d'un testeur : temps total, écran le plus utilisé, dernier jour. */
+export interface UsageTesteur { minutes: number; ecran: string | null; dernierJour: string | null }
+
 export interface Retour {
   id: string; user_id: string; created_at: string; rating: number | null; tested: string[]; realism: string | null; ease: string | null;
   blockers: string[]; would_use: string | null; wants_training: boolean; message: string | null;

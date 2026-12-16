@@ -7,6 +7,7 @@ import { exigerBureau } from '@/lib/membres/courant';
 import { libelleRole } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { FormulaireInvitation } from './FormulaireInvitation';
+import { RetourPlus } from '@/components/RetourPlus';
 
 export const metadata: Metadata = { title: 'Membres' };
 
@@ -21,6 +22,7 @@ export default async function Membres() {
 
   return (
     <div className="contenu contenu-etroit">
+      <RetourPlus />
       <h1 className="titre-page">Membres</h1>
       <TitreSection>Le bureau · {bureau.length}</TitreSection>
       <ul className="liste">{bureau.map((m) => <LigneAnnuaire key={m.id} fiche={m} moi={moi.id} aujourdhui={aujourdhui} />)}</ul>
