@@ -1,4 +1,5 @@
 import { TitreSection } from '@/components/Elements';
+import { BoutonTelecharger } from '@/components/BoutonTelecharger';
 import { Icone } from '@/components/Icone';
 import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
 import { retirerDocumentAction } from '@/lib/documents/actions';
@@ -24,11 +25,10 @@ export function ListeDocuments({ documents, aujourdhui, admin }: { documents: Do
               <span className="block truncate font-semibold">{d.titre}</span>
               <span className="block text-sm text-doux">{[d.le ? jourEtMois(d.le, aujourdhui) : null, sorteFichier(d.nomFichier, d.typeMime), tailleLisible(d.taille)].filter(Boolean).join(' · ')}</span>
             </a>
-            {admin && (
-              <span className="actions-support">
-                <SupprimerPourDeBon quoi="ce document" explication="Le fichier est effacé du Bureau." supprimer={retirerDocumentAction.bind(null, d.id)} discret />
-              </span>
-            )}
+            <span className="actions-support">
+              <BoutonTelecharger href={`/documents/${d.id}?telecharger`} nom={d.titre} />
+              {admin && <SupprimerPourDeBon quoi="ce document" explication="Le fichier est effacé du Bureau." supprimer={retirerDocumentAction.bind(null, d.id)} discret />}
+            </span>
           </li>
         ))}
       </ul>

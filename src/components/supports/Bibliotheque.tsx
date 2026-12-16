@@ -1,4 +1,5 @@
 import { SupprimerPourDeBon } from '@/components/SupprimerPourDeBon';
+import { BoutonTelecharger } from '@/components/BoutonTelecharger';
 import { Icone } from '@/components/Icone';
 import { retirerSupportAction } from '@/lib/supports/actions';
 import { sorteFichier, tailleLisible } from '@/lib/supports/format';
@@ -22,6 +23,7 @@ export function Bibliotheque({ supports }: { supports: SupportBibliotheque[] }) 
             <span className="block text-sm text-doux">{sorteFichier(s.nomFichier, s.typeMime)} · {tailleLisible(s.taille)} · {utilise(s.formations)}</span>
           </a>
           <span className="actions-support">
+            <BoutonTelecharger href={`/supports/${s.id}?telecharger`} nom={s.titre} />
             <RemplacerFichier support={s.id} />
             <SupprimerPourDeBon quoi="ce support" explication={`Le fichier est effacé${s.formations > 0 ? `, et il disparaît de ${utilise(s.formations)}` : ''}.`}
               supprimer={retirerSupportAction.bind(null, s.id)} discret />

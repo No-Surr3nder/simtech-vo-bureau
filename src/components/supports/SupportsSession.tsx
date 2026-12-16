@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore, useTransition } from 'react';
+import { BoutonTelecharger } from '@/components/BoutonTelecharger';
 import { Icone } from '@/components/Icone';
 import { sorteFichier, tailleLisible } from '@/lib/supports/format';
 import { abonner, cleHorsLigne, garder, oublier, versionGardee } from '@/lib/supports/hors-ligne';
@@ -61,6 +62,7 @@ function LigneSupport({ support: s, garde, aJour }: { support: Support; garde: b
       {garde && aJour && (
         <button type="button" className="lien-discret" disabled={enCours} onClick={() => demarrer(() => oublier(s.id))}>Retirer du téléphone</button>
       )}
+      {!garde && <BoutonTelecharger href={`/supports/${s.id}?telecharger`} nom={s.titre} />}
       {garde && !aJour && (
         <button type="button" className="lien-discret" disabled={enCours} onClick={() => demarrer(async () => { try { await garder(s); } catch { /* sans réseau : on réessaiera */ } })}>{enCours ? '…' : 'Mettre à jour'}</button>
       )}
