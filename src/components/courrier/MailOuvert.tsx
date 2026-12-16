@@ -7,6 +7,7 @@ import { lireConversation, lireDossiersOuverts, lireMaBoite } from '@/lib/courri
 import { piecesAJoindre } from '@/lib/courrier/reponse';
 import { lireDevisDuDossier } from '@/lib/devis/lecture';
 import { lireFacturesDuDossier } from '@/lib/factures/lecture';
+import { cleAssistant } from '@/lib/env';
 import { adresseAsso } from '@/lib/mail';
 import { exigerBureau } from '@/lib/membres/courant';
 import { ficheDeLAdresse } from '@/lib/repertoire/lecture';
@@ -57,6 +58,7 @@ export async function MailOuvert({ id, ou }: { id: string; ou: 'courrier' | 'boi
       partagePar={proprietaire && proprietaire.id !== moi.id ? proprietaire.prenom : undefined}
       repertoire={lu.mail.publicite || !adresse ? undefined : { fiche, adresse, nom: lu.mail.sortant ? null : lu.mail.deNom }}
       demandeSite={demande ? { demande, client: client ? { id: client.id, nom: client.nom } : null, fiche: demande.email === adresse ? fiche : null } : undefined}
+      assistant={!maBoite && !lu.mail.publicite && !!cleAssistant()}
     />
   );
 }

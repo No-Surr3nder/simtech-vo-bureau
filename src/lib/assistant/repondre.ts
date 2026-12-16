@@ -5,7 +5,7 @@ import { libelleRole } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
 import { AUCUN_JETON, additionner, type Jetons } from './cout';
 import { MESSAGES_ERREUR, messageErreur } from './erreurs';
-import { outilsPour } from './outils';
+import { outilsPour, type Outil } from './outils';
 import { Registre } from './registre';
 import type { Echange, EvenementAssistant } from './types';
 
@@ -30,36 +30,36 @@ Ce que tu lis :
 
 const DATE_LONGUE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 
+/** Ce que la boucle sait faire pour la personne : ses outils (lecture seule), ses consignes, ses messages. */
+interface Boucle {
+  cle: string;
+  moi: Membre;
+  outils: Outil[];
+  consignes: string;
+  messages: Anthropic.Beta.BetaMessageParam[];
+  registre: Registre;
+  maxJetons: number;
+  emettre: (e: EvenementAssistant) => void;
+  signal?: AbortSignal;
+}
+
 /**
- * Répond à une question en lisant l'appli avec les droits de la personne. Le texte arrive par
- * morceaux (emettre), avec les étapes (« Je regarde le dossier… ») et les sources. Rend les jetons
- * consommés, pour les compter.
+ * La boucle commune : le modèle écrit en direct, appelle des outils de lecture, lit leurs résultats,
+ * et recommence jusqu'à sa réponse. Rend les jetons consommés, pour les compter.
  */
-export async function repondre(p: { cle: string; moi: Membre; banque: boolean; question: string; historique: Echange[]; emettre: (e: EvenementAssistant) => void; signal?: AbortSignal }): Promise<Jetons> {
+export async function boucle(p: Boucle): Promise<Jetons> {
   const client = new Anthropic({ apiKey: p.cle, maxRetries: 1, timeout: 50_000 });
-  const outils = outilsPour(p.moi, { banque: p.banque });
-  const parNom = new Map(outils.map((o) => [o.definition.name, o]));
-  const registre = new Registre();
+  const parNom = new Map(p.outils.map((o) => [o.definition.name, o]));
+  const messages = [...p.messages];
   let jetons = AUCUN_JETON;
-
-  const contexte = `Aujourd'hui : ${DATE_LONGUE.format(new Date(`${aujourdhuiParis()}T12:00:00Z`))}. Tu parles à ${p.moi.prenom} (${libelleRole(p.moi.role)}).`;
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
-    ...p.historique.flatMap((e): Anthropic.Beta.BetaMessageParam[] => [
-      { role: 'user', content: e.question },
-      // Les repères d'une réponse précédente ne valent plus : on les retire.
-      { role: 'assistant', content: e.reponse.replace(/\s*\[S\d{1,3}\]/g, '') || '…' },
-    ]),
-    { role: 'user', content: `${contexte}\n\n${p.question}` },
-  ];
-
   let dejaEcrit = false;
   try {
     for (let tour = 0; tour < MAX_TOURS; tour += 1) {
       const flux = client.beta.messages.stream({
         model: MODELE,
-        max_tokens: 8000,
-        system: CONSIGNES,
-        tools: outils.map((o) => o.definition),
+        max_tokens: p.maxJetons,
+        system: p.consignes,
+        tools: p.outils.map((o) => o.definition),
         messages,
         output_config: { effort: EFFORT },
         // Le préfixe (consignes, outils, échanges) se relit au tour suivant sans être repayé.
@@ -93,7 +93,7 @@ export async function repondre(p: { cle: string; moi: Membre; banque: boolean; q
         p.emettre({ type: 'etape', texte: o ? o.etape((appel.input ?? {}) as Record<string, unknown>) : 'Je cherche…' });
         let contenu: unknown;
         try {
-          contenu = o ? await o.executer(appel.input, { moi: p.moi, registre }) : { erreur: 'Outil inconnu' };
+          contenu = o ? await o.executer(appel.input, { moi: p.moi, registre: p.registre }) : { erreur: 'Outil inconnu' };
         } catch (erreur) {
           console.error(`Assistant : outil ${appel.name}`, erreur instanceof Error ? erreur.message : erreur);
           contenu = { erreur: 'Lecture impossible pour l’instant' };
@@ -102,9 +102,9 @@ export async function repondre(p: { cle: string; moi: Membre; banque: boolean; q
         resultats.push({ type: 'tool_result', tool_use_id: appel.id, content: texte.length > 60_000 ? `${texte.slice(0, 60_000)}…` : texte, is_error: !!(contenu && typeof contenu === 'object' && 'erreur' in contenu) });
       }
       messages.push({ role: 'user', content: resultats });
-      p.emettre({ type: 'sources', sources: registre.toutes() });
+      p.emettre({ type: 'sources', sources: p.registre.toutes() });
     }
-    p.emettre({ type: 'sources', sources: registre.toutes() });
+    p.emettre({ type: 'sources', sources: p.registre.toutes() });
     p.emettre({ type: 'fin' });
   } catch (erreur) {
     if (p.signal?.aborted) return jetons;
@@ -112,4 +112,25 @@ export async function repondre(p: { cle: string; moi: Membre; banque: boolean; q
     p.emettre({ type: 'erreur', texte: messageErreur(erreur) });
   }
   return jetons;
+}
+
+/** « Aujourd'hui : mercredi 16 décembre 2026. Tu parles à Julien (Président). » */
+export function contexteDuJour(moi: Membre): string {
+  return `Aujourd'hui : ${DATE_LONGUE.format(new Date(`${aujourdhuiParis()}T12:00:00Z`))}. Tu parles à ${moi.prenom} (${libelleRole(moi.role)}).`;
+}
+
+/** Répond à une question en lisant l'appli avec les droits de la personne. */
+export async function repondre(p: { cle: string; moi: Membre; banque: boolean; question: string; historique: Echange[]; emettre: (e: EvenementAssistant) => void; signal?: AbortSignal }): Promise<Jetons> {
+  return boucle({
+    cle: p.cle, moi: p.moi, outils: outilsPour(p.moi, { banque: p.banque }), consignes: CONSIGNES, registre: new Registre(), maxJetons: 8000,
+    emettre: p.emettre, signal: p.signal,
+    messages: [
+      ...p.historique.flatMap((e): Anthropic.Beta.BetaMessageParam[] => [
+        { role: 'user', content: e.question },
+        // Les repères d'une réponse précédente ne valent plus : on les retire.
+        { role: 'assistant', content: e.reponse.replace(/\s*\[S\d{1,3}\]/g, '') || '…' },
+      ]),
+      { role: 'user', content: `${contexteDuJour(p.moi)}\n\n${p.question}` },
+    ],
+  });
 }

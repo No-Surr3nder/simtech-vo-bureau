@@ -11,7 +11,7 @@ import { aujourdhuiParis } from '@/lib/taches/dates';
 import { Surligne } from './Surligne';
 import { ConversationAssistant, type Tour } from './ConversationAssistant';
 import { ressembleAUneQuestion } from '@/lib/assistant/detection';
-import type { EvenementAssistant } from '@/lib/assistant/types';
+import { lireEvenements } from '@/lib/assistant/flux-client';
 
 /** Ouvrir la recherche depuis n'importe quel bouton : window.dispatchEvent(new Event(OUVRIR_RECHERCHE)). */
 export const OUVRIR_RECHERCHE = 'bureau:chercher';
@@ -180,27 +180,13 @@ export function Recherche({ raccourcis }: { raccourcis: Raccourci[] }) {
         method: 'POST', signal: abandon.signal, headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ question: texteQ.slice(0, 1000), historique }),
       });
-      if (!retour.body) throw new Error('Pas de réponse');
-      const lecteur = retour.body.getReader();
-      const decodeur = new TextDecoder();
-      let reste = '';
-      let fini = false;
-      for (;;) {
-        const { value, done } = await lecteur.read();
-        if (done) break;
-        reste += decodeur.decode(value, { stream: true });
-        const lignes = reste.split('\n');
-        reste = lignes.pop() ?? '';
-        for (const ligne of lignes) {
-          if (!ligne.trim()) continue;
-          const ev = JSON.parse(ligne) as EvenementAssistant;
-          if (ev.type === 'texte') modifier((t) => ({ ...t, reponse: t.reponse + ev.texte, etape: null }));
-          else if (ev.type === 'etape') modifier((t) => ({ ...t, etape: ev.texte }));
-          else if (ev.type === 'sources') modifier((t) => ({ ...t, sources: ev.sources }));
-          else if (ev.type === 'erreur') { fini = true; modifier((t) => ({ ...t, etat: 'erreur', erreur: ev.texte, etape: null })); }
-          else if (ev.type === 'fin') { fini = true; modifier((t) => ({ ...t, etat: 'fini', etape: null })); }
-        }
-      }
+      const fini = await lireEvenements(retour, (ev) => {
+        if (ev.type === 'texte') modifier((t) => ({ ...t, reponse: t.reponse + ev.texte, etape: null }));
+        else if (ev.type === 'etape') modifier((t) => ({ ...t, etape: ev.texte }));
+        else if (ev.type === 'sources') modifier((t) => ({ ...t, sources: ev.sources }));
+        else if (ev.type === 'erreur') modifier((t) => ({ ...t, etat: 'erreur', erreur: ev.texte, etape: null }));
+        else if (ev.type === 'fin') modifier((t) => ({ ...t, etat: 'fini', etape: null }));
+      });
       if (!fini) modifier((t) => ({ ...t, etat: t.reponse ? 'fini' : 'erreur', erreur: t.reponse ? undefined : 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', etape: null }));
     } catch (erreur) {
       if ((erreur as Error).name === 'AbortError') return;

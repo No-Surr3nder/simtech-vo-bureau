@@ -31,12 +31,14 @@ interface Props {
   repertoire?: { fiche: string | null; adresse: string; nom: string | null };
   /** Une demande venue du formulaire du site : la personne, prête à enregistrer. */
   demandeSite?: { demande: Demande; client: { id: string; nom: string } | null; fiche: string | null };
+  /** L'assistant est branché : il peut proposer une réponse (jamais pour une boîte perso). */
+  assistant?: boolean;
 }
 
 const quand = (iso: string, aujourdhui: string) => `${separateurDeJour(iso, aujourdhui)} · ${heureCourte(iso)}`;
 
 /** Un mail ouvert : la conversation entière, qui s'en occupe, et où elle est rangée. */
-export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire, demandeSite }: Props) {
+export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso, aujourdhui, pieces = [], perso, partagePar, repertoire, demandeSite, assistant = false }: Props) {
   const bouton = perso
     ? (c.etat === 'a_traiter' || c.etat === 'en_cours' ? { sorte: 'regler' as const, libelle: 'C’est réglé' } : mail.sortant ? null : { sorte: 'rouvrir' as const, libelle: 'Rouvrir' })
     : boutonMail(c, moi.id, mail.sortant);
@@ -144,6 +146,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
                 modele={brouillon({ prenom: moi.prenom, nom: moi.nom, fonction: moi.fonction }, perso?.adresse ?? adresseAsso)}
                 pieces={pieces}
                 de={perso?.adresse}
+                assistant={assistant && !perso}
               />
             )}
           {fil.some((m) => m.pieces.length > 0) && <p className="aide mt-3">Les pièces jointes restent dans la boîte {adresseAsso ?? 'contact@'} (Infomaniak Mail).</p>}

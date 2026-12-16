@@ -854,6 +854,11 @@
   .source-ia:hover { background: color-mix(in srgb, var(--menu) 70%, var(--champ)); }
   .source-ia .renvoi { vertical-align: 0; }
   .source-ia small { max-width: 40%; color: var(--doux); }
+  .bouton-ia { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte); font-size: 14px; font-weight: 550; color: var(--encre); cursor: pointer; }
+  .bouton-ia:hover { border-color: color-mix(in srgb, var(--encre) 25%, var(--trait)); }
+  .repondre-ia { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--trait); background: color-mix(in srgb, var(--menu) 55%, var(--carte)); font-size: 14px; line-height: 1.45; }
+  .repondre-ia-erreur { background: var(--ambre-fond); color: var(--ambre); }
+  .repondre-ia-sources { color: var(--doux); }
   .jauge-ia { height: 8px; border-radius: 99px; background: var(--neutre-fond); overflow: hidden; }
   .jauge-ia > span { display: block; height: 100%; border-radius: 99px; background: var(--encre); }
   @media (prefers-reduced-motion: reduce) { .etape-ia .recherche-roue { animation: none; } }
