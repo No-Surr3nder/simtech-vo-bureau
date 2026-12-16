@@ -9,8 +9,8 @@ import { outilsPour } from './outils';
 import { Registre } from './registre';
 import type { Echange, EvenementAssistant } from './types';
 
-/** Le modèle et ses réglages : le plus capable, en effort bas (réponses courtes, rapides). */
-export const MODELE = 'claude-opus-5-5';
+/** Le modèle, choisi par le bureau : Claude Sonnet 5.5, rapide et deux fois moins cher qu'Opus ; effort bas (réponses courtes). */
+export const MODELE = 'claude-sonnet-5-5';
 const EFFORT = 'low' as const;
 const MAX_TOURS = 8;
 
