@@ -35,7 +35,7 @@ import { elementsAVenir, pointsDeLAgenda, reponsesAttendues } from '@/lib/agenda
 import type { Evenement, Presence } from '@/lib/agenda/types';
 import { phraseAccueil } from '@/lib/accueil/phrase';
 import { dateDuJour } from '@/lib/format';
-import { pointsDesDossiers, suitLeDossier } from '@/lib/dossiers/format';
+import { pointsDesDossiers, suitLeDossier, suiveurs } from '@/lib/dossiers/format';
 import { lireDossiers } from '@/lib/dossiers/lecture';
 import type { Dossier } from '@/lib/dossiers/types';
 import { exigerMembre } from '@/lib/membres/courant';
@@ -120,7 +120,7 @@ export default async function Accueil() {
         {bureau && <Link href="/taches/nouvelle" className="bouton bouton-secondaire bouton-petit hidden shrink-0 lg:inline-flex">+ Nouvelle tâche</Link>}
       </div>
 
-      <BoutonChercher className="mt-4 lg:hidden" libelle="Chercher dans le Bureau" />
+      <BoutonChercher className="mt-4 lg:hidden" />
 
       <ProposerCle />
 
@@ -166,11 +166,6 @@ export default async function Accueil() {
 
     </div>
   );
-}
-
-/** Pour chaque dossier ouvert, les membres qui le suivent : un mail de leur dossier est pour eux. */
-function suiveurs(dossiers: Dossier[]): Map<string, string[]> {
-  return new Map(dossiers.filter((d) => !d.closLe).map((d) => [d.id, [d.responsable?.id, d.binome?.id].filter((x): x is string => !!x)]));
 }
 
 /** Pour un formateur : ses frais de l'année, et le geste pour en envoyer un. */

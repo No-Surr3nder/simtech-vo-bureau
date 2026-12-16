@@ -224,3 +224,8 @@ export function quandFormation(f: { jour: string; heureDebut: string | null; lie
   const heure = f.heureDebut ? `${Number(f.heureDebut.slice(0, 2))} h${f.heureDebut.slice(3, 5) !== '00' ? ` ${f.heureDebut.slice(3, 5)}` : ''}` : null;
   return [jour, heure, f.lieu].filter(Boolean).join(' · ');
 }
+
+/** Pour chaque dossier ouvert, les membres qui le suivent : un mail de leur dossier est pour eux. */
+export function suiveurs(dossiers: Dossier[]): Map<string, string[]> {
+  return new Map(dossiers.filter((d) => !d.closLe).map((d) => [d.id, [d.responsable?.id, d.binome?.id].filter((x): x is string => !!x)]));
+}

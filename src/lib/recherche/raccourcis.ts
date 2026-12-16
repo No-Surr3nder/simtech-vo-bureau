@@ -30,6 +30,7 @@ const BUREAU: Raccourci[] = [
   { titre: 'Plus', lien: '/plus', mots: 'menu outils' },
   { titre: 'Frais de déplacement', lien: '/reglages/deplacement', mots: 'km forfait zone taux' },
   { titre: 'Notifications', lien: '/reglages/notifications', mots: 'telephone alertes heures calmes' },
+  { titre: 'Assistant IA', lien: '/reglages/assistant', mots: 'ia intelligence artificielle claude question demander' },
   { titre: 'Réglages', lien: '/reglages', mots: 'face id compte deconnexion' },
 ];
 

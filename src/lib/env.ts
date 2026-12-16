@@ -47,3 +47,8 @@ export function envServeur() {
 export function urlAppli(): string {
   return z.url().default('https://bureau.simtech-vo.fr').parse(process.env.BUREAU_URL || undefined);
 }
+
+/** La clé de l'assistant IA (Console Claude), côté serveur seulement. Absente : l'assistant n'est pas branché. */
+export function cleAssistant(): string | null {
+  return process.env.ANTHROPIC_API_KEY?.trim() || null;
+}

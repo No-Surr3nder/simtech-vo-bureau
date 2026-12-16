@@ -29,6 +29,7 @@ export default async function Reglages() {
         <Ligne titre="Notifications" detail="Sur ce téléphone, heures calmes" href="/reglages/notifications" />
         {estDuBureau(membre.role) && <Ligne titre="Ma boîte mail" detail="Tes mails prénom@ dans Messages, toi seul les vois" href="/reglages/boite" />}
         {estDuBureau(membre.role) && <Ligne titre="Ma signature" detail="Ajoutée à tes mails écrits depuis l’appli" href="/reglages/signature" />}
+        {estDuBureau(membre.role) && <Ligne titre="Assistant IA" detail="Ce qu’il lit, ce qu’il coûte ce mois-ci" href="/reglages/assistant" />}
       </Liste>
       <div className="mt-3"><FormulaireTelephone telephone={(fiche?.telephone as string | null | undefined) ?? null} /></div>
       <TitreSection>Apparence</TitreSection>
