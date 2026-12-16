@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { entreesPour, estActive, ongletsPour, outilsPour } from './roles';
+import { entreesPour, estActive, montrerCreer, ongletsPour, outilsPour } from './roles';
 
 describe('menus', () => {
-  it('donne huit entrées au bureau, et sur téléphone six places : le « + » au milieu, Plus au bout', () => {
+  it('donne huit entrées au bureau, et sur téléphone cinq onglets égaux, Plus au bout', () => {
     expect(entreesPour('president').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Répertoire', 'Argent', 'Documents', 'Membres']);
-    const onglets = ongletsPour('tresorier');
-    expect(onglets.map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Créer', 'Messages', 'Agenda', 'Plus']);
-    expect(onglets.filter((e) => e.central)).toHaveLength(1);
+    expect(ongletsPour('tresorier').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Plus']);
+  });
+
+  it('montre « Créer » sur les listes, jamais sur un formulaire ou une conversation', () => {
+    for (const c of ['/', '/dossiers', '/agenda', '/messages', '/courrier', '/repertoire']) expect(montrerCreer(c), c).toBe(true);
+    for (const c of ['/dossiers/nouveau', '/messages/x', '/courrier/x', '/taches/nouvelle', '/plus', '/reglages']) expect(montrerCreer(c), c).toBe(false);
   });
 
   it('ne montre ni dossiers ni argent à un formateur', () => {

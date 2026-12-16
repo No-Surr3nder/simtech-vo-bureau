@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { Icone } from './Icone';
 
 const CHOIX = [
-  { href: '/taches/nouvelle', titre: 'Une tâche', detail: 'Pour toi, pour un membre, ou à prendre', icone: 'ajouter' as const },
+  { href: '/taches/nouvelle', titre: 'Une tâche', detail: 'Pour toi, pour un membre, ou à prendre', icone: 'tache' as const },
   { href: '/dossiers/nouveau', titre: 'Un dossier', detail: 'Une demande d’un client, ou un projet du bureau', icone: 'dossier' as const },
   { href: '/agenda/nouveau', titre: 'Un événement', detail: 'Réunion, formation, absence', icone: 'agenda' as const },
   { href: '/messages/nouveau', titre: 'Un message', detail: 'À quelques membres ; pour tous, « Général »', icone: 'message' as const },
   { href: '/repertoire/nouveau', titre: 'Un contact', detail: 'Un collègue, une marque, un partenaire : au répertoire', icone: 'repertoire' as const },
-  { href: '/courrier/nouveau', titre: 'Un mail', detail: 'À un SDIS, un partenaire : de contact@ ou de ta boîte', icone: 'message' as const },
+  { href: '/courrier/nouveau', titre: 'Un mail', detail: 'À un SDIS, un partenaire : de contact@ ou de ta boîte', icone: 'enveloppe' as const },
 ];
 
 /** Le bouton « + » du milieu, sur téléphone : il ouvre le choix de ce qu'on crée. */
@@ -28,8 +28,8 @@ export function BoutonCreer({ libelle }: { libelle: string }) {
 
   return (
     <>
-      <button type="button" className="onglet onglet-central" aria-label={libelle} aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => setOuvert(true)}>
-        <span className="rond"><Icone nom="ajouter" className="size-6" /></span>
+      <button type="button" className="bouton-creer" aria-label={libelle} aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => setOuvert(true)}>
+        <Icone nom="ajouter" className="size-[26px]" />
       </button>
       {ouvert && (
         <div className="feuille-fond" onClick={() => setOuvert(false)}>

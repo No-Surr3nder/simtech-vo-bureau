@@ -11,7 +11,7 @@ import { exigerMembre } from '@/lib/membres/courant';
 import { totalNonLus } from '@/lib/messages/lecture';
 import { nombreNonLues } from '@/lib/notifications/lecture';
 import { raccourcisPour } from '@/lib/recherche/raccourcis';
-import { entreesPour, libelleRole, ongletsPour, outilsPour } from '@/lib/roles';
+import { entreesPour, estDuBureau, libelleRole, ongletsPour, outilsPour } from '@/lib/roles';
 
 export default function LayoutBureau({ children }: { children: React.ReactNode }) {
   return (
@@ -51,7 +51,7 @@ async function Menus() {
           </Link>
         }
       />
-      <BarreOnglets onglets={ongletsPour(membre.role)} pastilles={pastilles} />
+      <BarreOnglets onglets={ongletsPour(membre.role)} pastilles={pastilles} creer={estDuBureau(membre.role)} />
     </>
   );
 }

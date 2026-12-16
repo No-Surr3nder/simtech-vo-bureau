@@ -19,7 +19,7 @@ export function estDuBureau(role: Role): boolean {
 }
 
 export type Icone = 'maison' | 'dossier' | 'message' | 'agenda' | 'euro' | 'document' | 'formation' | 'membres' | 'reglages' | 'plus' | 'ajouter' | 'simulateur' | 'diffuser' | 'graphique' | 'repertoire';
-export interface Entree { href: string; libelle: string; icone: Icone; /** Le bouton rond du milieu, sur téléphone. */ central?: boolean }
+export interface Entree { href: string; libelle: string; icone: Icone }
 
 /** Le menu principal : huit entrées pour le bureau, quatre pour un formateur. */
 export function entreesPour(role: Role): Entree[] {
@@ -51,8 +51,15 @@ export function ongletsPour(role: Role): Entree[] {
   const entrees = entreesPour(role);
   if (!estDuBureau(role)) return [...entrees, { href: '/reglages', libelle: 'Réglages', icone: 'reglages' }];
   const [accueil, dossiers, messages, agenda] = entrees;
-  return [accueil, dossiers, { href: '/nouveau', libelle: 'Créer', icone: 'ajouter', central: true }, messages, agenda, { href: '/plus', libelle: 'Plus', icone: 'plus' }];
+  return [accueil, dossiers, messages, agenda, { href: '/plus', libelle: 'Plus', icone: 'plus' }];
 }
+
+/**
+ * Sur téléphone, le bouton « Créer » flotte au-dessus de la barre, sur les pages de liste seulement :
+ * jamais sur un formulaire, une conversation ou une fiche, où il cacherait le bas de l'écran.
+ */
+const PAGES_AVEC_CREER = ['/', '/dossiers', '/clients', '/agenda', '/taches', '/messages', '/courrier', '/boite', '/repertoire'];
+export const montrerCreer = (chemin: string) => PAGES_AVEC_CREER.includes(chemin);
 
 /** Une entrée est active si l'adresse est la sienne ou une page en dessous. */
 /** Sur ordinateur, sous le menu : les outils (sur téléphone, ils sont dans « Plus »). */

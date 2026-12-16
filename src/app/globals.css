@@ -91,7 +91,7 @@
 @layer components {
   .cadre { min-height: 100dvh; }
   @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) { .cadre { display: grid; grid-template-columns: 240px 1fr; } }
-  .principal { min-width: 0; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .principal { min-width: 0; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
   @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) { .principal { padding-bottom: 40px; } }
   .contenu { padding: 20px 18px; }
   @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) { .contenu { padding: 40px 48px; } }
@@ -164,9 +164,14 @@
   @media (prefers-reduced-motion: reduce) { .squelette { animation: none; } .bouton { transition: none; } }
 
   /* Bouton « + » du milieu, sur téléphone. */
-  .onglet-central { display: grid; place-items: center; }
-  .onglet-central .rond { width: 46px; height: 46px; margin-top: -6px; border-radius: 50%; display: grid; place-items: center; background: var(--encre); color: var(--fond); box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.45); }
-  .onglet-central:active .rond { transform: scale(0.95); }
+  /* « Créer » : un bouton flottant au-dessus de la barre, en bas à droite, à portée de pouce. */
+  .bouton-creer { position: fixed; z-index: 41; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 18px; background: var(--encre); color: var(--fond); cursor: pointer;
+    box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.55), 0 3px 8px -3px rgb(0 0 0 / 0.3); transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s; -webkit-tap-highlight-color: transparent; }
+  .bouton-creer:active { transform: scale(0.94); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); }
+  .bouton-creer svg { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .bouton-creer[aria-expanded='true'] svg { transform: rotate(45deg); }
+  @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) { .bouton-creer { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .bouton-creer, .bouton-creer svg { transition: none; } }
 
   /* Tâches : lignes, case ronde, groupes. */
   .ligne-tache { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
@@ -279,7 +284,6 @@
   .point-reunion { background: #5b7fa6; } .point-formation { background: var(--or); } .point-absence { background: var(--champ); }
 
   /* Le choix « Créer », sur téléphone. */
-  button.onglet-central { background: none; border: 0; cursor: pointer; }
   .feuille-fond { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.35); display: flex; align-items: flex-end; animation: fondu 0.15s ease-out; }
   .feuille { width: 100%; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--fond); animation: monte 0.2s ease-out; }
   .poignee { display: block; width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--champ); }
