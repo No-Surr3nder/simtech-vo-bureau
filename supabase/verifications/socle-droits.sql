@@ -25,7 +25,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 do $$
 declare v uuid;
 begin
-  if (select count(*) from public.membres) <> 2 then raise exception 'ECHEC : l''admin ne voit pas tout le monde'; end if;
+  -- La base de production a déjà ses vrais membres : on compte ceux de l'essai.
+  if (select count(*) from public.membres where email like '%.test@exemple.fr') <> 2 then raise exception 'ECHEC : l''admin ne voit pas tout le monde'; end if;
   v := public.inviter_membre('Nouveau@Exemple.fr', 'Nouveau', 'Membre', 'membre_bureau');
   if (select email from public.membres where id = v) <> 'nouveau@exemple.fr' then raise exception 'ECHEC : adresse non normalisée'; end if;
   if not exists (select 1 from public.journal j join public.membres m on m.id = j.auteur where j.objet_id = v::text and m.prenom = 'Admin') then
