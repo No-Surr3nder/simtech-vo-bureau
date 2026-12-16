@@ -786,3 +786,50 @@
   .apercu-signature-grand { margin: 0; }
   .apercu-signature-grand iframe { height: 150px; }
 }
+
+/* Répertoire : recherche, lettres, pastilles par catégorie, fiche d'une personne. */
+@layer components {
+  .champ-recherche { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border-radius: 10px; background: var(--menu); box-shadow: inset 0 0 0 1px var(--trait); }
+  .champ-recherche:focus-within { box-shadow: inset 0 0 0 2px var(--encre); }
+  .champ-recherche input { flex: 1; min-width: 0; height: 100%; background: transparent; font-size: 16px; color: var(--encre); outline: none; }
+  .champ-recherche input::-webkit-search-cancel-button { cursor: pointer; }
+  .lettre-repertoire { position: sticky; top: 0; z-index: 1; margin: 18px 0 6px; padding: 2px 4px; font-size: 13px; font-weight: 650; color: var(--doux); background: var(--fond); }
+  @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) {
+    .panneau-liste .lettre-repertoire { background: color-mix(in srgb, var(--carte) 45%, var(--fond)); }
+  }
+  .champs-adaptes { display: grid; gap: 20px; }
+  @media (min-width: 560px) { .champs-adaptes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } }
+  .ligne-personne.selectionnee { background: color-mix(in srgb, var(--or) 7%, var(--carte)); box-shadow: inset 3px 0 0 var(--or); }
+
+  .categorie-client { --c: var(--or); }
+  .categorie-pompier { --c: #d93a2b; }
+  .categorie-partenaire { --c: #1f8a4c; }
+  .categorie-fabricant { --c: #2f6fd6; }
+  .categorie-fournisseur { --c: #0e8a8a; }
+  .categorie-institution { --c: #5b5bd6; }
+  .categorie-presse { --c: #a24bd0; }
+  .categorie-autre { --c: #8e8e93; }
+  .pastille-personne { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 15%, var(--carte)); color: color-mix(in srgb, var(--c) 82%, var(--encre));
+    font-size: 13.5px; font-weight: 650; letter-spacing: 0.02em; }
+  .pastille-personne.grande { width: 76px; height: 76px; font-size: 26px; }
+  .etiquette-categorie { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: color-mix(in srgb, var(--c) 13%, var(--carte)); color: color-mix(in srgb, var(--c) 82%, var(--encre)); }
+
+  .detail-personne { max-width: 720px; }
+  .entete-personne { display: grid; justify-items: center; gap: 6px; margin-top: 8px; text-align: center; }
+  .entete-personne .titre-page { margin-top: 6px; font-size: 26px; }
+  .actions-personne { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+  .action-personne { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; background: var(--carte);
+    border: 1px solid var(--trait); font-size: 12.5px; font-weight: 600; color: var(--encre); text-align: center; }
+  .action-personne:hover { background: color-mix(in srgb, var(--carte) 90%, var(--encre)); }
+  .action-personne:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+  .action-personne.inactive { opacity: 0.4; }
+  .rond-action { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--or); color: #fff; }
+  .action-personne.inactive .rond-action { background: var(--doux); }
+  .note-personne { padding: 14px 16px; white-space: pre-line; font-size: 15px; line-height: 1.5; }
+  .sens-echange { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--neutre-fond); color: var(--neutre); }
+  .sens-echange.recu svg { transform: rotate(135deg); }
+  .sens-echange.envoye svg { transform: rotate(-45deg); }
+  .formulaire-personne fieldset { min-width: 0; }
+}

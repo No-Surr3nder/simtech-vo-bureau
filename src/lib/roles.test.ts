@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { entreesPour, estActive, ongletsPour, outilsPour } from './roles';
 
 describe('menus', () => {
-  it('donne sept entrées au bureau, et sur téléphone six places : le « + » au milieu, Plus au bout', () => {
-    expect(entreesPour('president').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Argent', 'Documents', 'Membres']);
+  it('donne huit entrées au bureau, et sur téléphone six places : le « + » au milieu, Plus au bout', () => {
+    expect(entreesPour('president').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Répertoire', 'Argent', 'Documents', 'Membres']);
     const onglets = ongletsPour('tresorier');
     expect(onglets.map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Créer', 'Messages', 'Agenda', 'Plus']);
     expect(onglets.filter((e) => e.central)).toHaveLength(1);
