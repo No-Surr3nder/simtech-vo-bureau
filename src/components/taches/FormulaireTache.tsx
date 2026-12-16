@@ -17,12 +17,15 @@ interface Props {
   retour: string;
   /** Créée depuis un dossier : elle lui appartient. */
   dossier?: { id: string; nom: string } | null;
+  /** Titre et note proposés (depuis « Lire ce mail ») : à relire avant d'enregistrer. */
+  titreInitial?: string;
+  noteInitiale?: string;
 }
 
 type Pour = 'moi' | 'membre' | 'personne';
 
 /** Une tâche en trois questions : quoi, pour qui, pour quand. */
-export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossier = null }: Props) {
+export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossier = null, titreInitial, noteInitiale }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(tache ? modifierTacheAction : creerTacheAction, {});
   const rapides = datesRapides(aujourdhui);
   const autres = membres.filter((m) => m.id !== moi);
@@ -42,7 +45,7 @@ export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossi
 
       <label className="grid gap-1.5">
         <span className="etiquette">Quoi</span>
-        <input name="titre" required maxLength={160} autoFocus={!tache} defaultValue={tache?.titre}
+        <input name="titre" required maxLength={160} autoFocus={!tache} defaultValue={tache?.titre ?? titreInitial}
           placeholder="Réserver la salle pour l’AG" className="champ" autoComplete="off" />
       </label>
 
@@ -80,7 +83,7 @@ export function FormulaireTache({ membres, moi, aujourdhui, tache, retour, dossi
 
       <label className="grid gap-1.5">
         <span className="etiquette">Note <span className="font-normal text-doux">(facultatif)</span></span>
-        <textarea name="note" rows={3} maxLength={2000} defaultValue={tache?.note ?? ''} className="champ" placeholder="Ce qu’il faut savoir pour s’y mettre" />
+        <textarea name="note" rows={3} maxLength={2000} defaultValue={tache?.note ?? noteInitiale ?? ''} className="champ" placeholder="Ce qu’il faut savoir pour s’y mettre" />
       </label>
 
       {etat.erreur && <p role="alert" className="erreur">{etat.erreur}</p>}

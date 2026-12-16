@@ -11,6 +11,7 @@ import { DemandeSite } from './DemandeSite';
 import type { DemandeSite as Demande } from '@/lib/courrier/formulaire';
 import { MenuMail } from './MenuMail';
 import { RangerMail } from './RangerMail';
+import { LireCeMail } from './LireCeMail';
 import { RepondreMail } from './RepondreMail';
 
 interface Props {
@@ -154,6 +155,7 @@ export function VueMail({ mail, conversation: c, fil, dossiers, moi, adresseAsso
 
         <aside>
           {demandeSite && <DemandeSite demande={demandeSite.demande} client={demandeSite.client} fiche={demandeSite.fiche} />}
+          {assistant && !perso && !demandeSite && <LireCeMail key={mail.id} id={mail.id} />}
           <TitreSection>En bref</TitreSection>
           <dl className="liste details">
             <div><dt>{mail.sortant ? 'À' : 'De'}</dt><dd className="truncate">{mail.sortant ? mail.a[0] : mail.deAdresse}</dd></div>

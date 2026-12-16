@@ -57,3 +57,8 @@ test('« Proposer une réponse » ne rédige rien sans connexion', async ({ requ
   const reponse = await request.post('/assistant/brouillon', { data: { mail: '00000000-0000-4000-8000-000000000001' }, maxRedirects: 0 });
   expect([307, 401]).toContain(reponse.status());
 });
+
+test('« Lire ce mail » ne lit rien sans connexion', async ({ request }) => {
+  const reponse = await request.post('/assistant/lecture', { data: { mail: '00000000-0000-4000-8000-000000000001' }, maxRedirects: 0 });
+  expect([307, 401]).toContain(reponse.status());
+});

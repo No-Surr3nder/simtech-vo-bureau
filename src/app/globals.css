@@ -859,6 +859,14 @@
   .repondre-ia { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--trait); background: color-mix(in srgb, var(--menu) 55%, var(--carte)); font-size: 14px; line-height: 1.45; }
   .repondre-ia-erreur { background: var(--ambre-fond); color: var(--ambre); }
   .repondre-ia-sources { color: var(--doux); }
+  .lecture-ia { padding: 14px 16px; }
+  .lecture-ia-titre { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--doux); }
+  .lecture-ia-resume { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--encre); }
+  .lecture-ia-demande { margin-top: 4px; font-size: 13.5px; color: var(--doux); }
+  .lecture-ia-gestes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; }
+  .geste-ia { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--menu); font-size: 14px; color: var(--encre); }
+  .geste-ia:hover { background: color-mix(in srgb, var(--menu) 70%, var(--champ)); }
+  .geste-ia-existe { background: transparent; border: 1px solid var(--trait); }
   .jauge-ia { height: 8px; border-radius: 99px; background: var(--neutre-fond); overflow: hidden; }
   .jauge-ia > span { display: block; height: 100%; border-radius: 99px; background: var(--encre); }
   @media (prefers-reduced-motion: reduce) { .etape-ia .recherche-roue { animation: none; } }

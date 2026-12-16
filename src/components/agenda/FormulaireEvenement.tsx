@@ -13,6 +13,8 @@ interface Props {
   dossiers?: { id: string; nom: string }[];
   dossierInitial?: string;
   titreInitial?: string;
+  /** Le jour proposé (AAAA-MM-JJ), depuis « Lire ce mail ». */
+  jourInitial?: string;
   /** Une formation créée depuis un dossier reprend le lieu tapé dans son devis. */
   lieuInitial?: { libelle: string; point: { lon: number; lat: number } | null };
 }
@@ -22,7 +24,7 @@ const SORTES: { cle: SorteEvenement; libelle: string }[] = [
 ];
 
 /** Un événement : quoi, quand, où. Une absence : qui, du… au… */
-export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial, lieuInitial }: Props) {
+export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorteInitiale = 'reunion', dossiers = [], dossierInitial, titreInitial, jourInitial, lieuInitial }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFormulaire, FormData>(enregistrerEvenementAction, {});
   const [sorte, setSorte] = useState<SorteEvenement>(evenement?.sorte ?? sorteInitiale);
   const [journee, setJournee] = useState(evenement ? !evenement.heureDebut : false);
@@ -85,7 +87,7 @@ export function FormulaireEvenement({ membres, moi, aujourdhui, evenement, sorte
         <legend className="etiquette">Quand</legend>
         <div className="deux-champs">
           <label className="grid min-w-0 gap-1 text-sm text-doux">{absence || plusieursJours ? 'Du' : 'Le'}
-            <input type="date" name="jour" required defaultValue={evenement?.jour ?? aujourdhui} className="champ" />
+            <input type="date" name="jour" required defaultValue={evenement?.jour ?? jourInitial ?? aujourdhui} className="champ" />
           </label>
           {(absence || plusieursJours) && (
             <label className="grid min-w-0 gap-1 text-sm text-doux">Au

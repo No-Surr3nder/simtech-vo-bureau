@@ -23,20 +23,57 @@ export interface Contexte { cle: string; moi: Membre; banque: boolean; emettre: 
  * plafond, limite du jour), puis la réponse en flux (une ligne JSON par évènement) et le compte des
  * jetons. La base ne garde que les nombres, jamais le texte.
  */
-export async function repondreEnFlux(requete: Request, verifier: (corps: unknown) => string | null, executer: (ctx: Contexte, corps: unknown) => Promise<Jetons>): Promise<Response> {
+type Supabase = Awaited<ReturnType<typeof supabaseServeur>>;
+interface Ouvert { moi: Membre; cle: string; banque: boolean; corps: unknown; supabase: Supabase }
+
+/** Les contrôles communs : la personne connectée, la demande, la clé, l'état (marche, plafond, limite du jour). */
+async function ouvrir(requete: Request, verifier: (corps: unknown) => string | null): Promise<Ouvert | { refus: string; status: number }> {
   const moi = await membreCourant();
-  if (!moi) return refus('Reconnecte-toi pour utiliser l’assistant.', 401);
+  if (!moi) return { refus: 'Reconnecte-toi pour utiliser l’assistant.', status: 401 };
   const corps: unknown = await requete.json().catch(() => null);
   const invalide = verifier(corps);
-  if (invalide) return refus(invalide, 400);
+  if (invalide) return { refus: invalide, status: 400 };
   const cle = cleAssistant();
-  if (!cle) return refus('L’assistant n’est pas encore branché : il manque sa clé (Réglages › Assistant).');
-
+  if (!cle) return { refus: 'L’assistant n’est pas encore branché : il manque sa clé (Réglages › Assistant).', status: 200 };
   const supabase = await supabaseServeur();
   const { data: etat, error } = await supabase.rpc('assistant_etat');
-  if (error) return refus('L’assistant ne répond pas pour l’instant. Réessaie dans un instant.');
+  if (error) return { refus: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', status: 200 };
   const e = etat as { possible: boolean; raison: string | null; banque?: boolean };
-  if (!e.possible) return refus(RAISONS[e.raison ?? ''] ?? 'L’assistant n’est pas disponible pour l’instant.');
+  if (!e.possible) return { refus: RAISONS[e.raison ?? ''] ?? 'L’assistant n’est pas disponible pour l’instant.', status: 200 };
+  return { moi, cle, banque: e.banque === true, corps, supabase };
+}
+
+/** Compte les jetons d'une réponse : des nombres seulement. */
+async function noter(supabase: Supabase, jetons: Jetons | null) {
+  if (!jetons || jetons.entree + jetons.sortie === 0) return;
+  const { error } = await supabase.rpc('noter_assistant', {
+    p_entree: jetons.entree, p_sortie: jetons.sortie, p_cache_lu: jetons.cacheLu, p_cache_ecrit: jetons.cacheEcrit, p_cout_micro_usd: coutMicroUsd(jetons),
+  });
+  if (error) console.error('Compte de l’assistant', error.message);
+}
+
+/**
+ * Une réponse d'un bloc (JSON) : pour une lecture qui rend des champs, pas du texte. Même contrôles
+ * et même compte que le flux.
+ */
+export async function repondreEnJson<T>(requete: Request, verifier: (corps: unknown) => string | null, executer: (ctx: Omit<Contexte, 'emettre'>, corps: unknown) => Promise<{ resultat: T | null; erreur?: string; jetons: Jetons | null }>): Promise<Response> {
+  const o = await ouvrir(requete, verifier);
+  if ('refus' in o) return Response.json({ erreur: o.refus }, { status: o.status, headers: { 'Cache-Control': 'private, no-store' } });
+  let sortie: { resultat: T | null; erreur?: string; jetons: Jetons | null };
+  try {
+    sortie = await executer({ cle: o.cle, moi: o.moi, banque: o.banque, signal: requete.signal }, o.corps);
+  } catch (erreur) {
+    console.error('Assistant', erreur instanceof Error ? erreur.message : erreur);
+    sortie = { resultat: null, erreur: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.', jetons: null };
+  }
+  await noter(o.supabase, sortie.jetons);
+  return Response.json(sortie.resultat ? { resultat: sortie.resultat } : { erreur: sortie.erreur ?? 'L’assistant ne répond pas pour l’instant.' }, { headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+export async function repondreEnFlux(requete: Request, verifier: (corps: unknown) => string | null, executer: (ctx: Contexte, corps: unknown) => Promise<Jetons>): Promise<Response> {
+  const o = await ouvrir(requete, verifier);
+  if ('refus' in o) return refus(o.refus, o.status);
+  const { moi, cle, banque, corps, supabase } = o;
 
   const encodeur = new TextEncoder();
   const flux = new ReadableStream<Uint8Array>({
@@ -50,17 +87,12 @@ export async function repondreEnFlux(requete: Request, verifier: (corps: unknown
       };
       let jetons: Jetons | null = null;
       try {
-        jetons = await executer({ cle, moi, banque: e.banque === true, emettre, signal: requete.signal }, corps);
+        jetons = await executer({ cle, moi, banque, emettre, signal: requete.signal }, corps);
       } catch (erreur) {
         console.error('Assistant', erreur instanceof Error ? erreur.message : erreur);
         emettre({ type: 'erreur', texte: 'L’assistant ne répond pas pour l’instant. Réessaie dans un instant.' });
       }
-      if (jetons && jetons.entree + jetons.sortie > 0) {
-        const { error: note } = await supabase.rpc('noter_assistant', {
-          p_entree: jetons.entree, p_sortie: jetons.sortie, p_cache_lu: jetons.cacheLu, p_cache_ecrit: jetons.cacheEcrit, p_cout_micro_usd: coutMicroUsd(jetons),
-        });
-        if (note) console.error('Compte de l’assistant', note.message);
-      }
+      await noter(supabase, jetons);
       try {
         controleur.close();
       } catch {
