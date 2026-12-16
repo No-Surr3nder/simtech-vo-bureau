@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Ligne, Liste } from '@/components/Elements';
+import { BoutonNouveau, Ligne, Liste } from '@/components/Elements';
 import { lireClients, lireDossiers } from '@/lib/dossiers/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 
@@ -13,10 +13,10 @@ export default async function Clients() {
   for (const d of dossiers) if (d.client && !d.closLe) enCours.set(d.client.id, (enCours.get(d.client.id) ?? 0) + 1);
   return (
     <div className="contenu contenu-etroit">
-      <Link href="/dossiers" className="lien-discret">‹ Dossiers</Link>
+      <Link href="/dossiers" className="retour">‹ Dossiers</Link>
       <div className="entete-detail mt-2">
         <h1 className="titre-page">Clients</h1>
-        <Link href="/clients/nouveau" className="bouton bouton-secondaire bouton-petit">Nouveau client</Link>
+        <BoutonNouveau href="/clients/nouveau">Nouveau client</BoutonNouveau>
       </div>
       <p className="meta mt-1">Un client naît avec son premier dossier. Sa fiche garde ce qu’il faut pour le devis et la facture.</p>
       {clients.length > 0 ? (

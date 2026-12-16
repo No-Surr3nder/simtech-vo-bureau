@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { Panneaux } from '@/components/Panneaux';
 import { RetourPlus } from '@/components/RetourPlus';
 import { ListeRepertoire } from '@/components/repertoire/ListeRepertoire';
 import { exigerBureau } from '@/lib/membres/courant';
 import { lireRepertoire } from '@/lib/repertoire/lecture';
+import { BoutonNouveau } from '@/components/Elements';
 
 /** Sur ordinateur : la liste à gauche, la fiche ouverte à droite. Sur téléphone : l'une ou l'autre. */
 export default function LayoutRepertoire({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ async function Liste() {
       <RetourPlus />
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Répertoire</h1>
-        <Link href="/repertoire/nouveau" className="bouton bouton-principal bouton-petit">Nouveau contact</Link>
+        <BoutonNouveau href="/repertoire/nouveau">Nouvelle fiche</BoutonNouveau>
       </div>
       <p className="meta mt-1">Clients, collègues, partenaires, marques : tous ceux à qui le bureau écrit.</p>
       <ListeRepertoire personnes={personnes} />

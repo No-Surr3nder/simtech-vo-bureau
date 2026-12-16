@@ -8,6 +8,7 @@ import { compteurs, conversations, quandReleve } from '@/lib/courrier/format';
 import { compterATraiter, lireCourrier, lireMaBoite } from '@/lib/courrier/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { aujourdhuiParis } from '@/lib/taches/dates';
+import { BoutonNouveau } from '@/components/Elements';
 
 export default function LayoutBoite({ children }: { children: React.ReactNode }) {
   return (
@@ -26,7 +27,7 @@ async function Liste() {
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Messages</h1>
-        <Link href="/boite/nouveau" className="bouton bouton-secondaire bouton-petit">Nouveau mail</Link>
+        <BoutonNouveau href="/boite/nouveau">Nouveau mail</BoutonNouveau>
       </div>
       <OngletsMessages actif="boite" aTraiter={aTraiter} mesATraiter={compteurs(liste, moi.id).a_traiter} />
       {!boite

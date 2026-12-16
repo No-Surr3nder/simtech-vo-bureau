@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { ListeCourrier } from '@/components/courrier/ListeCourrier';
 import { OngletsMessages } from '@/components/courrier/OngletsMessages';
 import { Panneaux } from '@/components/Panneaux';
@@ -7,6 +6,7 @@ import { compteurs, conversations, quandReleve } from '@/lib/courrier/format';
 import { compterATraiter, lireCourrier, lireDernierReleve } from '@/lib/courrier/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { aujourdhuiParis } from '@/lib/taches/dates';
+import { BoutonNouveau } from '@/components/Elements';
 
 export default function LayoutCourrier({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ async function Liste() {
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Messages</h1>
-        <Link href="/courrier/nouveau" className="bouton bouton-secondaire bouton-petit">Nouveau mail</Link>
+        <BoutonNouveau href="/courrier/nouveau">Nouveau mail</BoutonNouveau>
       </div>
       <OngletsMessages actif="courrier" aTraiter={compteurs(liste, moi.id).a_traiter} mesATraiter={mesATraiter} />
       <p className="meta mt-3">

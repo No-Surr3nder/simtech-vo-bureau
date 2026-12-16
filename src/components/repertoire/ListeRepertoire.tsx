@@ -55,7 +55,7 @@ export function ListeRepertoire({ personnes }: { personnes: Personne[] }) {
                       <span className="block truncate font-semibold">{nomComplet(p)}</span>
                       <span className="block truncate text-sm text-doux">{sousTitre(p) || LIBELLES_CATEGORIE[p.categorie].une}</span>
                     </span>
-                    <Icone nom="chevron" className="size-4 text-[#c7c7cc]" />
+                    <Icone nom="chevron" className="size-4 text-[var(--chevron)]" />
                   </Link>
                 </li>
               ))}

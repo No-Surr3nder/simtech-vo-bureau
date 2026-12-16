@@ -13,7 +13,7 @@ export function LignePointDevis({ point }: { point: PointARegler }) {
           <b className="block font-semibold">{point.titre}</b>
           {point.detail && <span className="block truncate text-sm text-doux">{SORTE[point.id.split(':')[0]] ?? 'Devis'} · {point.detail}</span>}
         </span>
-        <Icone nom="chevron" className="size-4 text-[#c7c7cc]" />
+        <Icone nom="chevron" className="size-4 text-[var(--chevron)]" />
       </Link>
     </li>
   );

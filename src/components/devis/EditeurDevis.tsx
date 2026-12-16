@@ -426,7 +426,7 @@ export function EditeurDevis({ devis, dossier, formation, prestations, suggestio
                   <span className="block font-semibold">{p.titre}<span className="sr-only">{p.ok ? ' : fait' : ' : à régler'}</span></span>
                   {p.detail && <span className="block text-sm text-doux">{p.detail}</span>}
                 </span>
-                {p.lien && <Icone nom="chevron" className="size-4 text-[#c7c7cc]" />}
+                {p.lien && <Icone nom="chevron" className="size-4 text-[var(--chevron)]" />}
               </>
             );
             return <li key={p.cle}>{p.lien ? <Link href={p.lien} className="ligne">{contenu}</Link> : <div className="ligne">{contenu}</div>}</li>;

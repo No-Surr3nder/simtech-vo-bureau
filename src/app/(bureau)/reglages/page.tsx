@@ -38,16 +38,9 @@ export default async function Reglages() {
         <>
           <TitreSection>L’asso</TitreSection>
           <Liste>
-            <Ligne titre="Membres" detail={membre.estAdmin ? 'L’annuaire, et tu gères les accès' : 'L’annuaire du bureau et des formateurs'} href="/membres" />
             <Ligne titre="L’asso" detail="Identité, mention TVA, assurance, décharge" href="/reglages/asso" />
             <Ligne titre="Catalogue des prestations" detail="Les prix votés, repris par les devis" href="/reglages/catalogue" />
             <Ligne titre="Frais de déplacement" detail="Forfaits votés, taux au km" href="/reglages/deplacement" />
-          </Liste>
-          <TitreSection>Outils</TitreSection>
-          <Liste>
-            <Ligne titre="Testeurs SimFlow" detail="Inviter, suivre par SDIS, lire les retours" href="/simflow" />
-            <Ligne titre="Notifications OpsFlow" detail="Prévenir les téléphones abonnés" href="/opsflow" />
-            <Ligne titre="Statistiques" detail="Le site, SimFlow et OpsFlow : qui vient, ce qui sert" href="/statistiques" />
           </Liste>
         </>
       )}

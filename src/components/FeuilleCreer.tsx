@@ -11,9 +11,10 @@ const CHOIX = [
   { href: '/messages/nouveau', titre: 'Un message', detail: 'À quelques membres ; pour tous, « Général »', icone: 'message' as const },
   { href: '/repertoire/nouveau', titre: 'Un contact', detail: 'Un collègue, une marque, un partenaire : au répertoire', icone: 'repertoire' as const },
   { href: '/courrier/nouveau', titre: 'Un mail', detail: 'À un SDIS, un partenaire : de contact@ ou de ta boîte', icone: 'enveloppe' as const },
+  { href: '/frais/nouveau', titre: 'Un frais', detail: 'Péage, essence, repas : la photo du ticket', icone: 'euro' as const },
 ];
 
-/** Le bouton « + » du milieu, sur téléphone : il ouvre le choix de ce qu'on crée. */
+/** Le bouton « Créer » flottant, sur téléphone : il ouvre le choix de ce qu'on crée. */
 export function BoutonCreer({ libelle }: { libelle: string }) {
   const [ouvert, setOuvert] = useState(false);
   const premier = useRef<HTMLAnchorElement>(null);

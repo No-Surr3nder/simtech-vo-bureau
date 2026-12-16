@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { entreesPour, estActive, montrerCreer, ongletsPour, outilsPour } from './roles';
 
 describe('menus', () => {
-  it('donne huit entrées au bureau, et sur téléphone cinq onglets égaux, Plus au bout', () => {
-    expect(entreesPour('president').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Répertoire', 'Argent', 'Documents', 'Membres']);
+  it('donne neuf entrées au bureau, et sur téléphone cinq onglets égaux, Plus au bout', () => {
+    expect(entreesPour('president').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Tâches', 'Répertoire', 'Argent', 'Documents', 'Membres']);
     expect(ongletsPour('tresorier').map((e) => e.libelle)).toEqual(['Accueil', 'Dossiers', 'Messages', 'Agenda', 'Plus']);
   });
 
@@ -24,8 +24,10 @@ describe('menus', () => {
     expect(estActive('/', '/dossiers')).toBe(false);
     expect(estActive('/dossiers', '/dossiers/42')).toBe(true);
     expect(estActive('/dossiers', '/dossiersx')).toBe(false);
-    // Les tâches prolongent l'accueil.
-    expect(estActive('/', '/taches/0f8c')).toBe(true);
+    // Sur téléphone, les tâches prolongent l'accueil ; sur ordinateur, elles ont leur entrée.
+    expect(estActive('/', '/taches/0f8c', true)).toBe(true);
+    expect(estActive('/', '/taches/0f8c')).toBe(false);
+    expect(estActive('/taches', '/taches/0f8c')).toBe(true);
     // Plus reste allumé sur les pages qu'il range.
     expect(estActive('/plus', '/simflow')).toBe(true);
     expect(estActive('/plus', '/membres/0f8c')).toBe(true);

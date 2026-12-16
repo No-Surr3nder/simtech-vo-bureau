@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { OngletsMessages } from '@/components/courrier/OngletsMessages';
 import { ListeFils } from '@/components/messages/ListeFils';
 import { compterATraiter } from '@/lib/courrier/lecture';
@@ -8,6 +7,7 @@ import { exigerMembre } from '@/lib/membres/courant';
 import { lireFils } from '@/lib/messages/lecture';
 import { estDuBureau } from '@/lib/roles';
 import { aujourdhuiParis } from '@/lib/taches/dates';
+import { BoutonNouveau } from '@/components/Elements';
 
 export default function LayoutMessages({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ async function Liste() {
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titre-page">Messages</h1>
-        {bureau && <Link href="/messages/nouveau" className="bouton bouton-principal bouton-petit">+ Nouvelle discussion</Link>}
+        {bureau && <BoutonNouveau href="/messages/nouveau">Nouvelle discussion</BoutonNouveau>}
       </div>
       {bureau && <OngletsMessages actif="messages" aTraiter={aTraiter} mesATraiter={mesATraiter} />}
       {fils.length === 0

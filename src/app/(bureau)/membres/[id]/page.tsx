@@ -73,7 +73,7 @@ export default async function FicheMembre({ params }: PageProps<'/membres/[id]'>
       )}
       {sessions.length > 0 && (
         <>
-          <TitreSection>Ses sessions</TitreSection>
+          <TitreSection>Ses formations</TitreSection>
           <ul className="liste">
             {sessions.map((s) => (
               <li key={s.id}>
