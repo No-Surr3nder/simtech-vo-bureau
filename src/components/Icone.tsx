@@ -1,6 +1,6 @@
 import type { Icone as NomIcone } from '@/lib/roles';
 
-export type NomTrace = NomIcone | 'chevron' | 'sortie' | 'cloche' | 'chercher' | 'tache' | 'fleche' | 'telephone' | 'client' | 'coche' | 'croix' | 'enveloppe' | 'trombone' | 'cadenas' | 'crayon';
+export type NomTrace = NomIcone | 'chevron' | 'sortie' | 'cloche' | 'chercher' | 'tache' | 'fleche' | 'telephone' | 'client' | 'coche' | 'croix' | 'enveloppe' | 'trombone' | 'cadenas' | 'crayon' | 'telecharger';
 
 const TRACES: Record<NomTrace, string> = {
   maison: 'M3 11l9-7 9 7M5 10v10h14V10',
@@ -31,6 +31,7 @@ const TRACES: Record<NomTrace, string> = {
   graphique: 'M4 20.5h16M6.5 17v-5M11 17V7M15.5 17v-8M20 17V4.5',
   repertoire: 'M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11zM4.5 7.5h3M4.5 12h3M4.5 16.5h3M12.5 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4',
   crayon: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17zM13.5 8.5l2 2',
+  telecharger: 'M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 19.5h14',
   trombone: 'M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4',
 };
 

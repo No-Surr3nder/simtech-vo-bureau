@@ -51,9 +51,10 @@ export async function prenomTresorier(): Promise<string | null> {
   return (data?.prenom as string | undefined) ?? null;
 }
 
-/** Un lien de 5 minutes vers le justificatif (la base vérifie le droit de le lire). */
-export async function lienJustificatif(chemin: string): Promise<string | null> {
+/** Un lien de 5 minutes vers le justificatif (la base vérifie le droit de le lire) ; « telecharger » le fait télécharger. */
+export async function lienJustificatif(chemin: string, telecharger = false): Promise<string | null> {
   const supabase = await supabaseServeur();
-  const { data } = await supabase.storage.from('justificatifs').createSignedUrl(chemin, 300);
+  const nom = `justificatif${chemin.slice(chemin.lastIndexOf('.'))}`;
+  const { data } = await supabase.storage.from('justificatifs').createSignedUrl(chemin, 300, telecharger ? { download: nom } : undefined);
   return data?.signedUrl ?? null;
 }

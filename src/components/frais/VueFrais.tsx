@@ -10,10 +10,10 @@ import { TraiterFrais } from './TraiterFrais';
 
 const TON = { envoye: 'etat-attente', rembourse: 'etat-fini', refuse: 'etat-retard' } as const;
 
-interface Props { frais: Frais; moi: string; aujourdhui: string; traite: boolean; justificatif: string | null; bureau: boolean; envoye: boolean }
+interface Props { frais: Frais; moi: string; aujourdhui: string; traite: boolean; justificatif: string | null; aTelecharger?: string | null; bureau: boolean; envoye: boolean }
 
 /** Un frais ouvert : le montant, le ticket, où il en est ; le geste qui va avec la personne. */
-export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, bureau, envoye }: Props) {
+export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTelecharger = null, bureau, envoye }: Props) {
   const mien = f.membre.id === moi;
   const peutTraiter = traite && !mien;
   const pdf = f.justificatif.endsWith('.pdf');
@@ -46,6 +46,7 @@ export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, bure
             </a>
           )
       ) : <p className="carte p-4 text-doux">Le justificatif ne répond pas. Réessaie dans un instant.</p>}
+      {aTelecharger && <p className="mt-3"><a href={aTelecharger} download className="bouton bouton-secondaire bouton-petit">Télécharger</a></p>}
 
       {f.etat === 'envoye' && mien && (
         <div className="mt-8">

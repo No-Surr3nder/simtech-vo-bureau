@@ -647,6 +647,8 @@
   .ligne-support { flex-wrap: wrap; }
   /* Sur téléphone, les gestes passent sous le titre plutôt que de l'écraser. */
   .ligne-support > a { flex: 1 1 220px; }
+  .bouton-telecharger { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9px; color: var(--doux); }
+  .bouton-telecharger:hover { background: var(--neutre-fond); color: var(--encre); }
   .actions-support { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; margin-left: auto; }
   .sur-telephone { color: var(--vert); font-weight: 600; }
   .bandeau-hors-ligne { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: var(--ambre-fond); color: var(--ambre); font-size: 14px; font-weight: 600; }

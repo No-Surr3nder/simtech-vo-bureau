@@ -1,3 +1,4 @@
+import { BoutonTelecharger } from '@/components/BoutonTelecharger';
 import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { Icone } from '@/components/Icone';
@@ -24,6 +25,7 @@ export function BlocSupportsFormation({ evenement, choisis, bibliotheque, modifi
                 <span className="block truncate font-semibold">{s.titre}</span>
                 <span className="block text-sm text-doux">{sorteFichier(s.nomFichier, s.typeMime)} · {tailleLisible(s.taille)}</span>
               </a>
+              <BoutonTelecharger href={`/supports/${s.id}?telecharger`} nom={s.titre} />
               {modifiable && (
                 <form action={delierSupportAction.bind(null, evenement, s.id)}>
                   <button type="submit" className="lien-discret" aria-label={`Retirer ${s.titre} de cette formation`}>Retirer</button>
