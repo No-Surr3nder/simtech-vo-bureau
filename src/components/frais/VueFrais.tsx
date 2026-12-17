@@ -22,7 +22,7 @@ export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTel
       <Link href={bureau && !mien ? '/argent' : '/frais'} className="retour">‹ {bureau && !mien ? 'Argent' : 'Mes frais'}</Link>
       {envoye && (
         <p className="bandeau-succes mt-3" role="status">
-          {f.etat === 'don' ? 'Merci : ce frais est un don à l’asso. Le trésorier est prévenu.' : 'Envoyé. Le trésorier est prévenu ; tu le seras quand ce sera remboursé.'}
+          {f.etat === 'don' ? 'Merci : ce frais est un don à l’asso. Le bureau est prévenu.' : 'Envoyé. Ceux qui remboursent sont prévenus ; tu le seras quand ce sera remboursé.'}
         </p>
       )}
       <p className="meta mt-3 flex items-center gap-2"><span className={`etat ${TON[f.etat]}`}>{etatFrais(f)}</span>{!mien && <span>frais de {f.membre.prenom}</span>}</p>
@@ -39,7 +39,7 @@ export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTel
           <button type="submit" className="lien-discret">Annuler : remettre en attente</button>
         </form>
       )}
-      {f.etat === 'envoye' && mien && traite && <p className="mt-4 text-sm text-doux">Tes propres frais : un autre administrateur ou le trésorier les rembourse.</p>}
+      {f.etat === 'envoye' && mien && traite && <p className="mt-4 text-sm text-doux">Tes propres frais : un autre membre qui rembourse (trésorier ou administrateur) s’en occupe.</p>}
 
       <TitreSection>Justificatif</TitreSection>
       {!f.justificatif ? (
@@ -58,13 +58,13 @@ export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTel
       {f.etat === 'envoye' && mien && (
         <form action={donnerFraisAction.bind(null, f.id)} className="carte mt-8 grid gap-2 p-4">
           <p className="font-semibold">Tu ne veux pas être remboursé ?</p>
-          <p className="text-sm text-doux">Laisse ce frais à l’asso : il compte comme un don, le trésorier est prévenu et peut le remettre en attente.</p>
+          <p className="text-sm text-doux">Laisse ce frais à l’asso : il compte comme un don. Le bureau est prévenu et peut le remettre en attente.</p>
           <button type="submit" className="bouton bouton-secondaire bouton-petit justify-self-start">En faire un don à l’asso</button>
         </form>
       )}
       {f.etat === 'envoye' && mien && (
         <div className="mt-8">
-          <SupprimerPourDeBon quoi="ce frais" explication="Une erreur, un doublon ? Le frais et sa photo sont retirés ; le trésorier ne le verra plus."
+          <SupprimerPourDeBon quoi="ce frais" explication="Une erreur, un doublon ? Le frais et sa photo sont retirés ; personne ne le remboursera."
             supprimer={annulerFraisAction.bind(null, f.id)} />
         </div>
       )}

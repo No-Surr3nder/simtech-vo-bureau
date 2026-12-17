@@ -47,7 +47,7 @@ export default async function MesFrais() {
       {frais.length === 0 && (
         <div className="carte mt-6 p-5">
           <p className="font-semibold">Aucun frais.</p>
-          <p className="mt-1 text-doux">Un péage, un plein, un repas pour l’asso ? Prends le ticket en photo : le trésorier est prévenu, et tu sais quand c’est remboursé.</p>
+          <p className="mt-1 text-doux">Un péage, un plein, un repas pour l’asso ? Prends le ticket en photo : le bureau est prévenu, et tu sais quand c’est remboursé.</p>
         </div>
       )}
     </div>

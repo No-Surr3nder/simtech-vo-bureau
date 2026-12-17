@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from 'react';
 import { refuserFraisAction, rembourserFraisAction, type Resultat } from '@/lib/frais/actions';
 
-/** Pour le trésorier : un geste principal (« Remboursé »), et « Ne pas rembourser » avec le motif. */
+/** Pour qui rembourse (trésorier ou administrateur) : un geste principal (« Remboursé »), et « Ne pas rembourser » avec le motif. */
 export function TraiterFrais({ frais, prenom }: { frais: string; prenom: string }) {
   const [refus, setRefus] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);

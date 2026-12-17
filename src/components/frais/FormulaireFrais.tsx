@@ -10,14 +10,13 @@ interface Props {
   aujourdhui: string;
   sessions: { id: string; titre: string; quand: string }[];
   sessionChoisie: string | null;
-  tresorier: string | null;
 }
 
 /**
  * Un frais en photo : le ticket, le montant, ce que c'est, la session. Un seul bouton : l'envoyer.
- * Sans ticket (perdu, péage sans ticket), on dit pourquoi : le trésorier le voit.
+ * Sans ticket (perdu, péage sans ticket), on dit pourquoi : ceux qui remboursent le voient.
  */
-export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, tresorier }: Props) {
+export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie }: Props) {
   const [fichier, setFichier] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -59,7 +58,7 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
           <label className="etiquette" htmlFor="sans_justificatif">Pas de justificatif : pourquoi ?</label>
           <input id="sans_justificatif" name="sans_justificatif" required minLength={3} maxLength={300} autoFocus
                  placeholder="Ticket perdu, péage sans ticket…" className="champ" />
-          <p className="text-sm text-doux">Le trésorier le verra. Si tu as une autre trace (relevé de carte, mail), garde-la.</p>
+          <p className="text-sm text-doux">Ceux qui remboursent le verront. Si tu as une autre trace (relevé de carte, mail), garde-la.</p>
           <button type="button" className="lien-discret justify-self-start" onClick={() => setSansTicket(false)}>J’ai un justificatif</button>
         </div>
       ) : (
@@ -124,7 +123,7 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
 
       {erreur && <p role="alert" className="erreur">{erreur}</p>}
       <button type="submit" className="bouton bouton-principal bouton-large" disabled={enCours}>
-        {enCours ? 'Envoi…' : don ? 'Enregistrer le don' : tresorier ? `Envoyer à ${tresorier}` : 'Envoyer au trésorier'}
+        {enCours ? 'Envoi…' : don ? 'Enregistrer le don' : 'Envoyer pour remboursement'}
       </button>
     </form>
   );

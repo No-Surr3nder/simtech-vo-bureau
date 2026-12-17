@@ -68,14 +68,17 @@ do $$ begin
   exception when no_data_found then null; end;
 end $$;
 
--- Le trésorier a été prévenu (pas l'administrateur, puisqu'il y a un trésorier).
+-- Tous ceux qui remboursent sont prévenus : le trésorier et l'administrateur (les remboursements se partagent).
 reset role;
 do $$ begin
   if not exists (select 1 from public.notifications where membre = '00000000-0000-4000-8000-00000000d002' and lien = '/frais/' || current_setting('test.f1') and categorie = 'frais') then
     raise exception 'ECHEC : trésorier non prévenu';
   end if;
-  if exists (select 1 from public.notifications where membre = '00000000-0000-4000-8000-00000000d001' and lien = '/frais/' || current_setting('test.f1')) then
-    raise exception 'ECHEC : administrateur prévenu alors qu''il y a un trésorier';
+  if not exists (select 1 from public.notifications where membre = '00000000-0000-4000-8000-00000000d001' and lien = '/frais/' || current_setting('test.f1')) then
+    raise exception 'ECHEC : administrateur non prévenu';
+  end if;
+  if exists (select 1 from public.notifications where membre = '00000000-0000-4000-8000-00000000d004' and lien = '/frais/' || current_setting('test.f1')) then
+    raise exception 'ECHEC : un formateur prévenu d''un frais';
   end if;
 end $$;
 set local role authenticated;
