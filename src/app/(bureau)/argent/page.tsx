@@ -28,7 +28,10 @@ export default async function Argent() {
       <RetourPlus />
       <div className="flex items-end justify-between gap-4">
         <h1 className="titre-page">Argent</h1>
-        <Link href="/frais" className="bouton bouton-secondaire">Mes frais</Link>
+        <div className="flex gap-2">
+          <Link href="/compta" className="bouton bouton-secondaire">Compta</Link>
+          <Link href="/frais" className="bouton bouton-secondaire">Mes frais</Link>
+        </div>
       </div>
       <Solde banque={banque} admin={moi.estAdmin} />
 
