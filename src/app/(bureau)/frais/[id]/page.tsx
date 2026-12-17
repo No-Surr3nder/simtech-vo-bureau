@@ -19,6 +19,6 @@ export default async function PageFrais({ params, searchParams }: PageProps<'/fr
   const [justificatif, aTelecharger] = chemin ? await Promise.all([lienJustificatif(chemin), lienJustificatif(chemin, true)]) : [null, null];
   return (
     <VueFrais frais={frais} moi={moi.id} aujourdhui={aujourdhuiParis()} traite={traite} justificatif={justificatif} aTelecharger={aTelecharger}
-      bureau={estDuBureau(moi.role)} envoye={envoye === '1' && frais.membre.id === moi.id && frais.etat === 'envoye'} />
+      bureau={estDuBureau(moi.role)} envoye={envoye === '1' && frais.membre.id === moi.id && (frais.etat === 'envoye' || frais.etat === 'don')} />
   );
 }

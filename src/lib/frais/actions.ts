@@ -12,7 +12,7 @@ import { CATEGORIES_FRAIS } from './types';
 export interface Resultat { erreur?: string }
 
 const MESSAGES: Record<string, string> = {
-  '42501': 'Ce geste est réservé au trésorier, et jamais pour ses propres frais.',
+  '42501': 'Ce geste est réservé au trésorier et aux administrateurs, et jamais pour ses propres frais.',
   P0002: 'Ce frais n’existe plus, ou il est déjà traité.',
   '22023': 'Vérifie la date : elle ne peut pas être à venir.',
   '23505': 'Ce justificatif est déjà envoyé.',
@@ -36,7 +36,7 @@ const schema = z.object({
 });
 
 /**
- * Envoyer le frais au trésorier : avec son justificatif (déjà dans le tiroir), ou sans, avec la raison
+ * Envoyer le frais pour remboursement (trésorier et administrateurs prévenus) : avec son justificatif (déjà dans le tiroir), ou sans, avec la raison
  * (ticket perdu, péage sans ticket…).
  */
 export async function declarerFraisAction(chemin: string | null, form: FormData): Promise<Resultat> {
@@ -57,6 +57,7 @@ export async function declarerFraisAction(chemin: string | null, form: FormData)
   const { data, error } = await supabase.rpc('declarer_frais', {
     p_justificatif: chemin, p_montant: v.data.montant, p_categorie: v.data.categorie, p_le: v.data.le,
     p_evenement: v.data.session || null, p_note: v.data.note, p_sans_justificatif: chemin === null ? sans : null,
+    p_don: form.get('don') === 'on',
   });
   if (error) {
     await effacer();
@@ -64,6 +65,16 @@ export async function declarerFraisAction(chemin: string | null, form: FormData)
   }
   pousserApres();
   redirect(`/frais/${data as string}?envoye=1`);
+}
+
+/** Laisser à l'asso un de ses frais en attente : un don, sans remboursement (le bureau est prévenu). */
+export async function donnerFraisAction(frais: string): Promise<void> {
+  if (!id.safeParse(frais).success) return;
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc('donner_frais', { p_id: frais });
+  if (error) console.error('Don d’un frais', error);
+  else pousserApres();
+  refresh();
 }
 
 /** Retirer un frais pas encore traité, et son justificatif. */

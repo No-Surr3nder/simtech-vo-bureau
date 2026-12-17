@@ -13,17 +13,21 @@ export function lireMontant(texte: string): number | null {
   return n > 0 && n <= 5000 ? n : null;
 }
 
-/** Les totaux de l'année d'une personne : ce qui est remboursé, ce qui attend. */
-export function totauxAnnee(frais: Frais[], membre: string, annee: string): { rembourse: number; enAttente: number } {
+/** Les totaux de l'année d'une personne : ce qui est remboursé, ce qui attend, ce qu'elle a laissé à l'asso. */
+export function totauxAnnee(frais: Frais[], membre: string, annee: string): { rembourse: number; enAttente: number; dons: number } {
   const siens = frais.filter((f) => f.membre.id === membre && f.le.startsWith(annee));
   const somme = (liste: Frais[]) => Math.round(liste.reduce((t, f) => t + f.montant, 0) * 100) / 100;
-  return { rembourse: somme(siens.filter((f) => f.etat === 'rembourse')), enAttente: somme(siens.filter((f) => f.etat === 'envoye')) };
+  return {
+    rembourse: somme(siens.filter((f) => f.etat === 'rembourse')), enAttente: somme(siens.filter((f) => f.etat === 'envoye')),
+    dons: somme(siens.filter((f) => f.etat === 'don')),
+  };
 }
 
-/** « En attente », « Remboursé le 12 déc. », « Non remboursé ». */
+/** « En attente », « Remboursé le 12 déc. », « Non remboursé », « Don à l'asso ». */
 export function etatFrais(f: Pick<Frais, 'etat' | 'remboursele'>): string {
   if (f.etat === 'envoye') return 'En attente';
   if (f.etat === 'refuse') return 'Non remboursé';
+  if (f.etat === 'don') return 'Don à l’asso';
   if (!f.remboursele) return 'Remboursé';
   const le = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${f.remboursele}T12:00:00Z`));
   return `Remboursé le ${le}`;

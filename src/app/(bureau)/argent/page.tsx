@@ -34,7 +34,7 @@ export default async function Argent() {
 
       <AEncaisser factures={factures} rapprochements={rapprochements} aujourdhui={aujourdhui} />
 
-      <TitreSection>À rembourser {aRembourser.length > 0 && <span className="sous-titre">{euros(totalFrais)} · {traite ? 'à toi de jouer' : 'le trésorier est prévenu'}</span>}</TitreSection>
+      <TitreSection>À rembourser {aRembourser.length > 0 && <span className="sous-titre">{euros(totalFrais)} · {traite ? 'à toi de jouer' : 'trésorier et administrateurs sont prévenus'}</span>}</TitreSection>
       {aRembourser.length > 0
         ? <ul className="liste">{aRembourser.map((f) => <LigneFrais key={f.id} frais={f} aujourdhui={aujourdhui} avecPrenom moi={moi.id} />)}</ul>
         : <p className="carte p-4 text-doux">Rien à rembourser. Les frais envoyés par les membres et les formateurs arrivent ici.</p>}

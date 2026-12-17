@@ -4,7 +4,8 @@ export const LIBELLES_FRAIS: Record<CategorieFrais, string> = {
   carburant: 'Carburant', peage: 'Péage', repas: 'Repas', hebergement: 'Hébergement', transport: 'Transport', autre: 'Autre',
 };
 
-export type EtatFrais = 'envoye' | 'rembourse' | 'refuse';
+/** « don » : le membre ne demande pas de remboursement, il laisse le frais à l'asso. */
+export type EtatFrais = 'envoye' | 'rembourse' | 'refuse' | 'don';
 
 /** Un frais avancé, avec son justificatif (photo ou PDF dans le tiroir « justificatifs »), ou la raison de son absence. */
 export interface Frais {

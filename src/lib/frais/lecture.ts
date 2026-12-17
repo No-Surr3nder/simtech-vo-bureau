@@ -44,13 +44,6 @@ export async function traiteLesFrais(): Promise<boolean> {
   return data === true;
 }
 
-/** Le prénom du trésorier, pour « Envoyer à Vincent ». */
-export async function prenomTresorier(): Promise<string | null> {
-  const supabase = await supabaseServeur();
-  const { data } = await supabase.from('membres').select('prenom').eq('role', 'tresorier').eq('actif', true).limit(1).maybeSingle();
-  return (data?.prenom as string | undefined) ?? null;
-}
-
 /** Un lien de 5 minutes vers le justificatif (la base vérifie le droit de le lire) ; « telecharger » le fait télécharger. */
 export async function lienJustificatif(chemin: string, telecharger = false): Promise<string | null> {
   const supabase = await supabaseServeur();

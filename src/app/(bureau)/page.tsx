@@ -169,7 +169,7 @@ export default async function Accueil() {
 }
 
 /** Pour un formateur : ses frais de l'année, et le geste pour en envoyer un. */
-function TesFrais({ totaux, annee }: { totaux: { rembourse: number; enAttente: number }; annee: string }) {
+function TesFrais({ totaux, annee }: { totaux: { rembourse: number; enAttente: number; dons: number }; annee: string }) {
   return (
     <>
       <TitreSection lien={{ href: '/frais', libelle: 'Mes frais' }}>{`Tes frais ${annee}`}</TitreSection>

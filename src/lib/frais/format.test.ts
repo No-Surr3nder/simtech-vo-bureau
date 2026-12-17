@@ -22,11 +22,12 @@ describe('frais', () => {
     expect(etatFrais(frais({}))).toBe('En attente');
     expect(etatFrais(frais({ etat: 'rembourse', remboursele: '2026-12-12' }))).toBe('Remboursé le 12 déc.');
     expect(etatFrais(frais({ etat: 'refuse' }))).toBe('Non remboursé');
+    expect(etatFrais(frais({ etat: 'don' }))).toBe('Don à l’asso');
   });
   it('fait les totaux de l’année d’une personne', () => {
     const liste = [frais({ id: 'a', etat: 'rembourse' }), frais({ id: 'b', montant: 10 }), frais({ id: 'c', le: '2025-12-01', etat: 'rembourse' }),
-      frais({ id: 'd', membre: { id: 'q', prenom: 'Marie' } }), frais({ id: 'e', etat: 'refuse' })];
-    expect(totauxAnnee(liste, 'p', '2026')).toEqual({ rembourse: 42.5, enAttente: 10 });
+      frais({ id: 'd', membre: { id: 'q', prenom: 'Marie' } }), frais({ id: 'e', etat: 'refuse' }), frais({ id: 'g', montant: 8, etat: 'don' })];
+    expect(totauxAnnee(liste, 'p', '2026')).toEqual({ rembourse: 42.5, enAttente: 10, dons: 8 });
   });
   it('donne au trésorier un point par personne, jamais pour ses propres frais', () => {
     const liste = [frais({ id: 'a' }), frais({ id: 'b', montant: 7.5, categorie: 'repas' }), frais({ id: 'c', membre: { id: 't', prenom: 'Vincent' } }),

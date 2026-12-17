@@ -62,7 +62,7 @@ export function FicheSession({ session: s, moi, aujourdhui, supports }: { sessio
         <Link href={`/frais/nouveau?session=${s.id}`} className="ligne-point mt-6 carte">
           <span className="min-w-0 flex-1">
             <b className="block font-semibold">Un frais pour cette session ?</b>
-            <span className="block text-sm text-doux">Péage, carburant, repas : le ticket en photo, au trésorier.</span>
+            <span className="block text-sm text-doux">Péage, carburant, repas : le ticket en photo, pour remboursement.</span>
           </span>
           <span aria-hidden="true" className="text-doux">›</span>
         </Link>

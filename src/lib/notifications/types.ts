@@ -10,7 +10,7 @@ export const DETAILS_CATEGORIE: Record<Categorie, string> = {
   taches: 'Une tâche pour toi, à prendre, finie, un mot laissé',
   agenda: 'Réunion ou formation ajoutée, déplacée, annulée ; rappel la veille',
   messages: 'Un message dans tes discussions',
-  frais: 'Un frais à rembourser (trésorier), ou le tien remboursé',
+  frais: 'Un frais à rembourser (trésorier, administrateurs), ou le tien remboursé',
 };
 
 export interface Notification {
