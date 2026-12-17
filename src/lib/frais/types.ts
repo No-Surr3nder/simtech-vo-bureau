@@ -6,7 +6,7 @@ export const LIBELLES_FRAIS: Record<CategorieFrais, string> = {
 
 export type EtatFrais = 'envoye' | 'rembourse' | 'refuse';
 
-/** Un frais avancé, avec son justificatif (photo ou PDF dans le tiroir « justificatifs »). */
+/** Un frais avancé, avec son justificatif (photo ou PDF dans le tiroir « justificatifs »), ou la raison de son absence. */
 export interface Frais {
   id: string;
   membre: { id: string; prenom: string };
@@ -15,7 +15,9 @@ export interface Frais {
   le: string;
   session: { id: string; titre: string } | null;
   note: string | null;
-  justificatif: string;
+  justificatif: string | null;
+  /** Pourquoi il n'y a pas de justificatif (ticket perdu, péage sans ticket…). */
+  sansJustificatif: string | null;
   etat: EtatFrais;
   envoyeLe: string;
   traitePar: string | null;

@@ -13,11 +13,15 @@ interface Props {
   tresorier: string | null;
 }
 
-/** Un frais en photo : le ticket, le montant, ce que c'est, la session. Un seul bouton : l'envoyer. */
+/**
+ * Un frais en photo : le ticket, le montant, ce que c'est, la session. Un seul bouton : l'envoyer.
+ * Sans ticket (perdu, péage sans ticket), on dit pourquoi : le trésorier le voit.
+ */
 export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, tresorier }: Props) {
   const [fichier, setFichier] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [sansTicket, setSansTicket] = useState(false);
   const [enCours, demarrer] = useTransition();
 
   const choisir = (f: File | undefined) => {
@@ -29,7 +33,15 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
   const envoyer = (evenement: React.FormEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const form = new FormData(evenement.currentTarget);
-    if (!fichier) return setErreur('Ajoute la photo du ticket : le trésorier en a besoin.');
+    if (sansTicket) {
+      demarrer(async () => {
+        setErreur(null);
+        const r = await declarerFraisAction(null, form);
+        if (r?.erreur) setErreur(r.erreur);
+      });
+      return;
+    }
+    if (!fichier) return setErreur('Ajoute la photo du ticket, ou dis pourquoi il n’y en a pas.');
     demarrer(async () => {
       setErreur(null);
       const depot = await deposerJustificatif(fichier, membre);
@@ -41,14 +53,28 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
 
   return (
     <form onSubmit={envoyer} className="formulaire-frais">
-      <label className={`photo-ticket ${apercu ? 'avec-photo' : ''}`}>
-        {apercu
-          // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), jamais envoyé tel quel
-          ? <img src={apercu} alt="Le ticket choisi" />
-          : <span>{fichier ? fichier.name : <><b>Photographier le ticket</b><small>ou choisir une photo, un PDF</small></>}</span>}
-        <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => choisir(e.target.files?.[0])} />
-      </label>
-      {fichier && <button type="button" className="lien-discret justify-self-start" onClick={() => choisir(undefined)}>Changer de photo</button>}
+      {sansTicket ? (
+        <div className="carte grid gap-2 p-4">
+          <label className="etiquette" htmlFor="sans_justificatif">Pas de justificatif : pourquoi ?</label>
+          <input id="sans_justificatif" name="sans_justificatif" required minLength={3} maxLength={300} autoFocus
+                 placeholder="Ticket perdu, péage sans ticket…" className="champ" />
+          <p className="text-sm text-doux">Le trésorier le verra. Si tu as une autre trace (relevé de carte, mail), garde-la.</p>
+          <button type="button" className="lien-discret justify-self-start" onClick={() => setSansTicket(false)}>J’ai un justificatif</button>
+        </div>
+      ) : (
+        <>
+          <label className={`photo-ticket ${apercu ? 'avec-photo' : ''}`}>
+            {apercu
+              // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), jamais envoyé tel quel
+              ? <img src={apercu} alt="Le ticket choisi" />
+              : <span>{fichier ? fichier.name : <><b>Photographier le ticket</b><small>ou choisir une photo, un PDF</small></>}</span>}
+            <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => choisir(e.target.files?.[0])} />
+          </label>
+          {fichier
+            ? <button type="button" className="lien-discret justify-self-start" onClick={() => choisir(undefined)}>Changer de photo</button>
+            : <button type="button" className="lien-discret justify-self-start" onClick={() => { setErreur(null); setSansTicket(true); }}>Pas de justificatif ?</button>}
+        </>
+      )}
 
       <label className="etiquette" htmlFor="montant">Montant</label>
       <div className="champ-euros-grand">
