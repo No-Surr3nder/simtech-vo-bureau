@@ -5,7 +5,7 @@ import type { Frais } from './types';
 
 const frais = (f: Partial<Frais>): Frais => ({
   id: 'f', membre: { id: 'p', prenom: 'Paul' }, montant: 42.5, categorie: 'peage', le: '2026-12-10', session: null, note: null,
-  justificatif: 'x', etat: 'envoye', envoyeLe: '2026-12-10T10:00:00Z', traitePar: null, remboursele: null, motifRefus: null, ...f,
+  justificatif: 'x', sansJustificatif: null, etat: 'envoye', envoyeLe: '2026-12-10T10:00:00Z', traitePar: null, remboursele: null, motifRefus: null, ...f,
 });
 
 describe('frais', () => {

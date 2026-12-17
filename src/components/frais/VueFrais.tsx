@@ -16,7 +16,7 @@ interface Props { frais: Frais; moi: string; aujourdhui: string; traite: boolean
 export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTelecharger = null, bureau, envoye }: Props) {
   const mien = f.membre.id === moi;
   const peutTraiter = traite && !mien;
-  const pdf = f.justificatif.endsWith('.pdf');
+  const pdf = f.justificatif?.endsWith('.pdf') ?? false;
   return (
     <div className="contenu contenu-etroit">
       <Link href={bureau && !mien ? '/argent' : '/frais'} className="retour">‹ {bureau && !mien ? 'Argent' : 'Mes frais'}</Link>
@@ -37,7 +37,9 @@ export function VueFrais({ frais: f, moi, aujourdhui, traite, justificatif, aTel
       {f.etat === 'envoye' && mien && traite && <p className="mt-4 text-sm text-doux">Tes propres frais : un autre administrateur ou le trésorier les rembourse.</p>}
 
       <TitreSection>Justificatif</TitreSection>
-      {justificatif ? (
+      {!f.justificatif ? (
+        <p className="alerte">Sans justificatif{f.sansJustificatif ? ` : ${f.sansJustificatif}` : ''}</p>
+      ) : justificatif ? (
         pdf ? <a href={justificatif} target="_blank" rel="noopener noreferrer" className="bouton bouton-secondaire">Ouvrir le PDF</a>
           : (
             <a href={justificatif} target="_blank" rel="noopener noreferrer" className="justificatif">

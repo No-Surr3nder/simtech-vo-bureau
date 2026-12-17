@@ -44,6 +44,16 @@ do $$ begin
     perform public.rembourser_frais(current_setting('test.f1')::uuid, null);
     raise exception 'ECHEC : F se rembourse';
   exception when insufficient_privilege then null; end;
+  -- Sans justificatif : seulement avec sa raison.
+  begin
+    perform public.declarer_frais(null, 10, 'peage', (now() at time zone 'Europe/Paris')::date, null, null, ' ');
+    raise exception 'ECHEC : frais sans justificatif ni raison';
+  exception when sqlstate 'BT020' then null; end;
+  perform set_config('test.f4', public.declarer_frais(null, 3.2, 'peage', (now() at time zone 'Europe/Paris')::date, null, null,
+    'Péage sans ticket')::text, true);
+  if (select sans_justificatif from public.frais where id = current_setting('test.f4')::uuid) <> 'Péage sans ticket' then
+    raise exception 'ECHEC : raison du frais sans justificatif';
+  end if;
 end $$;
 
 -- G (autre formateur) : ni le frais ni le ticket de F.
@@ -113,8 +123,14 @@ do $$ begin
   if public.annuler_frais(current_setting('test.f3')::uuid) <> '00000000-0000-4000-8000-00000000d003/00000000-0000-4000-8000-00000000e006/doublon.jpg' then
     raise exception 'ECHEC : justificatif à effacer';
   end if;
+  if public.annuler_frais(current_setting('test.f4')::uuid) is not null then
+    raise exception 'ECHEC : frais sans justificatif retiré';
+  end if;
   if (select count(*) from public.frais) <> 1 then raise exception 'ECHEC : frais retiré encore là'; end if;
 end $$;
 
+-- Les écritures de ces frais sont équilibrées (contrôles différés joués maintenant).
+reset role;
+set constraints all immediate;
 select 'ok : frais vérifiés' as resultat;
 rollback;

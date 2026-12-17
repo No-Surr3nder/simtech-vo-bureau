@@ -2,10 +2,10 @@ import 'server-only';
 import { supabaseServeur } from '@/lib/supabase/serveur';
 import type { CategorieFrais, EtatFrais, Frais } from './types';
 
-const CHAMPS = 'id, membre, montant, categorie, le, evenement, note, justificatif, etat, envoye_le, traite_par, rembourse_le, motif_refus';
+const CHAMPS = 'id, membre, montant, categorie, le, evenement, note, justificatif, sans_justificatif, etat, envoye_le, traite_par, rembourse_le, motif_refus';
 interface Ligne {
   id: string; membre: string; montant: number | string; categorie: CategorieFrais; le: string; evenement: string | null; note: string | null;
-  justificatif: string; etat: EtatFrais; envoye_le: string; traite_par: string | null; rembourse_le: string | null; motif_refus: string | null;
+  justificatif: string | null; sans_justificatif: string | null; etat: EtatFrais; envoye_le: string; traite_par: string | null; rembourse_le: string | null; motif_refus: string | null;
 }
 
 /**
@@ -29,7 +29,7 @@ export async function lireFrais(): Promise<Frais[]> {
   return (data as Ligne[]).map((l) => ({
     id: l.id, membre: { id: l.membre, prenom: prenoms.get(l.membre) ?? 'Un membre' }, montant: Number(l.montant), categorie: l.categorie,
     le: l.le, session: l.evenement ? { id: l.evenement, titre: titres.get(l.evenement) ?? 'Une session' } : null, note: l.note,
-    justificatif: l.justificatif, etat: l.etat, envoyeLe: l.envoye_le, traitePar: l.traite_par, remboursele: l.rembourse_le, motifRefus: l.motif_refus,
+    justificatif: l.justificatif, sansJustificatif: l.sans_justificatif, etat: l.etat, envoyeLe: l.envoye_le, traitePar: l.traite_par, remboursele: l.rembourse_le, motifRefus: l.motif_refus,
   }));
 }
 

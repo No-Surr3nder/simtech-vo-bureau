@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   P0002: 'Ce frais n’existe plus, ou il est déjà traité.',
   '22023': 'Vérifie la date : elle ne peut pas être à venir.',
   '23505': 'Ce justificatif est déjà envoyé.',
+  BT020: 'Dis pourquoi il n’y a pas de justificatif.',
   '23514': 'Vérifie le montant (5 000 € au plus) et la note (500 caractères au plus).',
 };
 const messageErreur = (code?: string) => (code && MESSAGES[code]) || 'Ça n’a pas marché. Réessaie dans un instant.';
@@ -34,24 +35,31 @@ const schema = z.object({
   note: z.string().trim().max(500, 'La note fait 500 caractères au plus.'),
 });
 
-/** Le justificatif est dans le tiroir : envoyer le frais au trésorier. */
-export async function declarerFraisAction(chemin: string, form: FormData): Promise<Resultat> {
-  if (!justificatif.safeParse(chemin).success) return { erreur: 'Ajoute la photo du ticket.' };
+/**
+ * Envoyer le frais au trésorier : avec son justificatif (déjà dans le tiroir), ou sans, avec la raison
+ * (ticket perdu, péage sans ticket…).
+ */
+export async function declarerFraisAction(chemin: string | null, form: FormData): Promise<Resultat> {
+  const sans = String(form.get('sans_justificatif') ?? '').trim().slice(0, 300);
+  if (chemin === null ? sans.length < 3 : !justificatif.safeParse(chemin).success) {
+    return { erreur: chemin === null ? 'Dis pourquoi il n’y a pas de justificatif.' : 'Ajoute la photo du ticket.' };
+  }
+  const supabase = await supabaseServeur();
+  const effacer = async () => { if (chemin) await supabase.storage.from('justificatifs').remove([chemin]); };
   const v = schema.safeParse({
     montant: String(form.get('montant') ?? ''), categorie: form.get('categorie'), le: String(form.get('le') ?? ''),
     session: String(form.get('session') ?? ''), note: String(form.get('note') ?? ''),
   });
-  const supabase = await supabaseServeur();
   if (!v.success) {
-    await supabase.storage.from('justificatifs').remove([chemin]);
+    await effacer();
     return { erreur: v.error.issues[0]?.message ?? messageErreur() };
   }
   const { data, error } = await supabase.rpc('declarer_frais', {
     p_justificatif: chemin, p_montant: v.data.montant, p_categorie: v.data.categorie, p_le: v.data.le,
-    p_evenement: v.data.session || null, p_note: v.data.note,
+    p_evenement: v.data.session || null, p_note: v.data.note, p_sans_justificatif: chemin === null ? sans : null,
   });
   if (error) {
-    await supabase.storage.from('justificatifs').remove([chemin]);
+    await effacer();
     return { erreur: messageErreur(error.code) };
   }
   pousserApres();
@@ -68,8 +76,10 @@ export async function annulerFraisAction(frais: string): Promise<void> {
     refresh();
     return;
   }
-  const retrait = await supabase.storage.from('justificatifs').remove([data as string]);
-  if (retrait.error) console.error('Effacement d’un justificatif', retrait.error);
+  if (typeof data === 'string') {
+    const retrait = await supabase.storage.from('justificatifs').remove([data]);
+    if (retrait.error) console.error('Effacement d’un justificatif', retrait.error);
+  }
   redirect('/frais');
 }
 

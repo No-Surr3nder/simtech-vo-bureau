@@ -126,7 +126,21 @@ do $$ begin
   if not exists (select 1 from public.rechercher((select numero from public.factures where id = current_setting('test.facture')::uuid)) where sorte = 'facture') then
     raise exception 'ECHEC : facture trouvée par son numéro';
   end if;
+  -- La compta : la vente et le paiement sont passés tout seuls, et lettrés au compte client.
+  if (select count(*) from public.ecritures where source_id = current_setting('test.facture')::uuid and source in ('facture', 'paiement')) <> 2 then
+    raise exception 'ECHEC : écritures de la facture';
+  end if;
+  if (select count(*) from public.lignes_ecriture l join public.ecritures e on e.id = l.ecriture
+      where e.source_id = current_setting('test.facture')::uuid and l.compte = '411' and l.lettre is not null) <> 2 then
+    raise exception 'ECHEC : facture payée non lettrée';
+  end if;
+  if (select sum(l.credit) from public.lignes_ecriture l join public.ecritures e on e.id = l.ecriture
+      where e.source_id = current_setting('test.facture')::uuid and l.compte = '706') <> 5400 then
+    raise exception 'ECHEC : vente au 706';
+  end if;
 end $$;
 
+reset role;
+set constraints all immediate;
 select 'ok : factures vérifiées' as resultat;
 rollback;

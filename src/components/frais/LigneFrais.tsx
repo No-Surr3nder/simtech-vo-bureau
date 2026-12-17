@@ -10,7 +10,8 @@ const COURT = { envoye: 'En attente', rembourse: 'Remboursé', refuse: 'Non remb
 
 /** Un frais dans une liste : montant et sorte, date et session, où il en est. */
 export function LigneFrais({ frais: f, aujourdhui, avecPrenom = false, moi }: { frais: Frais; aujourdhui: string; avecPrenom?: boolean; moi: string }) {
-  const sous = [avecPrenom ? (f.membre.id === moi ? 'Toi' : f.membre.prenom) : null, jourEtMois(f.le, aujourdhui), f.session?.titre].filter(Boolean).join(' · ');
+  const sous = [avecPrenom ? (f.membre.id === moi ? 'Toi' : f.membre.prenom) : null, jourEtMois(f.le, aujourdhui), f.session?.titre,
+    f.justificatif ? null : 'sans justificatif'].filter(Boolean).join(' · ');
   return (
     <li>
       <Link href={`/frais/${f.id}`} className="ligne">
