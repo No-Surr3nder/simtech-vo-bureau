@@ -41,6 +41,14 @@ insert into public.frais (id, membre, montant, categorie, le, sans_justificatif)
   ('00000000-0000-4000-8000-0000000cfa03', '00000000-0000-4000-8000-00000c0a0101', 30.00, 'repas', '2026-06-03', 'Ticket perdu');
 update public.frais set etat = 'refuse', motif_refus = 'Essai' where id = '00000000-0000-4000-8000-0000000cfa02';
 delete from public.frais where id = '00000000-0000-4000-8000-0000000cfa03';
+-- Un frais laissé à l'asso dès l'envoi (don), remis en attente par le trésorier, puis donné de nouveau.
+insert into public.frais (id, membre, montant, categorie, le, sans_justificatif, etat) values
+  ('00000000-0000-4000-8000-0000000cfa04', '00000000-0000-4000-8000-00000c0a0301', 20.00, 'repas', '2026-06-07', 'Ticket perdu', 'don');
+update public.frais set etat = 'envoye' where id = '00000000-0000-4000-8000-0000000cfa04';
+update public.frais set etat = 'don', traite_le = '2026-06-20 10:00+02' where id = '00000000-0000-4000-8000-0000000cfa04';
+-- Un frais en attente que son auteur laissera à l'asso (plus bas, avec sa connexion).
+insert into public.frais (id, membre, montant, categorie, le, sans_justificatif) values
+  ('00000000-0000-4000-8000-0000000cfa05', '00000000-0000-4000-8000-00000c0a0301', 8.00, 'peage', '2026-06-08', 'Péage sans ticket');
 
 do $$
 declare
@@ -101,6 +109,19 @@ begin
   if not exists (select 1 from public.ecritures where source = 'frais' and source_id = '00000000-0000-4000-8000-0000000cfa02' and libelle like '%sans justificatif') then
     raise exception 'ECHEC : frais sans justificatif non signalé';
   end if;
+  -- Le don : frais, don, contre-passation, don ; la dette soldée et lettrée, 20 € de dons au 75412.
+  if (select count(*) from public.ecritures where source_id = '00000000-0000-4000-8000-0000000cfa04') <> 4
+     or (select sum(l.debit) - sum(l.credit) from public.lignes_ecriture l join public.ecritures e on e.id = l.ecriture
+         where e.source_id = '00000000-0000-4000-8000-0000000cfa04' and l.compte = '467') <> 0
+     or (select sum(l.credit) - sum(l.debit) from public.lignes_ecriture l join public.ecritures e on e.id = l.ecriture
+         where e.source_id = '00000000-0000-4000-8000-0000000cfa04' and l.compte = '75412') <> 20
+     or exists (select 1 from public.lignes_ecriture l join public.ecritures e on e.id = l.ecriture
+                where e.source_id = '00000000-0000-4000-8000-0000000cfa04' and l.compte = '467' and l.lettre is null) then
+    raise exception 'ECHEC : frais laissé en don';
+  end if;
+  if (select le from public.ecritures where source = 'don' and source_id = '00000000-0000-4000-8000-0000000cfa04' and annulee_par is null) <> '2026-06-20' then
+    raise exception 'ECHEC : date du don';
+  end if;
   -- Un frais sans justificatif ni raison est refusé.
   begin
     insert into public.frais (membre, montant, categorie, le) values ('00000000-0000-4000-8000-00000c0a0101', 5, 'autre', '2026-06-04');
@@ -158,6 +179,24 @@ begin
     raise exception 'ECHEC : un formateur voit la compta';
   end if;
 end $$;
+-- Le formateur laisse son frais à l'asso ; pas celui d'un autre.
+do $$
+begin
+  perform public.donner_frais('00000000-0000-4000-8000-0000000cfa05');
+  begin
+    perform public.donner_frais('00000000-0000-4000-8000-0000000cfa02');
+    raise exception 'ECHEC : don du frais d''un autre';
+  exception when no_data_found then null; end;
+end $$;
+reset role;
+do $$
+begin
+  if (select etat from public.frais where id = '00000000-0000-4000-8000-0000000cfa05') <> 'don'
+     or not exists (select 1 from public.ecritures where source = 'don' and source_id = '00000000-0000-4000-8000-0000000cfa05' and annulee_par is null) then
+    raise exception 'ECHEC : don par son auteur';
+  end if;
+end $$;
+set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000c0a02","role":"authenticated"}', true);
 do $$
 begin

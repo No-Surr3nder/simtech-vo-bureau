@@ -4,9 +4,9 @@ import { jourEtMois } from '@/lib/taches/dates';
 import { libelleFrais } from '@/lib/frais/format';
 import type { Frais } from '@/lib/frais/types';
 
-const TON = { envoye: 'etat-attente', rembourse: 'etat-fini', refuse: 'etat-retard' } as const;
+const TON = { envoye: 'etat-attente', rembourse: 'etat-fini', refuse: 'etat-retard', don: 'etat-fini' } as const;
 // Dans une liste, l'état tient en un mot ; la date du remboursement est sur la fiche.
-const COURT = { envoye: 'En attente', rembourse: 'Remboursé', refuse: 'Non remboursé' } as const;
+const COURT = { envoye: 'En attente', rembourse: 'Remboursé', refuse: 'Non remboursé', don: 'Don' } as const;
 
 /** Un frais dans une liste : montant et sorte, date et session, où il en est. */
 export function LigneFrais({ frais: f, aujourdhui, avecPrenom = false, moi }: { frais: Frais; aujourdhui: string; avecPrenom?: boolean; moi: string }) {

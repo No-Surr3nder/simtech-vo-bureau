@@ -22,6 +22,7 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
   const [apercu, setApercu] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [sansTicket, setSansTicket] = useState(false);
+  const [don, setDon] = useState(false);
   const [enCours, demarrer] = useTransition();
 
   const choisir = (f: File | undefined) => {
@@ -113,9 +114,17 @@ export function FormulaireFrais({ membre, aujourdhui, sessions, sessionChoisie, 
       <label className="etiquette" htmlFor="note">Note <span className="font-normal text-doux">(facultatif)</span></label>
       <input id="note" name="note" maxLength={500} placeholder="A6 aller-retour, repas de l’équipe…" className="champ" />
 
+      <label className="carte flex items-center gap-3 p-4">
+        <span className="min-w-0 flex-1">
+          <b className="block">Don à l’asso</b>
+          <span className="block text-sm text-doux">Je ne demande pas de remboursement : ce frais compte comme un don.</span>
+        </span>
+        <input type="checkbox" role="switch" name="don" className="interrupteur" checked={don} onChange={(e) => setDon(e.target.checked)} />
+      </label>
+
       {erreur && <p role="alert" className="erreur">{erreur}</p>}
       <button type="submit" className="bouton bouton-principal bouton-large" disabled={enCours}>
-        {enCours ? 'Envoi…' : tresorier ? `Envoyer à ${tresorier}` : 'Envoyer au trésorier'}
+        {enCours ? 'Envoi…' : don ? 'Enregistrer le don' : tresorier ? `Envoyer à ${tresorier}` : 'Envoyer au trésorier'}
       </button>
     </form>
   );
