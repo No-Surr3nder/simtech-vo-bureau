@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { Exercice } from '@/lib/compta/types';
 
-export type VueCompta = 'resume' | 'journal' | 'comptes' | 'resultat' | 'bilan';
+export type VueCompta = 'resume' | 'banque' | 'journal' | 'comptes' | 'resultat' | 'bilan';
 const VUES: { vue: VueCompta; href: string; libelle: string }[] = [
   { vue: 'resume', href: '/compta', libelle: 'Résumé' },
+  { vue: 'banque', href: '/compta/banque', libelle: 'Banque' },
   { vue: 'journal', href: '/compta/journal', libelle: 'Journal' },
   { vue: 'comptes', href: '/compta/comptes', libelle: 'Comptes' },
   { vue: 'resultat', href: '/compta/resultat', libelle: 'Résultat' },
@@ -20,9 +21,11 @@ export function EnteteCompta({ vue, exercice, exercices }: { vue: VueCompta; exe
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="titre-page">Compta</h1>
-          {exercice && <p className="meta mt-0.5">Exercice {exercice.annee}{exercice.closLe ? ' · clos' : ' · en cours'}</p>}
+          {vue === 'banque'
+            ? <p className="meta mt-0.5">La banque face à la compta</p>
+            : exercice && <p className="meta mt-0.5">Exercice {exercice.annee}{exercice.closLe ? ' · clos' : ' · en cours'}</p>}
         </div>
-        {exercices.length > 1 && (
+        {exercices.length > 1 && vue !== 'banque' && (
           <nav className="segment segment-liens" aria-label="Exercice">
             {[...exercices].reverse().map((e) => (
               <Link key={e.annee} href={`${ici}?annee=${e.annee}`} aria-current={e.annee === exercice?.annee ? 'page' : undefined}>{e.annee}</Link>

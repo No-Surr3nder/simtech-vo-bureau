@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
+import { releverBanque } from '@/lib/banque/releve';
 import { pousserNotifications } from '@/lib/notifications/pousser';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
@@ -13,8 +14,8 @@ function autorise(requete: NextRequest): boolean {
 }
 
 /**
- * Chaque soir (vercel.json) : les rappels de demain (réunions, formations, tâches à rendre),
- * puis l'envoi de la file. Appelé par Vercel avec CRON_SECRET, jamais par une personne.
+ * Chaque soir (vercel.json) : les rappels de demain (réunions, formations, tâches à rendre), puis l'envoi de la file,
+ * puis le relevé de la banque (gardée et rapprochée en compta). Appelé par Vercel avec CRON_SECRET, jamais par une personne.
  */
 export async function GET(requete: NextRequest) {
   if (!autorise(requete)) return NextResponse.json({ erreur: 'Non autorisé' }, { status: 401 });
@@ -24,5 +25,10 @@ export async function GET(requete: NextRequest) {
     return NextResponse.json({ erreur: 'Rappels non créés' }, { status: 500 });
   }
   const envoi = await pousserNotifications();
-  return NextResponse.json({ rappels, envoi });
+  // Un relevé raté (Qonto absent, clé refusée) est noté dans la base et n'empêche pas les rappels.
+  const banque = await releverBanque().catch((erreur: unknown) => {
+    console.error('Relevé de la banque', erreur instanceof Error ? erreur.message : erreur);
+    return { etat: 'erreur' as const, message: 'Relevé impossible' };
+  });
+  return NextResponse.json({ rappels, envoi, banque });
 }

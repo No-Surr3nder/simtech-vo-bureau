@@ -5,13 +5,16 @@ import { enregistrerDepenseAction } from '@/lib/depenses/actions';
 import { deposerFacture } from '@/lib/depenses/depot';
 import { CATEGORIES_DEPENSE, LIBELLES_DEPENSE, LIBELLES_MOYEN, MOYENS_PAIEMENT, type Depense } from '@/lib/depenses/types';
 
-interface Props { aujourdhui: string; fournisseurs: string[]; depense?: Depense }
+/** Une dépense préremplie depuis un mouvement de la banque (objet, montant, date ; payée ce jour-là). */
+export interface DepenseInitiale { objet: string; montant: number; le: string }
+
+interface Props { aujourdhui: string; fournisseurs: string[]; depense?: Depense; initiale?: DepenseInitiale }
 
 /**
  * Une dépense payée par l'asso : la facture en photo ou en PDF (ou pourquoi il n'y en a pas), le fournisseur,
  * ce que c'est, le montant, la date, et si elle est déjà payée. Un seul bouton : l'enregistrer.
  */
-export function FormulaireDepense({ aujourdhui, fournisseurs, depense }: Props) {
+export function FormulaireDepense({ aujourdhui, fournisseurs, depense, initiale }: Props) {
   const [fichier, setFichier] = useState<File | null>(null);
   const [apercu, setApercu] = useState<string | null>(null);
   const [sansFacture, setSansFacture] = useState(depense ? !depense.justificatif : false);
@@ -90,19 +93,19 @@ export function FormulaireDepense({ aujourdhui, fournisseurs, depense }: Props) 
 
       <label className="etiquette" htmlFor="objet">C’est…</label>
       <input id="objet" name="objet" required maxLength={200} className="champ" placeholder="Assurance, ventilateur, abonnement…"
-             defaultValue={depense?.objet ?? ''} />
+             defaultValue={depense?.objet ?? initiale?.objet ?? ''} />
 
       <label className="etiquette" htmlFor="montant">Montant</label>
       <div className="champ-euros-grand">
         <input id="montant" name="montant" inputMode="decimal" autoComplete="off" placeholder="0,00" className="champ" required
-               defaultValue={depense ? String(depense.montant).replace('.', ',') : ''} />
+               defaultValue={depense ? String(depense.montant).replace('.', ',') : initiale ? String(initiale.montant).replace('.', ',') : ''} />
         <span aria-hidden="true">€</span>
       </div>
 
       <div className="deux-champs">
         <div>
           <label className="etiquette" htmlFor="le">Date de la facture</label>
-          <input id="le" name="le" type="date" max={aujourdhui} defaultValue={depense?.le ?? aujourdhui} className="champ" required />
+          <input id="le" name="le" type="date" max={aujourdhui} defaultValue={depense?.le ?? initiale?.le ?? aujourdhui} className="champ" required />
         </div>
         <div>
           <label className="etiquette" htmlFor="reference">N° de facture <span className="font-normal text-doux">(facultatif)</span></label>
@@ -122,7 +125,7 @@ export function FormulaireDepense({ aujourdhui, fournisseurs, depense }: Props) 
           <div className="deux-champs">
             <div>
               <label className="etiquette" htmlFor="payee_le">Payée le</label>
-              <input id="payee_le" name="payee_le" type="date" max={aujourdhui} defaultValue={depense?.payeeLe ?? depense?.le ?? aujourdhui} className="champ" />
+              <input id="payee_le" name="payee_le" type="date" max={aujourdhui} defaultValue={depense?.payeeLe ?? depense?.le ?? initiale?.le ?? aujourdhui} className="champ" />
             </div>
             <div>
               <label className="etiquette" htmlFor="moyen">Par</label>
