@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Les polices embarquées dans les PDF (Inter, JetBrains Mono) sont lues sur le disque par la fonction.
   // (les routes des PDF, et les écrans des pièces : leurs actions les fabriquent à la validation et à l'envoi).
-  outputFileTracingIncludes: Object.fromEntries(['devis', 'factures', 'avoirs'].flatMap((p) => [`/${p}/[id]/pdf`, `/${p}/[id]`]).map((r) => [r, ['./src/lib/pdf/polices/**/*']])),
+  outputFileTracingIncludes: Object.fromEntries([...['devis', 'factures', 'avoirs'].flatMap((p) => [`/${p}/[id]/pdf`, `/${p}/[id]`]), '/compta/bilan-ag'].map((r) => [r, ['./src/lib/pdf/polices/**/*']])),
   turbopack: {
     rules: {
       '*.css': {

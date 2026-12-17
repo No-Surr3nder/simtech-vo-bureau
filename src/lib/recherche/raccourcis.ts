@@ -26,6 +26,8 @@ const BUREAU: Raccourci[] = [
   { titre: 'Nouvelle dépense', lien: '/depenses/nouvelle', mots: 'depense facture fournisseur achat' },
   { titre: 'Compta', lien: '/compta', mots: 'comptabilite journal grand livre balance bilan resultat fec comptable exercice ecritures' },
   { titre: 'Rapprochement bancaire', lien: '/compta/banque', mots: 'banque qonto rapprochement pointage mouvements releve virement' },
+  { titre: 'Registre des pièces', lien: '/compta/pieces', mots: 'registre pieces factures devis avoirs numerotation archive zip pdf' },
+  { titre: 'Rapport financier (AG)', lien: '/compta/bilan', mots: 'assemblee generale ag rapport financier comptes annuels bilan' },
   { titre: 'Frais', lien: '/frais', mots: 'remboursement justificatif ticket note de frais' },
   { titre: 'Documents', lien: '/documents', mots: 'statuts compte rendu assurance attestation supports bibliotheque' },
   { titre: 'Testeurs SimFlow', lien: '/simflow', mots: 'beta invitation testeur simulateur prolonger retours' },

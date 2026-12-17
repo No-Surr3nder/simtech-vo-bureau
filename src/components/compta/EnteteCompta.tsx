@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import type { Exercice } from '@/lib/compta/types';
 
-export type VueCompta = 'resume' | 'banque' | 'journal' | 'comptes' | 'resultat' | 'bilan';
+export type VueCompta = 'resume' | 'banque' | 'pieces' | 'journal' | 'comptes' | 'resultat' | 'bilan';
 const VUES: { vue: VueCompta; href: string; libelle: string }[] = [
   { vue: 'resume', href: '/compta', libelle: 'Résumé' },
   { vue: 'banque', href: '/compta/banque', libelle: 'Banque' },
+  { vue: 'pieces', href: '/compta/pieces', libelle: 'Pièces' },
   { vue: 'journal', href: '/compta/journal', libelle: 'Journal' },
   { vue: 'comptes', href: '/compta/comptes', libelle: 'Comptes' },
   { vue: 'resultat', href: '/compta/resultat', libelle: 'Résultat' },

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TitreSection } from '@/components/Elements';
+import { Icone } from '@/components/Icone';
 import { CompteVide, EnteteCompta } from '@/components/compta/EnteteCompta';
 import { LignePoste, LigneTotal } from '@/components/compta/Montants';
 import { contexteCompta } from '@/lib/compta/contexte';
@@ -40,6 +41,9 @@ export default async function Bilan({ searchParams }: PageProps<'/compta/bilan'>
         Bilan simplifié établi par l’appli, à faire valider par le comptable.
         {anterieur ? ' Il reprend les exercices précédents, pas encore clos.' : ''}
       </p>
+      <a href={`/compta/bilan-ag?annee=${exercice.annee}`} download className="bouton bouton-secondaire bouton-petit mt-4">
+        <Icone nom="telecharger" className="size-4" />Rapport financier pour l’AG (PDF)
+      </a>
     </div>
   );
 }

@@ -83,6 +83,8 @@ export default async function Compta({ searchParams }: PageProps<'/compta'>) {
       <div className="flex flex-wrap gap-2">
         <a href={`/compta/export${q}&format=fec`} download className="bouton bouton-secondaire bouton-petit"><Icone nom="telecharger" className="size-4" />Fichier FEC</a>
         <a href={`/compta/export${q}&format=tableur`} download className="bouton bouton-secondaire bouton-petit"><Icone nom="telecharger" className="size-4" />Tableur (Excel)</a>
+        <a href={`/compta/bilan-ag${q}`} download className="bouton bouton-secondaire bouton-petit"><Icone nom="telecharger" className="size-4" />Rapport financier (AG)</a>
+        <a href={`/compta/pieces${q}`} className="bouton bouton-secondaire bouton-petit">Registre des pièces</a>
       </div>
       <p className="mt-2 text-sm text-doux">Le FEC est le fichier des écritures que lisent les logiciels des comptables. Plan de comptes des associations, à faire valider par le comptable.</p>
 
