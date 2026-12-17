@@ -1,5 +1,6 @@
 import 'server-only';
 import { Document, renderToBuffer } from '@react-pdf/renderer';
+import { PageBilanAg, type PropsBilanAg } from './PageBilanAg';
 import { PageDecharge } from './PageDecharge';
 import { PagePiece, type PropsPiece } from './PagePiece';
 import { enregistrerPolices } from './polices';
@@ -43,6 +44,17 @@ export async function fabriquerPdfAvoir(p: PropsPiece): Promise<Buffer> {
   return renderToBuffer(
     <Document title={titre} author="SimTech-VO" subject={p.objet} creator="Bureau SimTech-VO" producer="Bureau SimTech-VO" language="fr-FR">
       <PagePiece {...p} sorte="avoir" />
+    </Document>,
+  );
+}
+
+/** Le rapport financier de l'assemblée générale (comptes de l'exercice). */
+export async function fabriquerPdfBilanAg(p: PropsBilanAg): Promise<Buffer> {
+  enregistrerPolices();
+  return renderToBuffer(
+    <Document title={`Comptes de l’exercice ${p.annee}`} author="SimTech-VO" subject="Rapport financier · assemblée générale"
+              creator="Bureau SimTech-VO" producer="Bureau SimTech-VO" language="fr-FR">
+      <PageBilanAg {...p} />
     </Document>,
   );
 }
