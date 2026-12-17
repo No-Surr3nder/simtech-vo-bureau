@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { TitreSection } from '@/components/Elements';
 import { AEncaisser } from '@/components/argent/AEncaisser';
 import { Mouvements, Solde } from '@/components/argent/Banque';
+import { LigneDepense } from '@/components/depenses/LigneDepense';
 import { LigneFrais } from '@/components/frais/LigneFrais';
 import { lireBanque, lireFacturesAEncaisser } from '@/lib/banque/lecture';
 import { rapprocher } from '@/lib/banque/rapprochement';
 import { euros } from '@/lib/devis/calcul';
+import { lireDepenses } from '@/lib/depenses/lecture';
 import { lireFrais, traiteLesFrais } from '@/lib/frais/lecture';
 import { exigerBureau } from '@/lib/membres/courant';
 import { aujourdhuiParis } from '@/lib/taches/dates';
@@ -18,7 +20,9 @@ export const metadata: Metadata = { title: 'Argent' };
 export default async function Argent() {
   const moi = await exigerBureau();
   const aujourdhui = aujourdhuiParis();
-  const [banque, factures, frais, traite] = await Promise.all([lireBanque(), lireFacturesAEncaisser(), lireFrais(), traiteLesFrais()]);
+  const [banque, factures, frais, traite, depenses] = await Promise.all([lireBanque(), lireFacturesAEncaisser(), lireFrais(), traiteLesFrais(), lireDepenses(50)]);
+  const depensesAPayer = depenses.filter((d) => !d.payeeLe);
+  const depensesMontrees = depensesAPayer.length > 0 ? depensesAPayer : depenses.slice(0, 3);
   const rapprochements = banque.etat === 'ok' ? rapprocher(banque.mouvements, factures) : [];
   const aRembourser = frais.filter((f) => f.etat === 'envoye');
   const totalFrais = aRembourser.reduce((t, f) => t + f.montant, 0);
@@ -41,6 +45,13 @@ export default async function Argent() {
       {aRembourser.length > 0
         ? <ul className="liste">{aRembourser.map((f) => <LigneFrais key={f.id} frais={f} aujourdhui={aujourdhui} avecPrenom moi={moi.id} />)}</ul>
         : <p className="carte p-4 text-doux">Rien à rembourser. Les frais envoyés par les membres et les formateurs arrivent ici.</p>}
+
+      <TitreSection lien={{ href: '/depenses', libelle: 'Toutes' }}>
+        {depensesAPayer.length > 0 ? 'Dépenses à payer' : 'Dépenses'}
+      </TitreSection>
+      {depensesMontrees.length > 0
+        ? <ul className="liste">{depensesMontrees.map((d) => <LigneDepense key={d.id} depense={d} aujourdhui={aujourdhui} />)}</ul>
+        : <p className="carte p-4 text-doux">Aucune dépense. L’assurance, le matériel, un abonnement payés par l’asso : <Link href="/depenses/nouvelle" className="lien-detail">note-les avec la facture</Link>.</p>}
 
       <Mouvements banque={banque} aujourdhui={aujourdhui} />
 

@@ -22,6 +22,8 @@ const BUREAU: Raccourci[] = [
   { titre: 'Activité', lien: '/activite', mots: 'notifications nouveautes cloche' },
   { titre: 'Membres et accès', lien: '/membres', mots: 'inviter ajouter bureau formateur annuaire telephone' },
   { titre: 'Argent', lien: '/argent', mots: 'banque qonto solde encaisser factures payees tresorerie' },
+  { titre: 'Dépenses', lien: '/depenses', mots: 'depense facture fournisseur achat assurance materiel abonnement payer' },
+  { titre: 'Nouvelle dépense', lien: '/depenses/nouvelle', mots: 'depense facture fournisseur achat' },
   { titre: 'Compta', lien: '/compta', mots: 'comptabilite journal grand livre balance bilan resultat fec comptable exercice ecritures' },
   { titre: 'Frais', lien: '/frais', mots: 'remboursement justificatif ticket note de frais' },
   { titre: 'Documents', lien: '/documents', mots: 'statuts compte rendu assurance attestation supports bibliotheque' },

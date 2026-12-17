@@ -9,7 +9,7 @@ const COTE_MAX = 2000;
  * Une photo de ticket est réduite sur l'appareil (2 000 px au plus, JPEG) : lisible, et légère à
  * envoyer depuis le terrain. Un PDF part tel quel.
  */
-async function preparer(fichier: File): Promise<Blob> {
+export async function preparer(fichier: File): Promise<Blob> {
   if (fichier.type === 'application/pdf' || !fichier.type.startsWith('image/')) return fichier;
   try {
     const image = await createImageBitmap(fichier);

@@ -12,6 +12,7 @@ const CHOIX = [
   { href: '/repertoire/nouveau', titre: 'Un contact', detail: 'Un collègue, une marque, un partenaire : au répertoire', icone: 'repertoire' as const },
   { href: '/courrier/nouveau', titre: 'Un mail', detail: 'À un SDIS, un partenaire : de contact@ ou de ta boîte', icone: 'enveloppe' as const },
   { href: '/frais/nouveau', titre: 'Un frais', detail: 'Péage, essence, repas : la photo du ticket', icone: 'euro' as const },
+  { href: '/depenses/nouvelle', titre: 'Une dépense', detail: 'Payée par l’asso : la facture du fournisseur', icone: 'euro' as const },
 ];
 
 /** Le bouton « Créer » flottant, sur téléphone : il ouvre le choix de ce qu'on crée. */
