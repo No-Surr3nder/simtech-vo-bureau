@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Banque, Compte, Mouvement } from './types';
+import type { Banque, Compte, Mouvement, MouvementReleve, Releve } from './types';
 
 const API = 'https://thirdparty.qonto.com/v2';
 
@@ -29,6 +29,10 @@ const schemaMouvements = z.object({
     settled_at: z.string().nullish(),
     emitted_at: z.string().nullish(),
   })),
+});
+
+const schemaPage = schemaMouvements.extend({
+  meta: z.object({ next_page: z.number().nullish() }).nullish(),
 });
 
 export interface AccesQonto { identifiant: string; cle: string }
@@ -77,5 +81,51 @@ export async function lireQonto(acces: AccesQonto | null, chercher: typeof fetch
   } catch (erreur) {
     console.error('Lecture de la banque', erreur instanceof Error ? erreur.message : erreur);
     return { etat: 'erreur', message: 'La banque n’a pas pu être lue. Réessaie dans un instant.' };
+  }
+}
+
+/** Pages lues au plus par compte et par relevé (100 mouvements chacune) : de quoi couvrir plusieurs années d'une asso. */
+const PAGES_MAX = 20;
+
+/**
+ * Les mouvements réglés depuis une date, pour les garder en compta : tous les comptes ouverts, page par page.
+ * Seuls l'identifiant Qonto, le compte, la date, le montant, le libellé et la référence sont gardés : ni IBAN ni notes.
+ * Un mouvement sans identifiant est laissé (on ne pourrait pas le reconnaître au relevé suivant).
+ */
+export async function releverQonto(acces: AccesQonto | null, depuis: string, chercher: typeof fetch = fetch): Promise<Releve> {
+  if (!acces) return { etat: 'non_branchee' };
+  const entetes = { Authorization: `${acces.identifiant}:${acces.cle}`, Accept: 'application/json' };
+  const lire = (url: string) => chercher(url, { headers: entetes, cache: 'no-store', signal: AbortSignal.timeout(10000) });
+  try {
+    const reponse = await lire(`${API}/organization`);
+    if (reponse.status === 401 || reponse.status === 403) return { etat: 'erreur', message: 'Qonto refuse la clé : vérifie QONTO_LOGIN et QONTO_SECRET_KEY dans Vercel.' };
+    if (!reponse.ok) return { etat: 'erreur', message: `Qonto ne répond pas (erreur ${reponse.status}).` };
+    const comptes = schemaOrganisation.parse(await reponse.json()).organization.bank_accounts.filter((c) => c.status !== 'closed');
+    const mouvements: MouvementReleve[] = [];
+    for (const compte of comptes) {
+      for (let page = 1; page <= PAGES_MAX; page++) {
+        const parametres = new URLSearchParams({
+          bank_account_id: compte.id, 'status[]': 'completed', settled_at_from: `${depuis}T00:00:00.000Z`,
+          sort_by: 'settled_at:asc', per_page: '100', current_page: String(page),
+        });
+        const r = await lire(`${API}/transactions?${parametres}`);
+        if (!r.ok) return { etat: 'erreur', message: `Qonto refuse la lecture des mouvements (erreur ${r.status}).` };
+        const lu = schemaPage.parse(await r.json());
+        for (const t of lu.transactions) {
+          const le = t.settled_at ?? t.emitted_at;
+          const id = t.id ?? t.transaction_id;
+          if (!le || !id || t.amount === 0) continue;
+          mouvements.push({
+            id, compte: compte.id, le: jourParis(le), montant: t.side === 'credit' ? t.amount : -t.amount,
+            libelle: t.label?.trim().slice(0, 200) || 'Mouvement', reference: t.reference?.trim().slice(0, 140) || null,
+          });
+        }
+        if (!lu.meta?.next_page) break;
+      }
+    }
+    return { etat: 'ok', mouvements };
+  } catch (erreur) {
+    console.error('Relevé de la banque', erreur instanceof Error ? erreur.message : erreur);
+    return { etat: 'erreur', message: 'La banque n’a pas pu être relevée.' };
   }
 }

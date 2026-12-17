@@ -5,8 +5,10 @@ import { AEncaisser } from '@/components/argent/AEncaisser';
 import { Mouvements, Solde } from '@/components/argent/Banque';
 import { LigneDepense } from '@/components/depenses/LigneDepense';
 import { LigneFrais } from '@/components/frais/LigneFrais';
+import { compterARapprocher } from '@/lib/banque/garde';
 import { lireBanque, lireFacturesAEncaisser } from '@/lib/banque/lecture';
 import { rapprocher } from '@/lib/banque/rapprochement';
+import { lireDebutCompta } from '@/lib/compta/lecture';
 import { euros } from '@/lib/devis/calcul';
 import { lireDepenses } from '@/lib/depenses/lecture';
 import { lireFrais, traiteLesFrais } from '@/lib/frais/lecture';
@@ -20,7 +22,9 @@ export const metadata: Metadata = { title: 'Argent' };
 export default async function Argent() {
   const moi = await exigerBureau();
   const aujourdhui = aujourdhuiParis();
-  const [banque, factures, frais, traite, depenses] = await Promise.all([lireBanque(), lireFacturesAEncaisser(), lireFrais(), traiteLesFrais(), lireDepenses(50)]);
+  const [banque, factures, frais, traite, depenses, aPointer] = await Promise.all([
+    lireBanque(), lireFacturesAEncaisser(), lireFrais(), traiteLesFrais(), lireDepenses(50), lireDebutCompta().then(compterARapprocher),
+  ]);
   const depensesAPayer = depenses.filter((d) => !d.payeeLe);
   const depensesMontrees = depensesAPayer.length > 0 ? depensesAPayer : depenses.slice(0, 3);
   const rapprochements = banque.etat === 'ok' ? rapprocher(banque.mouvements, factures) : [];
@@ -38,6 +42,12 @@ export default async function Argent() {
         </div>
       </div>
       <Solde banque={banque} admin={moi.estAdmin} />
+      {aPointer > 0 && (
+        <Link href="/compta/banque" className="carte rang-compta mt-3">
+          <span className="min-w-0 flex-1"><b>{aPointer} mouvement{aPointer > 1 ? 's' : ''} à rapprocher</b> <span className="text-doux">· la banque face à la compta</span></span>
+          <span aria-hidden className="text-[var(--chevron)]">›</span>
+        </Link>
+      )}
 
       <AEncaisser factures={factures} rapprochements={rapprochements} aujourdhui={aujourdhui} />
 

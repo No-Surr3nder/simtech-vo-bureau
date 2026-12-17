@@ -29,7 +29,7 @@ export function LigneTotal({ libelle, montant }: { libelle: string; montant: num
 /** Une écriture : son numéro, sa date, son libellé, ses lignes au débit et au crédit. */
 export function CarteEcriture({ ecriture: e, annee }: { ecriture: Ecriture; annee: number }) {
   return (
-    <article className={`carte ecriture ${e.annulee ? 'annulee' : ''}`}>
+    <article id={`e${e.numero}`} className={`carte ecriture ${e.annulee ? 'annulee' : ''}`}>
       <header className="ecriture-tete">
         <span className="numero-ecriture">N° {e.numero}</span>
         <span className="min-w-0 flex-1">

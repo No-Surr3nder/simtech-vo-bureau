@@ -977,3 +977,13 @@
     .deux-colonnes-bilan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
   }
 }
+
+@layer components {
+  /* Rapprochement bancaire : un mouvement, puis ce qu'on peut en faire. */
+  .mouvement-banque .rapprocher > summary { list-style: none; cursor: pointer; padding: 0 16px 12px; font-size: 13px; font-weight: 600; color: var(--encre); }
+  .mouvement-banque .rapprocher > summary::-webkit-details-marker { display: none; }
+  .mouvement-banque .rapprocher > summary::after { content: '›'; display: inline-block; margin-left: 5px; transition: transform 0.15s ease; }
+  .mouvement-banque .rapprocher[open] > summary::after { transform: rotate(90deg); }
+  .choix-rapprochement .champ-precision { flex: 1 1 13rem; min-width: 0; }
+  .choix-rapprochement { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 12px; }
+}

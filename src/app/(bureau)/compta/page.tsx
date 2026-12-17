@@ -5,6 +5,7 @@ import { Icone } from '@/components/Icone';
 import { CarteEcriture } from '@/components/compta/Montants';
 import { CompteVide, EnteteCompta } from '@/components/compta/EnteteCompta';
 import { SoldeDepart } from '@/components/compta/SoldeDepart';
+import { compterARapprocher } from '@/lib/banque/garde';
 import { contexteCompta } from '@/lib/compta/contexte';
 import { balance, compteDeResultat, controles, ecritures, resume } from '@/lib/compta/etats';
 import { lireDebutCompta } from '@/lib/compta/lecture';
@@ -16,7 +17,9 @@ export const metadata: Metadata = { title: 'Compta' };
 /** Le résumé de l'exercice : ce qui est entré, sorti, ce qui reste ; les contrôles ; les fichiers du comptable. */
 export default async function Compta({ searchParams }: PageProps<'/compta'>) {
   const { annee } = await searchParams;
-  const [{ exercices, exercice, plan, lignes }, debut, traite] = await Promise.all([contexteCompta(annee), lireDebutCompta(), traiteLesFrais()]);
+  const [{ exercices, exercice, plan, lignes }, [debut, aRapprocher], traite] = await Promise.all([
+    contexteCompta(annee), lireDebutCompta().then((d) => Promise.all([d, compterARapprocher(d)])), traiteLesFrais(),
+  ]);
   const depart = lignes.filter((l) => l.source === 'a_nouveau' && !l.annulee && l.compte === '512');
   const soldeDepart = depart.length ? depart.reduce((t, l) => t + l.debit - l.credit, 0) : null;
   const premier = !exercice || exercice.annee === Number(debut.slice(0, 4));
@@ -66,6 +69,13 @@ export default async function Compta({ searchParams }: PageProps<'/compta'>) {
           <Icone nom={verif.sansTrou ? 'coche' : 'croix'} className={`size-4 ${verif.sansTrou ? 'text-[var(--vert)]' : 'text-[var(--rouge)]'}`} />
           <span className="min-w-0 flex-1">{verif.sansTrou ? 'Numérotation sans trou' : `Numéros manquants : ${verif.manquants.join(', ')}`}</span>
           <span className="text-sm text-doux">{verif.ecritures} écriture{verif.ecritures > 1 ? 's' : ''}</span>
+        </li>
+        <li>
+          <Link href="/compta/banque" className="rang-compta">
+            <Icone nom={aRapprocher === 0 ? 'coche' : 'croix'} className={`size-4 ${aRapprocher === 0 ? 'text-[var(--vert)]' : 'text-[var(--ambre)]'}`} />
+            <span className="min-w-0 flex-1">{aRapprocher === 0 ? 'Banque rapprochée' : `${aRapprocher} mouvement${aRapprocher > 1 ? 's' : ''} de la banque à rapprocher`}</span>
+            <Icone nom="chevron" className="size-4 text-[var(--chevron)]" />
+          </Link>
         </li>
       </ul>
 
