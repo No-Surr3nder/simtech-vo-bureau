@@ -74,7 +74,7 @@ export function outilsPour(role: Role): Entree[] {
 }
 
 /** Les pages rangées dans « Plus » sur téléphone : l'onglet Plus reste allumé quand on y est. */
-export const PAGES_DE_PLUS = ['/plus', '/repertoire', '/argent', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
+export const PAGES_DE_PLUS = ['/plus', '/repertoire', '/argent', '/compta', '/documents', '/membres', '/reglages', '/simflow', '/opsflow', '/statistiques', '/frais', '/supports'];
 
 /**
  * Sur téléphone (`barre`), les tâches allument l'accueil ; sur ordinateur, elles ont leur entrée.
@@ -84,6 +84,7 @@ export function estActive(href: string, chemin: string, barre = false): boolean 
   if (href === '/plus') return PAGES_DE_PLUS.some((p) => chemin === p || chemin.startsWith(`${p}/`));
   if (href === '/') return chemin === '/' || chemin === '/activite' || (barre && tache);
   if (href === '/dossiers' && (chemin === '/clients' || chemin.startsWith('/clients/') || chemin.startsWith('/devis/') || chemin.startsWith('/factures/') || chemin.startsWith('/avoirs/'))) return true;
+  if (href === '/argent' && (chemin === '/compta' || chemin.startsWith('/compta/'))) return true;
   if (href === '/messages' && (chemin === '/courrier' || chemin.startsWith('/courrier/') || chemin === '/boite' || chemin.startsWith('/boite/'))) return true;
   return chemin === href || chemin.startsWith(`${href}/`);
 }

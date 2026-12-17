@@ -10,6 +10,7 @@ export default async function Plus() {
       <Liste>
         <Ligne titre="Répertoire" detail="Clients, collègues, partenaires, marques" href="/repertoire" />
         <Ligne titre="Argent" href="/argent" />
+        <Ligne titre="Compta" detail="Journal, comptes, résultat, bilan, fichiers du comptable" href="/compta" />
         <Ligne titre="Documents" href="/documents" />
         <Ligne titre="Membres" detail={membre.estAdmin ? 'L’annuaire, et tu gères les accès' : 'L’annuaire'} href="/membres" />
         <Ligne titre="Réglages" href="/reglages" />
