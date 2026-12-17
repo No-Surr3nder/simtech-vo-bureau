@@ -21,6 +21,7 @@
   --trait: rgb(0 0 0 / 0.08);
   --champ: #d2d2d7;
   --menu: #ececee;
+  --ombre-menu: rgb(0 0 0 / 0.14);
   --or: #f97316;
   --vert-fond: #e8f7ec; --vert: #1f6b32;
   --ambre-fond: #fff4e5; --ambre: #8a4500;
@@ -44,6 +45,7 @@
     --trait: rgb(255 255 255 / 0.1);
     --champ: #3a3a3c;
     --menu: #111113;
+  --ombre-menu: rgb(0 0 0 / 0.6);
     --vert-fond: rgb(52 199 89 / 0.16); --vert: #6ee08a;
     --ambre-fond: rgb(255 159 10 / 0.16); --ambre: #ffb340;
     --rouge-fond: rgb(255 69 58 / 0.16); --rouge: #ff6961;
@@ -63,6 +65,7 @@
   --trait: rgb(255 255 255 / 0.1);
   --champ: #3a3a3c;
   --menu: #111113;
+  --ombre-menu: rgb(0 0 0 / 0.6);
   --vert-fond: rgb(52 199 89 / 0.16); --vert: #6ee08a;
   --ambre-fond: rgb(255 159 10 / 0.16); --ambre: #ffb340;
   --rouge-fond: rgb(255 69 58 / 0.16); --rouge: #ff6961;
@@ -110,7 +113,30 @@
 
   .barre-laterale { display: none; }
   @media (min-width: 768px) and (pointer: fine), (min-width: 1024px) {
-    .barre-laterale { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100dvh; padding: 18px 12px; background: var(--menu); border-right: 1px solid var(--trait); }
+    .barre-laterale { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow: hidden; padding: 18px 12px 12px; background: var(--menu); border-right: 1px solid var(--trait); }
+  }
+  /* Le menu tient toujours dans l'écran : en-tête et pied fixes, la liste défile seule si l'écran est trop bas
+     (ombres douces en haut et en bas quand il reste à voir, sans JavaScript). */
+  .menu-defilant {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    margin-inline: -12px; padding: 2px 12px 10px;
+    scrollbar-width: thin; scrollbar-color: var(--trait) transparent;
+    background:
+      linear-gradient(var(--menu) 30%, transparent) center top / 100% 28px no-repeat local,
+      linear-gradient(transparent, var(--menu) 70%) center bottom / 100% 28px no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--ombre-menu), transparent) center top / 100% 10px no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, var(--ombre-menu), transparent) center bottom / 100% 10px no-repeat scroll,
+      var(--menu);
+  }
+  .menu-pied { flex: none; padding-top: 6px; }
+  .menu-outils { margin-top: 20px; }
+  /* Écrans de portable bas (13 pouces, mise à l'échelle Windows) : un menu plus serré, comme Mail ou Linear. */
+  @media (max-height: 820px) {
+    .barre-laterale { padding-top: 12px; }
+    .barre-laterale .marque { padding-bottom: 12px; }
+    .barre-laterale .lien-menu { padding-block: 6px; font-size: 14px; }
+    .barre-laterale .pied-menu { padding-block: 7px; }
+    .menu-outils { margin-top: 12px; }
   }
   .marque { display: flex; align-items: center; gap: 10px; padding: 6px 10px 20px; }
   .marque b { display: block; font-size: 14px; font-weight: 600; }
